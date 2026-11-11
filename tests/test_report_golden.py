@@ -47,6 +47,7 @@ def test_report_regenerates_clean(regenerated):
     pages = len(re.findall(r'data-report-page="\d+"', html))
     assert pages >= 8, "cover + contents + 6 chapters + disclaimer"
     assert re.search(r'class="[^"]*\bcover\b[^"]*"', html)
+    assert "STORY IN NUMBERS" in html  # FR-045 running head names the chapter
 
 
 def test_manifest_exhibit_count_counts_exhibits_not_attributes(regenerated):
@@ -88,6 +89,16 @@ def test_report_renders_as_letter_pdf(regenerated, tmp_path):
 
 @pytest.mark.skipif(not (HAVE_CHROME and HAVE_POPPLER),
                     reason="Chrome + poppler are required for the render check")
+@pytest.mark.skipif(not HAVE_CHROME, reason="Chrome is required for render")
+def test_render_clears_stale_page_pngs(regenerated, tmp_path):
+    out = tmp_path / "png"
+    out.mkdir()
+    stale = out / "page-99.png"
+    stale.write_bytes(b"stale")
+    render_report.render(FIXTURE, out=out)
+    assert not stale.exists()
+
+
 def test_deck_renders_as_sixteen_by_nine_pdf(regenerated, tmp_path):
     pdf = tmp_path / "deck.pdf"
     manifest = render_report.render_deck(FIXTURE, out=tmp_path / "png",

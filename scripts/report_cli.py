@@ -41,7 +41,9 @@ class CliError(Exception):
 
 
 def _thesis(path: str) -> Path:
-    thesis = Path(path)
+    # Resolve `.`/relative paths: a raw Path(".").name is "" and would produce a
+    # manifest report_id of `::thematic::report`, which the schema rejects.
+    thesis = Path(path).expanduser().resolve()
     if not thesis.is_dir():
         raise CliError(1, f"thesis directory not found: {thesis}")
     return thesis
@@ -161,6 +163,13 @@ def _assemble(thesis: Path, fmt: str, out: str | None) -> int:
                     path, _shash, degraded = synthesize_report.assemble(
                         thesis, out_path=Path(out) if out else None)
                 print(f"{'DEGRADED' if degraded else 'OK'} {path}")
+                if degraded:
+                    # A markdown fallback is not a delivered report (FR-056):
+                    # the overflow gate never found a page shape that fits.
+                    raise ValueError(
+                        "report layout could not be fitted at any font tier; a "
+                        "markdown fallback was written instead of a deliverable. "
+                        "Split or trim the over-full pages, then re-assemble.")
             else:
                 import check_deck
                 print(f"OK {check_deck.assemble_deck(thesis)}")

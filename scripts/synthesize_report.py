@@ -65,7 +65,7 @@ def _template_version() -> str:
     after this lands proposes a regeneration for every existing thesis report.
     """
     digest = hashlib.sha256(TEMPLATE.read_bytes()).hexdigest()[:7]
-    return f"0.3.0+{digest}"
+    return f"0.4.0+{digest}"
 
 
 TEMPLATE_VERSION = _template_version()
@@ -88,6 +88,9 @@ def _design_token_css() -> str:
             f"--accent-foreground:{c['accent_foreground']};"
             f"--font-body:{f['body']};--font-mono:{f['mono']};"
             f"--font-base:{f['base_pt']}pt;"
+            f"--space-top:{doc['spacing']['page_pad_top_mm']}mm;"
+            f"--space-side:{doc['spacing']['page_pad_side_mm']}mm;"
+            f"--space-gutter:{doc['spacing']['column_gutter_mm']}mm;"
             "}")
 
 # Q50: all source markdown artifacts — artifacts, the cross-stock synthesis and
@@ -913,11 +916,11 @@ def gate_outline(thesis: Path) -> list[str]:
     scenarios vertical returned ZERO hits."""
     f = thesis / "report" / "outline.md"
     if not f.is_file():
-        return [f"report/outline.md not found. Q94: the outline is written and "
-                f"FINALISED before any page is authored — without it the structure "
-                f"of the argument is never chosen, only emerges. Minimum content: "
-                f"key arguments (each a claim pointing at an investment conclusion), "
-                f"argument -> evidence, argument -> page plan, and the story line."]
+        return ["report/outline.md not found. Q94: the outline is written and "
+                "FINALISED before any page is authored — without it the structure "
+                "of the argument is never chosen, only emerges. Minimum content: "
+                "key arguments (each a claim pointing at an investment conclusion), "
+                "argument -> evidence, argument -> page plan, and the story line."]
     text = f.read_text(encoding="utf-8")
     problems = [f"outline.md has no {name} section (Q94)"
                 for name, rx in _OUTLINE_ELEMENTS.items() if not rx.search(text)]
@@ -1032,19 +1035,25 @@ def _inject_page_chrome(pages_html: str, total: int, slug: str, thesis_num: str)
     (sheet-head / sheet-foot / reg / page-mark)."""
     def _chrome(m: re.Match) -> str:
         n = int(m.group(2))
-        return (m.group(1)
+        tag = m.group(1)
+        chapter = re.search(r'data-chapter="([^"]+)"', tag, re.I)
+        # FR-045: the running head names the current chapter, or the type for a
+        # page that belongs to no chapter (cover/contents handled elsewhere).
+        label = (chapter.group(1).replace("_", " ").upper() if chapter
+                 else f"THESIS {thesis_num}")
+        return (tag
                 + f'<div class="sheet-head"><span>AGENTII THESIS REPORT</span>'
-                  f'<span>THESIS {_html.escape(thesis_num)}</span></div>'
+                  f'<span>{_html.escape(label)}</span></div>'
                 + '<i class="reg reg-tl"></i><i class="reg reg-tr"></i>'
                   '<i class="reg reg-bl"></i><i class="reg reg-br"></i>'
                 + f'<div class="sheet-foot"><span>{_html.escape(slug)}</span>'
                   '<span class="print-center no-print">'
                   '<button type="button" class="print-btn" '
-                  'title="Safari print dialog — Paper: US Letter · Margins: None · '
-                  'Scale: 100% · Print backgrounds: ON" '
+                  'title="Browser preview only — deliver with '
+                  'scripts/report_cli.py render" '
                   'onclick="window.print()">Print / PDF</button>'
-                  '<span class="print-hint">US Letter · Margins: None · '
-                  'Scale: 100% · Print backgrounds</span></span>'
+                  '<span class="print-hint">US Letter · deliver with report_cli '
+                  'render</span></span>'
                   f'<span class="page-mark">{n:02d} / {total:02d}</span></div>')
 
     return re.sub(r'(<section\b[^>]*data-report-page="(\d+)"[^>]*>)', _chrome, pages_html)
@@ -1068,6 +1077,9 @@ def _quality_advisories(content: str) -> list[str]:
         advisories.append("capability timeline not styled (.timeline / .tl-item)")
     if 'class="sec-kicker"' not in content:
         advisories.append("no section kickers (.sec-kicker) — every page opens with one")
+    if "<table" in content and 'class="num"' not in content:
+        advisories.append("tables do not mark numeric columns (td.num/th.num) — "
+                          "FR-046 requires right-aligned numbers with units in headers")
     if re.search(r"\*\*[^*]+\*\*|````", content):
         advisories.append("raw markdown leakage (** or code fences) in content")
     return advisories

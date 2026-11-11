@@ -173,11 +173,11 @@ def test_assemble_synthesizes_with_pins_and_passes_overflow_gate(tmp_path):
     html = path.read_text(encoding="utf-8")
     assert "www.agentii.ai" in html and "hello@agentii.xyz" in html
     assert f'data-sources-hash="{shash}"' in html          # Q50 pins embedded
-    # Q50: the version is DERIVED (`0.3.0+<sha7>`) so it moves when the template
+    # Q50: the version is DERIVED (`0.4.0+<sha7>`) so it moves when the template
     # does. Hand-maintained it did not, which made converge's template-staleness
     # check inert. Assert the derived shape, not a frozen literal.
     assert f'data-template-version="{synthesize_report.TEMPLATE_VERSION}"' in html
-    assert synthesize_report.TEMPLATE_VERSION.startswith("0.3.0+")
+    assert synthesize_report.TEMPLATE_VERSION.startswith("0.4.0+")
     assert "Test Baseline — agentii Thesis Report" in html  # cover title
     assert "Data binds, not compute." in html               # cover claim
     assert 'id="cover-universe"' in html and "NVDA" in html.split(

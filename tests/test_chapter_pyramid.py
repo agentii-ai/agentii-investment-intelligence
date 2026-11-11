@@ -36,6 +36,14 @@ def test_label_heading_is_refused():
     assert any("label" in p for p in problems)
 
 
+def test_multi_sentence_heading_is_refused():
+    bad = BODY.replace(
+        "The two margins are converging, so the model premium is not durable",
+        "Margins converged. The premium is gone", 1)
+    problems = rv.gate_chapters(bad, TYPE)
+    assert any("more than one sentence" in p for p in problems)
+
+
 def test_heading_over_thirty_words_is_refused():
     bad = BODY.replace(
         "The two margins are converging, so the model premium is not durable",
@@ -55,6 +63,14 @@ def test_five_pillars_is_refused():
     bad = BODY.replace(first, first + first, 1)
     problems = rv.gate_chapters(bad, TYPE)
     assert any("2–4" in p or "2-4" in p for p in problems)
+
+
+def test_pillar_that_is_a_label_is_refused():
+    bad = BODY.replace(
+        "<b>NVDA's 74.9% gross margin is the high-water mark.</b>",
+        "<b>Revenue $28.5B</b>", 1)
+    problems = rv.gate_chapters(bad, TYPE)
+    assert any("pillar" in p and "label" in p for p in problems)
 
 
 def test_pillar_without_evidence_is_refused():
@@ -86,6 +102,17 @@ def test_missing_required_chapter_is_named():
     assert any("coverage_and_method" in p for p in problems)
 
 
+def test_chapter_must_be_declared_in_the_outline(tmp_path):
+    import shutil
+    thesis = tmp_path / "thesis"
+    shutil.copytree(FIXTURE, thesis)
+    outline = thesis / "report" / "outline.md"
+    outline.write_text(outline.read_text(encoding="utf-8").replace(
+        "stock_implications", "equity_view"), encoding="utf-8")
+    problems = rv.gate_outline_body_mapping(thesis, BODY)
+    assert any("stock_implications" in p for p in problems)
+
+
 def test_page_without_chapter_is_refused():
     bad = BODY + '\n<section class="page"><p>orphan</p></section>\n'
     problems = rv.gate_chapters(bad, TYPE)
@@ -100,6 +127,23 @@ def test_placeholder_chapter_with_a_reason_is_accepted():
     assert rv.gate_chapters(bad, TYPE) == []
 
 
+def test_placeholder_is_exempt_from_chapter_page_minimum():
+    import re
+    pages = re.findall(
+        r'<section class="page" data-chapter="evidence_chapters">.*?</section>',
+        BODY, re.S)
+    placeholder = ('<section class="page" data-chapter="evidence_chapters" '
+                   'data-placeholder="No comparable filing this window">'
+                   '<p>The evidence chapter is deferred for this period.</p></section>')
+    bad = BODY
+    for page in pages:
+        bad = bad.replace(page, "", 1)
+    bad = bad.replace(
+        '<section class="page" data-chapter="stock_implications">',
+        placeholder + '\n<section class="page" data-chapter="stock_implications">', 1)
+    assert rv.gate_chapters(bad, TYPE) == []
+
+
 def test_placeholder_without_a_reason_is_refused():
     bad = BODY.replace(
         '<section class="page" data-chapter="what_would_change">',
@@ -107,6 +151,26 @@ def test_placeholder_without_a_reason_is_refused():
         'data-placeholder="">', 1)
     problems = rv.gate_chapters(bad, TYPE)
     assert any("no reason" in p for p in problems)
+
+
+def test_tracker_categories_are_required_in_order():
+    tracker = rt.get_type(rt.load_registry(), "tracker")
+    body = ('<section class="page" data-chapter="exhibits_by_category">'
+            '<p>new and completed only</p></section>')
+    problems = rv.gate_type_specific(body, tracker)
+    assert any("suspended" in p for p in problems)
+
+
+def test_market_share_exhibit_must_state_its_definition():
+    ms = rt.get_type(rt.load_registry(), "market_share")
+    body = ('<section class="page" data-chapter="share_tables">'
+            '<figure data-exhibit data-exhibit-title="Share" '
+            'data-exhibit-takeaway="The leader holds the largest position in the '
+            'segment this year" data-exhibit-source="10-K" '
+            'data-exhibit-units="%" data-exhibit-period="FY2026">'
+            '<table><tr><td>1</td></tr></table></figure></section>')
+    problems = rv.gate_type_specific(body, ms)
+    assert any("share definition" in p for p in problems)
 
 
 def test_reader_facing_process_metadata_is_refused():

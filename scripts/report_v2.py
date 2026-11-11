@@ -179,6 +179,8 @@ def gate_chapters(content: str, type_def: dict) -> list[str]:
     # chapter is 2–5 pages, not 2–5 differently-named chapters).
     skeleton = {c["id"]: c for c in type_def.get("chapter_skeleton", [])}
     for cid, bodies in by_chapter.items():
+        if cid in placeholders:
+            continue  # a deferral is one page by construction
         spec = skeleton.get(cid) or {}
         lo, hi = spec.get("min"), spec.get("max")
         if lo is not None and len(bodies) < int(lo):
@@ -218,7 +220,12 @@ def gate_chapters(content: str, type_def: dict) -> list[str]:
             problems.append(f"chapter '{cid}' has {len(pillars)} pillars; 2–4 are "
                             f"required (FR-032)")
         for i, p in enumerate(pillars, 1):
-            if not re.search(r'agentii\.ai/v/|Exhibit\s+\d+|data-evidence', p, re.I):
+            if _words(_text(p)) < 5:
+                problems.append(f"chapter '{cid}' pillar {i} is a label, not a "
+                                f"claim — it needs a subject and a consequence "
+                                f"(FR-032)")
+            if not re.search(r'agentii\.ai/v/|Exhibit\s+\d+|data-evidence|'
+                             r'\b(?:sec|ect)\d+/', p, re.I):
                 problems.append(f"chapter '{cid}' pillar {i} has no resolvable "
                                 f"evidence (FR-033)")
         if not any("chapter-implication" in b or "data-implication" in b
@@ -235,6 +242,68 @@ def gate_chapters(content: str, type_def: dict) -> list[str]:
                 problems.append(
                     f"chapters '{headings[i][0]}' and '{headings[j][0]}' assert the "
                     f"same conclusion (near-duplicate headings, FR-034)")
+    return problems
+
+
+def gate_outline_body_mapping(thesis: Path, body: str) -> list[str]:
+    """FR-038: every chapter in the body is declared in the outline."""
+    outline_path = thesis / "report" / "outline.md"
+    if not outline_path.is_file():
+        return []  # gate_outline owns the missing-outline finding
+    outline = outline_path.read_text(encoding="utf-8")
+    chapters = {cid for cid, _a, _b in _chapter_pages(body)}
+    missing = sorted(cid for cid in chapters if cid not in outline)
+    return [f"chapter '{cid}' appears in the body but not in report/outline.md — "
+            f"every chapter declares its pages in the outline (FR-038)"
+            for cid in missing]
+
+
+def gate_type_specific(content: str, type_def: dict) -> list[str]:
+    """FR-008: the type's own normative structure, beyond the shared chapter model."""
+    problems: list[str] = []
+    categories = type_def.get("change_categories") or []
+    if categories:
+        text = " ".join(_text(body) for cid, _a, body in _chapter_pages(content)
+                        if cid == "exhibits_by_category").lower()
+        if not text:
+            problems.append("tracker has no 'exhibits_by_category' chapter — the 11 "
+                            "fixed change categories are the type's structure "
+                            "(FR-008)")
+        else:
+            positions: list[int] = []
+            for cat in categories:
+                m = re.search(re.escape(str(cat).lower()), text)
+                if not m:
+                    problems.append(f"tracker change category '{cat}' is missing "
+                                    f"from the category exhibits (FR-008)")
+                else:
+                    positions.append(m.start())
+            if positions != sorted(positions):
+                problems.append("tracker change categories are out of order; they "
+                                "follow the fixed sequence new → … → downsized "
+                                "(FR-008)")
+    if type_def.get("share_definition_required"):
+        share_pages = [(cid, body) for cid, _a, body in _chapter_pages(content)
+                       if cid in ("share_tables", "segment_deep_dives")]
+        for cid, body in share_pages:
+            blocks = list(re.finditer(
+                r'<figure\b[^>]*\bdata-exhibit(?:\s|=|>)[^>]*>.*?</figure>',
+                body, re.S | re.I))
+            blocks += list(re.finditer(
+                r'<table\b[^>]*\bdata-exhibit(?:\s|=|>)[^>]*>.*?</table>',
+                body, re.S | re.I))
+            for m in blocks:
+                attrs = m.group(0)[:m.group(0).find(">") + 1]
+                wording = " ".join(re.findall(
+                    r'data-exhibit-(?:title|takeaway|source)="([^"]*)"',
+                    attrs, re.I))
+                has_def = re.search(
+                    r"share\s+(?:definition|defined|calculated|of)|defined as|"
+                    r"share\s*=|%\s*of\s+(?:total|revenue|units)", wording, re.I)
+                if not has_def:
+                    problems.append(f"market_share exhibit in '{cid}' does not state "
+                                    f"its share definition (FR-008): "
+                                    f"{wording[:70]!r}")
     return problems
 
 
@@ -274,6 +343,11 @@ def gate_exhibits(content: str, type_def: dict) -> list[str]:
                      "data-exhibit-period"):
             if not _attr(attrs, name):
                 problems.append(f"exhibit {i} is missing {name} (FR-041)")
+        takeaway = _attr(attrs, "data-exhibit-takeaway") or ""
+        if takeaway and (_words(takeaway) < 6
+                         or not re.search(r"[A-Za-z]{3}", takeaway)):
+            problems.append(f"exhibit {i}'s takeaway is a label or a value, not an "
+                            f"interpretation (FR-041)")
     floor = int(type_def.get("exhibit_floor") or 0)
     if len(figures) < floor:
         problems.append(f"the report carries {len(figures)} exhibits; the type "
@@ -292,6 +366,49 @@ def gate_exhibits(content: str, type_def: dict) -> list[str]:
                             f"exhibit — wrap its tables/charts in "
                             f"<figure data-exhibit> with takeaway/source/units/period "
                             f"(FR-040)")
+    return problems
+
+
+def gate_exhibit_provenance(content: str, thesis: Path) -> list[str]:
+    """FR-042: exhibit values come from the pack, metrics, or a stated derivation.
+
+    A table of numbers that appears nowhere in the source bundle is fabricated
+    evidence, and a report that prints it is doing the one thing the pack exists
+    to prevent. `derived`/`calculated` in the exhibit's own wording is the
+    escape hatch for a delta or a share, and it is deliberately visible to the
+    reader rather than a silent exemption.
+    """
+    pack = sr.pack_text(thesis)
+    metrics_path = thesis / "report" / "metrics.json"
+    metrics = metrics_path.read_text(encoding="utf-8") if metrics_path.is_file() else ""
+    prior = thesis / "report" / "prior-period.json"
+    if prior.is_file():
+        metrics += prior.read_text(encoding="utf-8")
+    allowed = re.sub(r"[\s,$%]", "", pack + metrics)
+    problems: list[str] = []
+    blocks = list(re.finditer(
+        r'<figure\b[^>]*\bdata-exhibit(?:\s|=|>)[^>]*>.*?</figure>',
+        content, re.S | re.I))
+    blocks += list(re.finditer(
+        r'<table\b[^>]*\bdata-exhibit(?:\s|=|>)[^>]*>.*?</table>',
+        content, re.S | re.I))
+    for m in blocks:
+        block = m.group(0)
+        attrs = block[:block.find(">") + 1]
+        wording = " ".join(re.findall(
+            r'data-exhibit-(?:title|takeaway|source)="([^"]*)"', attrs, re.I))
+        if re.search(r"derived|calculated|computed|implied|estimate", wording, re.I):
+            continue
+        title = _attr(attrs, "data-exhibit-title") or "exhibit"
+        for table in re.finditer(r"<table\b.*?</table>", block, re.S | re.I):
+            nums = _num_tokens(_text(table.group(0)))
+            missing = [n for n in nums
+                       if n not in allowed and not re.fullmatch(r"(?:19|20)\d{2}", n)]
+            if missing:
+                problems.append(f"exhibit {title!r} carries values absent from the "
+                                f"pack/metrics: {missing[:6]} — cite the source or "
+                                f"mark the exhibit as derived (FR-042)")
+                break
     return problems
 
 
@@ -358,6 +475,21 @@ def gate_front_matter(front: dict, body: str, pages_html: str,
         problems.append("front matter has no lede (FR-011)")
     elif _words(lede) > 90:
         problems.append(f"lede is {_words(lede)} words; the limit is 90 (FR-011)")
+    if lede:
+        # FR-025: the lede compresses the body; it may not introduce evidence the
+        # body never states. Stem matching keeps paraphrase from reading as new
+        # evidence while still catching a new entity or metric.
+        body_words = _norm_tokens(_text(body))
+        lede_words = {w for w in _norm_tokens(lede) if not w.isdigit()}
+        def present(word: str) -> bool:
+            stem = word[:5]
+            return any(b == word or (len(stem) >= 4 and b.startswith(stem))
+                       for b in body_words)
+        missing = sorted(w for w in lede_words if not present(w))
+        if lede_words and len(missing) / len(lede_words) > 0.5:
+            problems.append(f"lede introduces terms absent from the body: "
+                            f"{missing[:6]} — front matter may not add evidence "
+                            f"(FR-025)")
     takeaways = front.get("key_takeaways")
     if not isinstance(takeaways, list) or not 3 <= len(takeaways) <= 5:
         problems.append(f"key_takeaways must contain 3–5 entries (got "
@@ -466,8 +598,16 @@ def _logo(thesis: Path, ticker: str) -> tuple[str, str]:
             # wordmark rather than silently bloating the PDF.
             if p.stat().st_size > 512_000:
                 continue
-            mime = "image/svg+xml" if p.suffix.lower() == ".svg" else "image/png"
-            data = base64.b64encode(p.read_bytes()).decode("ascii")
+            raw = p.read_bytes()
+            if p.suffix.lower() == ".svg":
+                if b"<svg" not in raw[:500].lower():
+                    raise ValueError(f"logo asset {p} is not a readable SVG")
+                mime = "image/svg+xml"
+            else:
+                if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+                    raise ValueError(f"logo asset {p} is not a readable PNG")
+                mime = "image/png"
+            data = base64.b64encode(raw).decode("ascii")
             return (f'<img class="cover-logo" src="data:{mime};base64,{data}" alt="{_html.escape(ticker)} logo">',
                     str(p.relative_to(ROOT)) if ROOT in p.parents else str(p))
     return (f'<div class="cover-logo-wordmark">{_html.escape(ticker or "AGENTII")}</div>',
@@ -510,8 +650,12 @@ def _takeaways_html(front: dict) -> str:
 
 def _toc_page(entries: list[tuple[int, str]], total: int, slug: str,
               thesis_num: str, facts: dict | None = None) -> str:
-    lis = "".join(f'<li><a href="#page-{n}">{_html.escape(t)}</a></li>'
-                  for n, t in entries)
+    # FR-017/FR-023: the contents are mechanical and every entry carries the
+    # final page number, not just an anchor.
+    lis = "".join(
+        f'<li><a href="#page-{n}"><span class="toc-title">{_html.escape(t)}</span>'
+        f'<span class="toc-pageno">{n:02d}</span></a></li>'
+        for n, t in entries)
     # T034: the cover shows the top names plus "and N more"; the FULL list moves
     # to the contents page's universe block so no ticker is silently dropped.
     universe = (facts or {}).get("universe") or []
@@ -549,7 +693,10 @@ def build_html_v2(thesis: Path, pages_html: str, front: dict, facts: dict,
                  f"--accent-foreground:{tokens['color']['accent_foreground']};"
                  f"--font-body:{tokens['font']['body']};"
                  f"--font-mono:{tokens['font']['mono']};"
-                 f"--font-base:{tokens['font']['base_pt']}pt;}}")
+                 f"--font-base:{tokens['font']['base_pt']}pt;"
+                 f"--space-top:{tokens['spacing']['page_pad_top_mm']}mm;"
+                 f"--space-side:{tokens['spacing']['page_pad_side_mm']}mm;"
+                 f"--space-gutter:{tokens['spacing']['column_gutter_mm']}mm;}}")
     html = sr.TEMPLATE.read_text(encoding="utf-8")
     if sr.PAGES_COMMENT not in html:
         raise ValueError(f"template {sr.TEMPLATE} is missing the PAGES injection point")
@@ -585,13 +732,23 @@ def build_html_v2(thesis: Path, pages_html: str, front: dict, facts: dict,
                         f'<span class="cover-badge" id="cover-badge">{esc(badge)}</span>', 1)
     html = html.replace('<td id="cover-versions"></td>',
                         f'<td id="cover-versions">{esc(type_def["version"])} · '
-                        f'{esc(sr.TEMPLATE_VERSION)}</td>', 1)
+                        f'{esc(sr.TEMPLATE_VERSION)} · registry '
+                        f'{esc(registry["registry_version"])}</td>', 1)
     html = html.replace('<td id="cover-generated"></td>',
                         f'<td id="cover-generated">{esc(generated_at)}</td>', 1)
+    as_of = facts.get("as_of") or generated_at[:10]
     html = html.replace('<td id="cover-as-of"></td>',
-                        f'<td id="cover-as-of">{esc(facts.get("as_of") or "—")}</td>', 1)
-    html = html.replace('<td id="cover-pin"></td>',
-                        f'<td id="cover-pin">{esc(facts.get("pin") or "—")}</td>', 1)
+                        f'<td id="cover-as-of">{esc(as_of)}</td>', 1)
+    pin = str(facts.get("pin") or "").strip()
+    if pin:
+        html = html.replace('<td id="cover-pin"></td>',
+                            f'<td id="cover-pin">{esc(pin)}</td>', 1)
+    else:
+        # A typed report need not sit under a thesis constitution; an em dash
+        # in the reader-facing metadata block reads as missing data, so drop the
+        # row instead (FR-010).
+        html = html.replace(
+            '<tr><th>Constitution</th><td id="cover-pin"></td></tr>', "", 1)
     cover_rd = esc(rd["cover"])
     if rd["explanation"]:
         cover_rd += f' <span class="rd-note">{esc(rd["explanation"])}</span>'
@@ -627,6 +784,7 @@ def build_html_v2(thesis: Path, pages_html: str, front: dict, facts: dict,
                   f'data-overflow-check="{overflow_method}" '
                   f'data-template-version="{sr.TEMPLATE_VERSION}" '
                   f'data-report-type="{esc(type_def["id"])}" '
+                  f'data-report-type-version="{esc(type_def["version"])}" '
                   f'data-registry-version="{esc(registry["registry_version"])}" '
                   f'data-design-token-version="'
                   f'{esc(json.loads(DESIGN_TOKENS.read_text())["version"])}" '
@@ -653,6 +811,62 @@ def _validate_manifest(manifest: dict) -> None:
                          + "; ".join(e.message for e in errors))
 
 
+_AS_OF_KEYS = ("as_of", "event_date", "period_end", "filed_date",
+               "publication_date", "date")
+
+
+def _valid_date(value: object) -> str:
+    """Return YYYY-MM-DD when the value starts with a real date, else ''."""
+    m = re.match(r"^\s*(\d{4}-\d{2}-\d{2})", str(value or ""))
+    if not m:
+        return ""
+    try:
+        datetime.strptime(m.group(1), "%Y-%m-%d")
+    except ValueError:
+        return ""
+    return m.group(1)
+
+
+def research_as_of(thesis: Path, facts: dict | None, front: dict | None,
+                   default: str) -> str:
+    """The research cutoff shown on the cover and pinned in the manifest.
+
+    Precedence: an explicit front-matter `as_of`, the `_cross` synthesis date,
+    then the newest dated artifact. A single-stock typed report has no
+    `_cross` synthesis, which previously left the cover at `—` and the manifest
+    at `1970-01-01`; the artifact dates answer the question honestly. With no
+    dated source the publication date is the only defensible cutoff — never an
+    epoch sentinel (FR-010).
+    """
+    # An author-set cutoff is a decision: it wins over every derived date.
+    explicit = _valid_date((front or {}).get("as_of"))
+    if explicit:
+        return explicit
+    candidates: list[str] = []
+    d = _valid_date((facts or {}).get("as_of"))
+    if d:
+        candidates.append(d)
+    for pattern in ("artifacts/**/*.md", "artifacts/**/*.json"):
+        for path in sorted(thesis.glob(pattern)):
+            try:
+                text = path.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            if path.suffix == ".json":
+                try:
+                    doc = json.loads(text)
+                except ValueError:
+                    continue
+                fields = doc if isinstance(doc, dict) else {}
+            else:
+                fields = sr._frontmatter(text)
+            for key in _AS_OF_KEYS:
+                d = _valid_date(fields.get(key))
+                if d:
+                    candidates.append(d)
+    return max(candidates) if candidates else _valid_date(default) or default
+
+
 def _manifest(thesis: Path, type_def: dict, registry: dict, front: dict,
               shash: str, generated_at: str, logo_source: str,
               exhibit_count: int, method: str, total: int) -> dict:
@@ -674,7 +888,7 @@ def _manifest(thesis: Path, type_def: dict, registry: dict, front: dict,
         "sources_hash": shash,
         "body_hash": body_hash(thesis),
         "front_matter_hash": front_matter_hash(thesis),
-        "as_of": sr._header_facts(thesis)["as_of"] or "1970-01-01",
+        "as_of": research_as_of(thesis, sr._header_facts(thesis), front, iso[:10]),
         "generated_at": iso,
         "logo_source": logo_source,
         "exhibit_count": exhibit_count,
@@ -688,6 +902,7 @@ def _manifest(thesis: Path, type_def: dict, registry: dict, front: dict,
 
 
 def validate_v2(thesis: Path, artifact: str = "report") -> list[str]:
+    thesis = Path(thesis).resolve()
     problems: list[str] = []
     if artifact in ("report", "both"):
         decl, type_def, registry = _load_declared(thesis)
@@ -710,8 +925,11 @@ def validate_v2(thesis: Path, artifact: str = "report") -> list[str]:
         problems += sr.gate_outline(thesis)
         problems += sr._validate_content(body, sr.pack_text(thesis))
         problems += gate_chapters(body, type_def)
+        problems += gate_type_specific(body, type_def)
+        problems += gate_outline_body_mapping(thesis, body)
         problems += gate_process_metadata(body)
         problems += gate_exhibits(body, type_def)
+        problems += gate_exhibit_provenance(body, thesis)
         problems += sr._gate_page_shape(body)
         # The page-level Q95 gate predates chapters; a chapter opener is an
         # argument page whose pillars are <li>, not <p>. Run the old gate on the
@@ -777,7 +995,7 @@ def _renumber_pages_start(content: str, start: int) -> str:
 
 def assemble_v2(thesis: Path, out_path: Path | None = None, *,
                 check_only: bool = False) -> tuple[Path | None, str, bool]:
-    thesis = Path(thesis)
+    thesis = Path(thesis).resolve()
     decl, type_def, registry = _load_declared(thesis)
     rt.check_surfaces(thesis, type_def)
     body_path = body_file(thesis)
@@ -808,6 +1026,7 @@ def assemble_v2(thesis: Path, out_path: Path | None = None, *,
     shash = sr.sources_hash(thesis)
     facts = sr._header_facts(thesis)
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    facts["as_of"] = research_as_of(thesis, facts, front, generated_at[:10])
     mode = "engine" if sr.check_page_overflow.engine_available() else "approximate"
     report_path = out_path or (thesis / "thesis-report.html")
     for tier in range(len(sr.check_page_overflow.FONT_TIERS)):

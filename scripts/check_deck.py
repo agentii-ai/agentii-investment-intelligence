@@ -41,7 +41,14 @@ SCHEMA = ROOT / "contracts" / "slide-plan.schema.json"
 TEMPLATE = (ROOT / "plugins" / "vertical-plugins" / "scenarios" / "templates"
             / "deck-report.html")
 TOKENS = TEMPLATE.parent / "design-tokens.json"
-TEMPLATE_VERSION = "1.0.0"
+
+
+def _template_version() -> str:
+    """`1.0.0+<hash>` — the deck template version moves when the file does."""
+    return "1.0.0+" + hashlib.sha256(TEMPLATE.read_bytes()).hexdigest()[:7]
+
+
+TEMPLATE_VERSION = _template_version()
 
 _LABELS = {
     "market overview", "summary", "agenda", "appendix", "introduction",
@@ -137,6 +144,15 @@ def gate_plan(plan: dict, type_def: dict) -> list[str]:
     ids = [s.get("id") for s in plan.get("sections") or []]
     if len(ids) != len(set(ids)):
         problems.append("section ids are not unique")
+    conclusions = [(s.get("id"), _norm(str(s.get("conclusion") or "")))
+                   for s in plan.get("sections") or []]
+    for i in range(len(conclusions)):
+        for j in range(i + 1, len(conclusions)):
+            a, b = conclusions[i][1], conclusions[j][1]
+            if a and b and len(a & b) / len(a | b) >= 0.8:
+                problems.append(f"sections '{conclusions[i][0]}' and "
+                                f"'{conclusions[j][0]}' assert the same conclusion "
+                                f"(FR-074 MECE)")
     by_id = {s["id"]: s for s in plan.get("sections") or []}
     divs = [s for s in slides if s.get("kind") == "divider"]
     if len(divs) != len(by_id):
@@ -288,6 +304,23 @@ def gate_body(body: str, plan: dict, front: dict) -> list[str]:
             if not re.search(r"section-indicator|deck-title", head.group(1), re.I):
                 problems.append(f"slide {n}: navigation band carries no deck "
                                 f"title/section indicator")
+            deck_title = str((front.get("cover") or {}).get("title") or "")
+            if deck_title:
+                wanted = _norm(deck_title)
+                if wanted and len(wanted & _norm(band)) / len(wanted) < 0.5:
+                    problems.append(f"slide {n}: navigation band does not name the "
+                                    f"deck title {deck_title!r} (FR-076)")
+            if planned.get("section"):
+                section_words = _norm(str(planned["section"]).replace("_", " "))
+                if section_words and \
+                        len(section_words & _norm(band)) / len(section_words) < 0.5:
+                    problems.append(f"slide {n}: navigation band does not name the "
+                                    f"current section {planned['section']!r} "
+                                    f"(FR-076)")
+        foot = re.search(r'<footer\b[^>]*class="[^"]*slide-foot[^"]*"[^>]*>'
+                         r'(.*?)</footer>', inner, re.S | re.I)
+        if not foot or not re.search(rf"\b{n}\s+of\s+\d+", _text(foot.group(1))):
+            problems.append(f"slide {n} has no 'N of M' slide-number footer (FR-076)")
         if kind == "content":
             problems += _gate_content_slide(n, inner, planned.get("exhibit_ref"))
         elif kind == "divider":
@@ -401,6 +434,10 @@ def _gate_exec_summary(n: int, inner: str, front: dict) -> list[str]:
     if not 3 <= len(pillars) <= 4:
         problems.append(f"executive summary {n} carries {len(pillars)} pillar tiles; "
                         f"3–4 are required (FR-074)")
+    if len(pillars) != len(set(pillars)):
+        problems.append(f"executive summary {n} maps two pillars to the same "
+                        f"section; each pillar maps to exactly one section "
+                        f"(FR-074)")
     fm_sections = [p.get("section") for p in front.get("pillars") or []
                    if isinstance(p, dict)]
     if pillars != fm_sections:
@@ -462,6 +499,10 @@ def gate_template_and_output(thesis: Path, plan: dict, *,
                 text = _text(m.group(1)) if m else ""
                 if not text or (cls == "cover-tickers" and text.strip() == "—"):
                     problems.append(f"deck cover has no {label} ({cls}) (FR-085)")
+        slide_tags = re.findall(r'<section\b[^>]*class="[^"]*\bslide\b[^"]*"[^>]*>',
+                                html, re.I)
+        if not slide_tags or "disclaimer" not in slide_tags[-1]:
+            problems.append("the final slide is not the disclaimer (FR-086)")
         if 'class="slide disclaimer"' not in html:
             problems.append("assembled deck has no final disclaimer slide")
         else:
@@ -474,7 +515,7 @@ def gate_template_and_output(thesis: Path, plan: dict, *,
 
 
 def validate(thesis: Path, *, check_output: bool = True) -> list[str]:
-    thesis = Path(thesis)
+    thesis = Path(thesis).resolve()
     decl = rv._load_declared(thesis)
     _doc, type_def, _registry = decl
     plan = load_plan(thesis)
@@ -554,7 +595,7 @@ def _disclaimer_slide(thesis: Path, facts: dict, generated_at: str, total: int) 
 
 
 def assemble_deck(thesis: Path, out_path: Path | None = None) -> Path:
-    thesis = Path(thesis)
+    thesis = Path(thesis).resolve()
     # Assembly rebuilds the deliverable: the previous deck-report.html is not an
     # input, so a plan change must not be blocked by the stale output's shape.
     problems = validate(thesis, check_output=False)

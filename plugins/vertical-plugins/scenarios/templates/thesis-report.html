@@ -35,9 +35,15 @@
          font-family: var(--font-body, Georgia, 'Times New Roman', serif);
          font-size: var(--font-base);
          line-height: 1.45; }
-  .page { width: 215.9mm; min-width: 215.9mm; height: 279.4mm; padding: 16mm 15mm;
+  .page { width: 215.9mm; min-width: 215.9mm; height: 279.4mm;
+          padding: var(--space-top, 16mm) var(--space-side, 15mm);
           page-break-after: always; overflow: hidden; position: relative; }
   .page:last-child { page-break-after: auto; }
+  /* FR-043: body prose holds a 60–80 character measure at 11 pt; tables and
+     cover blocks keep the full content box. 165 mm is the measured width that
+     lands the template's Georgia 11 pt at ~77 characters. */
+  .page p { max-width: 165mm; }
+  .cover p, .toc-page p, .disclaimer p { max-width: none; }
   h1 { font-size: 20pt; color: var(--accent); border-bottom: 2px solid var(--primary); }
   h2 { font-size: 14pt; color: var(--accent); }
   h3 { font-size: 12pt; color: var(--accent); }
@@ -49,8 +55,9 @@
   .report-header .contact { font-size: 9pt; color: #444; }
   table { border-collapse: collapse; width: 100%; font-size: 9.5pt;
           table-layout: fixed; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   th, td { border: 1px solid #999; padding: 2mm 3mm; text-align: left;
-           overflow-wrap: anywhere; }
+           overflow-wrap: break-word; word-break: normal; }
   th { background: var(--accent); color: var(--accent-foreground); }
   .citation, a { color: #1a3a8a; }
   .pillar { margin-bottom: 6mm; }
@@ -164,8 +171,10 @@
                  padding: 0.8mm 2.4mm; border-radius: 999px; margin-bottom: 3mm; }
   .cover-meta { width: 100%; font-size: 7.5pt; table-layout: fixed; margin-bottom: 3mm; }
   .cover-meta th { background: transparent; color: var(--primary);
-                   border: 0.3mm solid #4a5670; width: 32%; }
-  .cover-meta td { border: 0.3mm solid #4a5670; color: var(--accent-foreground); }
+                   border: 0.3mm solid #4a5670; width: 38%;
+                   padding: 1.2mm 1.5mm; }
+  .cover-meta td { border: 0.3mm solid #4a5670; color: var(--accent-foreground);
+                   padding: 1.2mm 1.5mm; }
   .cover-changed { margin-top: 4mm; font-size: 8pt; line-height: 1.4; }
   .cover-changed:empty { display: none; }
   .cover-changed h2 { font-size: 9pt; margin: 0 0 1.5mm; color: var(--primary); }
@@ -182,7 +191,12 @@
   /* ── page 2: contents ── */
   .toc-page h1 { font-size: 18pt; }
   .toc-page .toc ol { column-count: 2; column-gap: 8mm; }
-  .toc-page .toc li { margin-bottom: 1.2mm; }
+  .toc-page .toc li { margin-bottom: 1.2mm; break-inside: avoid;
+                      page-break-inside: avoid; }
+  .toc-page .toc a { display: flex; justify-content: space-between;
+                     gap: 4mm; border-bottom: 0.2mm dotted #6a7488; }
+  .toc-page .toc-title { flex: 1; }
+  .toc-page .toc-pageno { font-variant-numeric: tabular-nums; color: var(--accent); }
   .toc-universe { margin-top: 6mm; border-top: 0.3mm solid #4a5670; padding-top: 3mm; }
   .toc-universe h2 { font-size: 10pt; margin: 0 0 2mm; }
   .toc-universe-grid { columns: 5; column-gap: 4mm; font-size: 6.5pt; line-height: 1.45; }
@@ -270,7 +284,7 @@
         <tr><th>Report / template</th><td id="cover-versions"></td></tr>
         <tr><th>Generated</th><td id="cover-generated"></td></tr>
         <tr><th>As of</th><td id="cover-as-of"></td></tr>
-        <tr><th>Constitution pin</th><td id="cover-pin"></td></tr>
+        <tr><th>Constitution</th><td id="cover-pin"></td></tr>
         <tr><th>Readability</th><td id="cover-readability"></td></tr>
       </table>
       <div class="cover-universe" id="cover-universe"></div>

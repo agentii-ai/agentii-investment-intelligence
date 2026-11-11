@@ -15,6 +15,16 @@ All notable changes to `agentii-investment-intelligence`.
   (`pack|validate|assemble|render|measure`). **`agentii.synthesize` is deprecated and retained as an alias
   of `agentii.report` for one release; it will be removed after that.**
 
+  The seven existing theses were migrated through the v2 pipeline as `thematic`
+  reports (chapter pyramids, numbered exhibits, measured covers); the legacy
+  `content.html`, outline, metrics and PDFs are preserved under
+  `report/legacy-072-backup/`. Real-data `takeaways` and `market_share` pilots
+  exercise the non-thematic types end to end; they exposed and fixed two cover
+  defects — a single-stock thesis without a `_cross/*_synthesis.md` now derives
+  `as_of` from its newest dated artifact instead of pinning `1970-01-01`, and the
+  mechanical contents page now prints page numbers. The `Constitution` metadata
+  row is omitted when the report has no thesis pin.
+
 - **Check 21b — the retrieval capability matrix** (spec 062 `T159`, `FR-061(iii)`). Nine skills × eight
   capabilities, each cell carrying `should` (derived from the body) beside `actual` (from `allowed_tools`);
   the difference is the defect list and an empty difference is the pass condition. Its first run found **28

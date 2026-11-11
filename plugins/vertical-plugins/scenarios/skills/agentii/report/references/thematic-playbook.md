@@ -65,5 +65,7 @@ each, and what would change the view — from the report alone.
 - Type declared in `report/report.json`.
 - Outline finalised before the body.
 - Body chapters, exhibits and implication complete.
+- Every exhibit value is in the pack/metrics; a derived delta or share says
+  "Derived from …" in `data-exhibit-source` (FR-042).
 - Front matter authored last; every takeaway anchored.
 - `assemble` and `render` pass; every rendered page visually reviewed.

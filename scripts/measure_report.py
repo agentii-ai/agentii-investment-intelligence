@@ -98,11 +98,13 @@ _MEASURE_SCRIPT = r"""
     var cr = rect(cover);
     var left = document.querySelector(".cover-left");
     var right = document.querySelector(".cover-right");
+    // cover-pin is optional: a typed report need not sit under a thesis
+    // constitution, and an em dash there reads as missing data.
     var req = ["cover-kicker", "cover-title", "cover-claim", "cover-takeaways",
                "cover-changed",
                "cover-dateline", "cover-sector", "cover-logo", "cover-company",
                "cover-ticker", "cover-badge", "cover-versions", "cover-generated",
-               "cover-as-of", "cover-pin", "cover-readability", "cover-universe"];
+               "cover-as-of", "cover-readability", "cover-universe"];
     var missing = req.filter(function (id) { return !document.getElementById(id); });
     var lr = left ? rect(left) : null;
     var rr = right ? rect(right) : null;
@@ -124,12 +126,49 @@ _MEASURE_SCRIPT = r"""
       elements: elements,
       empty: empty,
       ratio: (lr && rr && rr.w > 0) ? lr.w / rr.w : null,
+      left_share: (lr && rr && (lr.w + rr.w) > 0) ? lr.w / (lr.w + rr.w) : null,
       missing: missing,
       right_fits: (rr && cr.h > 0) ? rr.h <= cr.h + 1 : false,
       motif: !!document.querySelector(".cover-motif, [data-cover-motif]") ||
              bg !== "none"
     };
   }
+  // FR-043: characters per rendered line, measured from real line boxes. Only
+  // text nodes long enough to wrap are sampled; the median resists a short
+  // heading or a one-word line.
+  var lineSamples = [];
+  function firstTextNode(el) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if ((n.nodeValue || "").trim().length > 40) return n;
+    }
+    return null;
+  }
+  var paras = document.querySelectorAll("section.page[data-chapter] p");
+  for (var pi = 0; pi < Math.min(paras.length, 10); pi++) {
+    var node = firstTextNode(paras[pi]);
+    if (!node) continue;
+    var range = document.createRange();
+    var lastTop = null, count = 0;
+    for (var ci = 0; ci < node.nodeValue.length; ci++) {
+      if (/\s/.test(node.nodeValue[ci])) continue;
+      range.setStart(node, ci);
+      range.setEnd(node, ci + 1);
+      var rr = range.getBoundingClientRect();
+      if (lastTop === null || Math.abs(rr.top - lastTop) > 1) {
+        if (count) lineSamples.push(count);
+        count = 1;
+        lastTop = rr.top;
+      } else {
+        count += 1;
+      }
+    }
+    if (count > 10) lineSamples.push(count);
+  }
+  lineSamples.sort(function (a, b) { return a - b; });
+  out.line_length = lineSamples.length
+    ? lineSamples[Math.floor(lineSamples.length / 2)] : null;
   var toc = document.querySelector(".toc");
   if (toc && toc.closest("[data-report-page]")) {
     out.contents = {page: parseInt(
@@ -267,13 +306,18 @@ def _problems(result: dict) -> list[str]:
         if len(pages) >= 8 and contents != 2:
             problems.append(f"a report of {len(pages)} pages must carry contents on "
                             f"page 2 (found {contents!r}) (FR-017)")
+        measure = result.get("line_length")
+        if measure is not None and not 60 <= measure <= 80:
+            problems.append(f"body prose measures {measure} characters per line; "
+                            f"FR-043 requires 60–80")
     cover = result.get("cover")
     if result.get("artifact") == "report" and cover is None:
         problems.append("the assembled report has no cover page (.cover)")
     if cover:
-        if cover.get("missing"):
+        missing = [z for z in cover.get("missing", []) if z != "cover-pin"]
+        if missing:
             problems.append("cover is missing required zones: "
-                            + ", ".join(cover["missing"]))
+                            + ", ".join(missing))
         if cover.get("empty"):
             problems.append("cover zones are present but empty: "
                             + ", ".join(cover["empty"]))
@@ -283,6 +327,11 @@ def _problems(result: dict) -> list[str]:
             problems.append(
                 f"cover column ratio is {cover['ratio']:.3f}; the golden-ratio "
                 f"contract is {GOLDEN} ± {GOLDEN_TOL}")
+        share = cover.get("left_share")
+        if share is not None and abs(share - 0.618) > 0.02:
+            problems.append(
+                f"cover left column is {share:.1%} of the content box; FR-010 "
+                f"requires 61.8% ± 2 points")
         if not cover.get("right_fits"):
             problems.append("cover right rail is taller than the cover")
         if cover.get("motif"):

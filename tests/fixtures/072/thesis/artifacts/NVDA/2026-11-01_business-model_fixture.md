@@ -6,6 +6,7 @@ affix: fixture
 key_metrics:
   revenue: "$28.5B"
   gross_margin: "74.9%"
+  gross_margin_prior: "72.7%"
   segment_mix: "data-center dominated"
 conclusions: >-
   The model layer retains pricing power, but the margin premium is narrowing as

@@ -66,7 +66,9 @@ python3 "$KIT/scripts/report_cli.py" pack --thesis <thesis-dir> --format <format
 #    Chapters are arguments: a one-sentence conclusion heading, a chapter opener
 #    with 2–4 evidence-backed pillars, page-level claim headings, a closing
 #    implication. One exhibit per quantitative chapter; number, takeaway,
-#    source, units and period. No process metadata in reader-facing prose.
+#    source, units and period. Every exhibit value must appear in the pack or
+#    metrics.json; a derived delta/share says "Derived from ..." in the source
+#    attribute. No process metadata in reader-facing prose.
 
 # 4. FRONT MATTER (LLM, LAST) — report/front-matter.json and/or deck/front-matter.json
 #    Lede ≤90 words; 3–5 Key Takeaways ≤30 words each, each anchored to a stable

@@ -376,6 +376,7 @@ def run(thesis: Path, current_pins: dict[str, Any]) -> dict[str, Any]:
     # matter is stale and must be refused with exit 4; a moved registry, design
     # token set, template, slide plan or front matter is the same class of gap.
     stale_front_matter = False
+    stale_pin = False
     report_decl = thesis / "report" / "report.json"
     if report_decl.is_file():
         body_p = thesis / "report" / "body.html"
@@ -404,20 +405,29 @@ def run(thesis: Path, current_pins: dict[str, Any]) -> dict[str, Any]:
         if html.is_file():
             text = html.read_text(encoding="utf-8")
             import report_types as _rt
+            _registry = _rt.load_registry()
+            try:
+                _decl = json.loads(report_decl.read_text(encoding="utf-8"))
+                _type_version = _registry["types"][str(_decl.get("report_type"))]["version"]
+            except (ValueError, KeyError):
+                _type_version = None
             wanted = {
                 "template": synthesize_report.TEMPLATE_VERSION,
-                "registry": _rt.load_registry()["registry_version"],
+                "registry": _registry["registry_version"],
                 "design-token": json.loads(
                     (Path(__file__).resolve().parents[1] / "plugins"
                      / "vertical-plugins" / "scenarios" / "templates"
                      / "design-tokens.json").read_text(encoding="utf-8"))["version"],
             }
+            if _type_version:
+                wanted["report-type"] = _type_version
             # The front-matter pin: editing front-matter.json after assembly
             # invalidates the delivered cover without touching the body.
             m_fm = re.search(r'data-front-matter-hash="([0-9a-f]{64})"', text)
             if front_p.is_file() and m_fm:
                 current_fm = hashlib.sha256(front_p.read_bytes()).hexdigest()
                 if m_fm.group(1) != current_fm:
+                    stale_pin = True
                     fid = finding_id("thesis", "front_matter", "pin", "stale")
                     if fid not in existing_ids:
                         existing_ids.add(fid)
@@ -428,6 +438,7 @@ def run(thesis: Path, current_pins: dict[str, Any]) -> dict[str, Any]:
             for attr, current in wanted.items():
                 m = re.search(rf'data-{attr}-version="([^"]+)"', text)
                 if m and m.group(1) != current:
+                    stale_pin = True
                     fid = finding_id("thesis", "report", attr, "stale")
                     if fid not in existing_ids:
                         existing_ids.add(fid)
@@ -441,9 +452,26 @@ def run(thesis: Path, current_pins: dict[str, Any]) -> dict[str, Any]:
     deck_html = thesis / "deck-report.html"
     if deck_plan.is_file() and deck_html.is_file():
         text = deck_html.read_text(encoding="utf-8")
+        deck_template = (Path(__file__).resolve().parents[1] / "plugins"
+                         / "vertical-plugins" / "scenarios" / "templates"
+                         / "deck-report.html")
+        m_tv = re.search(r'data-template-version="([^"]+)"', text)
+        if deck_template.is_file() and m_tv:
+            current_tv = ("1.0.0+" + hashlib.sha256(
+                deck_template.read_bytes()).hexdigest()[:7])
+            if m_tv.group(1) != current_tv:
+                stale_pin = True
+                fid = finding_id("thesis", "deck", "template", "stale")
+                if fid not in existing_ids:
+                    existing_ids.add(fid)
+                    appended.append(
+                        f"- [ ] {_next_row_id()} [Convergence] Re-assemble "
+                        f"deck-report.html: deck template changed "
+                        f"(src: converge:pin id={fid})")
         m = re.search(r'data-slide-plan-hash="([0-9a-f]{64})"', text)
         current = hashlib.sha256(deck_plan.read_bytes()).hexdigest()
         if m and m.group(1) != current:
+            stale_pin = True
             fid = finding_id("thesis", "deck", "slide_plan", "stale")
             if fid not in existing_ids:
                 existing_ids.add(fid)
@@ -456,6 +484,7 @@ def run(thesis: Path, current_pins: dict[str, Any]) -> dict[str, Any]:
         if deck_front.is_file() and m_fm:
             current_fm = hashlib.sha256(deck_front.read_bytes()).hexdigest()
             if m_fm.group(1) != current_fm:
+                stale_pin = True
                 fid = finding_id("thesis", "deck", "front_matter", "stale")
                 if fid not in existing_ids:
                     existing_ids.add(fid)
@@ -473,7 +502,8 @@ def run(thesis: Path, current_pins: dict[str, Any]) -> dict[str, Any]:
 
     if not appended:
         # Q26: a clean run reports `converged` and touches nothing — byte-identical.
-        return {"status": "stale-front-matter" if stale_front_matter else "converged",
+        return {"status": ("stale-front-matter" if stale_front_matter else
+                               "stale-pin" if stale_pin else "converged"),
                 "findings": 0, "judgment_findings": 0}
 
     # Number the new Convergence section after any existing ones (append-only).
@@ -481,7 +511,8 @@ def run(thesis: Path, current_pins: dict[str, Any]) -> dict[str, Any]:
     section = [f"## Phase {phase_n}: Convergence"] + appended
     new_text = (tasks_text.rstrip() + "\n\n" + "\n".join(section) + "\n")
     _atomic_append(tasks_path, new_text)
-    return {"status": "stale-front-matter" if stale_front_matter else "gaps_found",
+    return {"status": ("stale-front-matter" if stale_front_matter else
+                           "stale-pin" if stale_pin else "gaps_found"),
             "findings": len(appended), "judgment_findings": judgment_count}
 
 
@@ -504,7 +535,7 @@ def main(argv: list[str] | None = None) -> int:
     current = json.loads(args.pins)
     result = run(Path(args.thesis), current)
     print(json.dumps(result, indent=2))
-    return 4 if result.get("status") == "stale-front-matter" else 0
+    return 4 if result.get("status") in ("stale-front-matter", "stale-pin") else 0
 
 
 if __name__ == "__main__":

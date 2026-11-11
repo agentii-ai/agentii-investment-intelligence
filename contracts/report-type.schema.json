@@ -6,9 +6,22 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "id", "version", "display_name", "badge", "cadence", "purpose", "audience",
-    "source", "chapter_skeleton", "methods", "required_data_surfaces",
-    "exhibit_floor", "page_budget", "deck_variant", "fail_closed", "authoring_checklist"
+    "id",
+    "version",
+    "display_name",
+    "badge",
+    "cadence",
+    "purpose",
+    "audience",
+    "source",
+    "chapter_skeleton",
+    "methods",
+    "required_data_surfaces",
+    "exhibit_floor",
+    "page_budget",
+    "deck_variant",
+    "fail_closed",
+    "authoring_checklist"
   ],
   "properties": {
     "id": {
@@ -21,18 +34,47 @@
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
       "description": "Semver of this type. Bumps when skeleton, data surfaces, exhibit floor or deck grammar change."
     },
-    "display_name": {"type": "string", "minLength": 1},
-    "badge": {"type": "string", "pattern": "^[A-Z][A-Z0-9 ]*$", "description": "Cover badge, e.g. THESIS, TRACKER."},
-    "cadence": {"type": "string", "enum": ["recurring", "event-driven", "episodic"]},
-    "purpose": {"type": "string", "minLength": 20},
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "badge": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9 ]*$",
+      "description": "Cover badge, e.g. THESIS, TRACKER."
+    },
+    "cadence": {
+      "type": "string",
+      "enum": [
+        "recurring",
+        "event-driven",
+        "episodic"
+      ]
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 20
+    },
     "audience": {
       "type": "array",
       "minItems": 1,
-      "items": {"type": "string", "enum": ["portfolio_manager", "research_analyst", "investment_committee", "trader", "client"]}
+      "items": {
+        "type": "string",
+        "enum": [
+          "portfolio_manager",
+          "research_analyst",
+          "investment_committee",
+          "trader",
+          "client"
+        ]
+      }
     },
     "source": {
       "type": "string",
-      "enum": ["corpus-derived", "owner-standard"],
+      "enum": [
+        "corpus-derived",
+        "owner-standard"
+      ],
       "description": "Predominant provenance of the type. corpus-derived = shape measured from /Users/frank/JMM/industry; owner-standard = the owner's own standard, not claimed as corpus-derived."
     },
     "provenance_notes": {
@@ -45,21 +87,44 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "required"],
+        "required": [
+          "id",
+          "required"
+        ],
         "properties": {
-          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
-          "required": {"type": "boolean"},
-          "min": {"type": "integer", "minimum": 0},
-          "max": {"type": "integer", "minimum": 1},
-          "template_owned": {"type": "boolean", "default": false},
-          "placeholder_allowed": {"type": "boolean", "default": false}
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "min": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "template_owned": {
+            "type": "boolean",
+            "default": false
+          },
+          "placeholder_allowed": {
+            "type": "boolean",
+            "default": false
+          }
         }
       }
     },
     "methods": {
       "type": "array",
       "minItems": 1,
-      "items": {"type": "string", "minLength": 3},
+      "items": {
+        "type": "string",
+        "minLength": 3
+      },
       "description": "Analytical methods the type applies, declared so the authoring playbook and the reviewer share one vocabulary."
     },
     "required_data_surfaces": {
@@ -68,84 +133,224 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "description", "check"],
+        "required": [
+          "id",
+          "description",
+          "check"
+        ],
         "properties": {
-          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
-          "description": {"type": "string", "minLength": 10},
-          "prior_period_required": {"type": "boolean", "default": false},
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10
+          },
+          "prior_period_required": {
+            "type": "boolean",
+            "default": false
+          },
           "check": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["kind"],
+            "required": [
+              "kind"
+            ],
             "properties": {
               "kind": {
                 "type": "string",
-                "enum": ["file_glob", "metrics_series", "json_pointer", "pack_citation", "prior_period"]
+                "enum": [
+                  "file_glob",
+                  "metrics_series",
+                  "json_pointer",
+                  "pack_citation",
+                  "prior_period"
+                ]
               },
-              "pattern": {"type": "string", "minLength": 1},
-              "pointer": {"type": "string", "pattern": "^/"},
-              "min": {"type": "integer", "minimum": 1}
+              "pattern": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pointer": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "min": {
+                "type": "integer",
+                "minimum": 1
+              }
             },
             "allOf": [
               {
-                "if": {"properties": {"kind": {"const": "file_glob"}}, "required": ["kind"]},
-                "then": {"required": ["pattern"]}
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "file_glob"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "pattern"
+                  ]
+                }
               },
               {
-                "if": {"properties": {"kind": {"const": "json_pointer"}}, "required": ["kind"]},
-                "then": {"required": ["pointer"]}
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "json_pointer"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "pointer"
+                  ]
+                }
               },
               {
-                "if": {"properties": {"kind": {"const": "metrics_series"}}, "required": ["kind"]},
-                "then": {"required": ["min"]}
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "metrics_series"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "min"
+                  ]
+                }
               },
               {
-                "if": {"properties": {"kind": {"const": "pack_citation"}}, "required": ["kind"]},
-                "then": {"required": ["pattern"]}
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "pack_citation"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "pattern"
+                  ]
+                }
               }
             ]
           }
         }
       }
     },
-    "exhibit_floor": {"type": "integer", "minimum": 0},
+    "exhibit_floor": {
+      "type": "integer",
+      "minimum": 0
+    },
     "page_budget": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["min", "max"],
+      "required": [
+        "min",
+        "max"
+      ],
       "properties": {
-        "min": {"type": "integer", "minimum": 1},
-        "max": {"type": "integer", "minimum": 1}
+        "min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "deck_variant": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["slide_budget", "grammar", "required_sections"],
+      "required": [
+        "slide_budget",
+        "grammar",
+        "required_sections"
+      ],
       "properties": {
         "slide_budget": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["min", "max"],
+          "required": [
+            "min",
+            "max"
+          ],
           "properties": {
-            "min": {"type": "integer", "minimum": 1},
-            "max": {"type": "integer", "minimum": 1}
+            "min": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         },
-        "grammar": {"type": "string", "enum": ["mckinsey"]},
+        "grammar": {
+          "type": "string",
+          "enum": [
+            "mckinsey"
+          ]
+        },
         "required_sections": {
           "type": "array",
           "minItems": 1,
-          "items": {"type": "string", "enum": ["cover", "executive_summary", "section_dividers", "content", "appendix", "disclaimer"]}
+          "items": {
+            "type": "string",
+            "enum": [
+              "cover",
+              "executive_summary",
+              "section_dividers",
+              "content",
+              "appendix",
+              "disclaimer"
+            ]
+          }
         }
       }
     },
     "fail_closed": {
       "type": "array",
       "minItems": 1,
-      "items": {"type": "string", "minLength": 5},
+      "items": {
+        "type": "string",
+        "minLength": 5
+      },
       "description": "Conditions under which the type refuses to author, naming the missing surface."
     },
-    "authoring_checklist": {"type": "string", "minLength": 1}
+    "authoring_checklist": {
+      "type": "string",
+      "minLength": 1
+    },
+    "change_categories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 2
+      },
+      "description": "tracker: the fixed change categories, in reporting order (FR-008)."
+    },
+    "share_definition_required": {
+      "type": "boolean",
+      "description": "market_share: every share table states its definition (FR-008)."
+    }
   }
 }

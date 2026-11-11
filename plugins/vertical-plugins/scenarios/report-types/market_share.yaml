@@ -22,6 +22,8 @@ chapter_skeleton:
   - {id: methodology, required: true}
   - {id: disclaimer, required: true, template_owned: true}
 
+share_definition_required: true
+
 methods:
   - share computation
   - growth decomposition

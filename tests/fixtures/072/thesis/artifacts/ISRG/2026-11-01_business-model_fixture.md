@@ -6,6 +6,8 @@ affix: fixture
 key_metrics:
   revenue: "$8.4B"
   gross_margin: "66.3%"
+  gross_margin_prior: "71.1%"
+  instruments_share: "16%"
   recurring_revenue_share: "84%"
 conclusions: >-
   The installed base makes revenue recurring; the sensing layer's margin is

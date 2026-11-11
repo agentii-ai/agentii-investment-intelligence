@@ -19,6 +19,20 @@ chapter_skeleton:
   - {id: coverage_notes, required: true}
   - {id: disclaimer, required: true, template_owned: true}
 
+
+change_categories:
+  - new
+  - suspended
+  - withdrawn
+  - terminated
+  - recruiting
+  - recruitment complete
+  - completed
+  - ahead
+  - delayed
+  - upsized
+  - downsized
+
 methods:
   - period-over-period diff
   - categorical classification

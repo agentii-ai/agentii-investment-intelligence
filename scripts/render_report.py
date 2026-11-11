@@ -146,6 +146,16 @@ def render(thesis: Path, out: Path | None = None, dpi: int = 192, *,
         if len(pngs) != n_pages:
             raise RenderError(2, f"PNG count {len(pngs)} != report sections {n_pages}")
         if verify:
+            size_m = re.search(r"^Page size:\s+([\d.]+)\s+x\s+([\d.]+)\s+pts",
+                               info, re.MULTILINE)
+            if not size_m or abs(float(size_m.group(1)) - 612) > 1 or \
+                    abs(float(size_m.group(2)) - 792) > 1:
+                raise RenderError(2, "report PDF is not US Letter "
+                                     "(612 × 792 pt) — FR-056")
+            producer = re.search(r"^Producer:\s+(.+)$", info, re.MULTILINE)
+            if producer and re.search(r"safari|quartz", producer.group(1), re.I):
+                raise RenderError(2, f"PDF producer is {producer.group(1).strip()!r}; "
+                                     f"only Chrome/Skia is accepted")
             expected_w = round(8.5 * dpi)
             for p in pngs:
                 w, _h = png_size(p)

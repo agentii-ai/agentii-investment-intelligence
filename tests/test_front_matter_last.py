@@ -72,6 +72,15 @@ def test_hand_authored_toc_is_refused(artifacts):
     assert any("hand-authored" in p or "TOC" in p for p in problems)
 
 
+def test_lede_may_not_introduce_evidence(artifacts):
+    body, front, numbered = artifacts
+    bad = copy.deepcopy(front)
+    bad["lede"] = ("Quantum teleportation and lunar permitting drive the "
+                   "conclusion without appearing anywhere in the body.")
+    problems = rv.gate_front_matter(bad, body, numbered, 3)
+    assert any("lede introduces" in p for p in problems)
+
+
 def test_lede_over_ninety_words_is_refused(artifacts):
     body, front, numbered = artifacts
     bad = copy.deepcopy(front)

@@ -9,6 +9,8 @@
       "key_metrics": {
         "revenue": "$8.4B",
         "gross_margin": "66.3%",
+        "gross_margin_prior": "71.1%",
+        "instruments_share": "16%",
         "recurring_revenue_share": "84%"
       },
       "metric_sources": {
@@ -16,6 +18,12 @@
           "artifacts/ISRG/2026-11-01_business-model_fixture.md"
         ],
         "gross_margin": [
+          "artifacts/ISRG/2026-11-01_business-model_fixture.md"
+        ],
+        "gross_margin_prior": [
+          "artifacts/ISRG/2026-11-01_business-model_fixture.md"
+        ],
+        "instruments_share": [
           "artifacts/ISRG/2026-11-01_business-model_fixture.md"
         ],
         "recurring_revenue_share": [
@@ -40,6 +48,7 @@
       "key_metrics": {
         "revenue": "$28.5B",
         "gross_margin": "74.9%",
+        "gross_margin_prior": "72.7%",
         "segment_mix": "data-center dominated"
       },
       "metric_sources": {
@@ -47,6 +56,9 @@
           "artifacts/NVDA/2026-11-01_business-model_fixture.md"
         ],
         "gross_margin": [
+          "artifacts/NVDA/2026-11-01_business-model_fixture.md"
+        ],
+        "gross_margin_prior": [
           "artifacts/NVDA/2026-11-01_business-model_fixture.md"
         ],
         "segment_mix": [

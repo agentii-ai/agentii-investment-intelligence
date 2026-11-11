@@ -30,6 +30,12 @@ def assembled():
     return path
 
 
+def test_cover_names_the_type_and_registry_version(assembled):
+    html = assembled.read_text(encoding="utf-8")
+    assert "registry 1.0.0" in html
+    assert "THESIS" in html
+
+
 def test_cover_has_two_columns_and_required_zones(assembled):
     html = assembled.read_text(encoding="utf-8")
     assert 'class="cover-grid"' in html or "cover-left" in html
@@ -50,6 +56,18 @@ def test_whats_changed_zone_exists_and_hides_when_empty(assembled):
     html = assembled.read_text(encoding="utf-8")
     assert 'id="cover-changed"' in html
     assert "What's Changed" not in html  # fixture has no changes this period
+
+
+def test_broken_logo_asset_fails_loudly(tmp_path):
+    import shutil
+    thesis = tmp_path / "thesis"
+    shutil.copytree(FIXTURE, thesis)
+    assets = thesis / "report" / "assets"
+    assets.mkdir(exist_ok=True)
+    (assets / "logo.png").write_bytes(b"not a png")
+    with pytest.raises(ValueError) as exc:
+        report_v2._logo(thesis, "NVDA")
+    assert "readable PNG" in str(exc.value)
 
 
 def test_ticker_identity_is_logo_or_wordmark(assembled):
@@ -93,6 +111,7 @@ def test_measured_cover_is_golden(assembled):
     assert result["cover"]["missing"] == []
     assert result["cover"]["motif"] is False
     assert result["cover"]["right_fits"] is True
+    assert 60 <= result["line_length"] <= 80
 
 
 # ── negative fixtures (fabricated measurements) ─────────────────────────────
@@ -100,8 +119,8 @@ def test_measured_cover_is_golden(assembled):
 def _result(**cover):
     base = {"pages": [], "slides": [], "external": [],
             "cover": {"height": 1000, "left": {"w": 618}, "right": {"w": 382},
-                      "ratio": 1.618, "missing": [], "right_fits": True,
-                      "motif": False}}
+                      "ratio": 1.618, "left_share": 0.618, "missing": [],
+                      "right_fits": True, "motif": False}}
     base["cover"].update(cover)
     return base
 
@@ -114,6 +133,16 @@ def test_gate_refuses_a_missing_zone():
 def test_gate_refuses_ratio_drift():
     problems = measure_report._problems(_result(ratio=1.35))
     assert any("golden-ratio" in p for p in problems)
+
+
+def test_gate_refuses_left_share_drift():
+    problems = measure_report._problems(_result(left_share=0.55))
+    assert any("61.8" in p for p in problems)
+
+
+def test_gate_refuses_an_empty_zone():
+    problems = measure_report._problems(_result(empty=["cover-title"]))
+    assert any("present but empty" in p for p in problems)
 
 
 def test_gate_refuses_a_motif():

@@ -23,6 +23,13 @@ import report_v2  # noqa: E402
 FIXTURE = ROOT / "tests" / "fixtures" / "072" / "thesis"
 
 
+def test_dot_thesis_resolves_to_a_named_directory(tmp_path, monkeypatch):
+    thesis = tmp_path / "thesis"
+    thesis.mkdir()
+    monkeypatch.chdir(thesis)
+    assert report_cli._thesis(".").name == "thesis"
+
+
 def test_missing_thesis_is_exit_1():
     with pytest.raises(report_cli.CliError) as exc:
         report_cli._thesis("/nonexistent/thesis")
@@ -51,6 +58,17 @@ def test_unknown_type_lists_the_four_ids(tmp_path):
         assert tid in message
 
 
+def test_declared_format_is_used_when_no_flag_is_passed(tmp_path):
+    thesis = tmp_path / "thesis"
+    shutil.copytree(FIXTURE, thesis)
+    (thesis / "report" / "report.json").write_text(
+        json.dumps({"report_type": "thematic", "format": "deck"}), encoding="utf-8")
+
+    class Args:
+        format = None
+    assert report_cli._format(Args(), thesis) == "deck"
+
+
 def test_invalid_format_is_exit_1():
     class Args:
         format = "slides"
@@ -67,6 +85,28 @@ def test_stale_body_is_exit_4(tmp_path):
     with pytest.raises(report_cli.CliError) as exc:
         report_cli._validate(thesis, "report")
     assert exc.value.code == 4
+
+
+def test_both_is_exit_5_when_only_the_report_is_stale(tmp_path):
+    thesis = tmp_path / "thesis"
+    shutil.copytree(FIXTURE, thesis)
+    with open(thesis / "report" / "body.html", "a", encoding="utf-8") as f:
+        f.write("\n<p>late edit</p>\n")
+    with pytest.raises(report_cli.CliError) as exc:
+        report_cli._validate(thesis, "both")
+    assert exc.value.code == 5
+    assert "report" in str(exc.value)
+
+
+def test_assemble_both_delivers_the_deck_when_the_report_is_stale(tmp_path):
+    thesis = tmp_path / "thesis"
+    shutil.copytree(FIXTURE, thesis)
+    with open(thesis / "report" / "body.html", "a", encoding="utf-8") as f:
+        f.write("\n<p>late edit</p>\n")
+    with pytest.raises(report_cli.CliError) as exc:
+        report_cli._assemble(thesis, "both", None)
+    assert exc.value.code == 5
+    assert (thesis / "deck-report.html").is_file()
 
 
 def test_validate_report_deck_and_both_are_clean():
@@ -99,6 +139,37 @@ def test_partial_both_is_exit_5_when_the_report_is_blocked(monkeypatch):
         report_cli._assemble(FIXTURE, "both", None)
     assert exc.value.code == 5
     assert "report" in str(exc.value)
+
+
+def test_measure_findings_are_exit_2(monkeypatch):
+    import measure_report
+    monkeypatch.setattr(measure_report, "measure",
+                        lambda thesis, artifact="report": {"problems": ["overflow"]})
+    with pytest.raises(report_cli.CliError) as exc:
+        report_cli._measure(FIXTURE, "report")
+    assert exc.value.code == 2
+
+
+def test_render_both_partial_is_exit_5(monkeypatch):
+    import render_report
+
+    def fail_report(thesis, **kw):
+        raise render_report.RenderError(2, "report render failed")
+    monkeypatch.setattr(render_report, "render", fail_report)
+    monkeypatch.setattr(render_report, "render_deck", lambda thesis, **kw: {})
+    with pytest.raises(report_cli.CliError) as exc:
+        report_cli._render(FIXTURE, "both", False, False)
+    assert exc.value.code == 5
+
+
+def test_degraded_report_is_exit_2(monkeypatch):
+    monkeypatch.setattr(report_v2, "assemble_v2",
+                        lambda thesis, out_path=None, **kw: (
+                            FIXTURE / "thesis-report.html", "abc12345", True))
+    with pytest.raises(report_cli.CliError) as exc:
+        report_cli._assemble(FIXTURE, "report", None)
+    assert exc.value.code == 2
+    assert "markdown fallback" in str(exc.value)
 
 
 def test_all_blocked_both_is_exit_2(monkeypatch):

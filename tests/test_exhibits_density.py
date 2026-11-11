@@ -35,6 +35,14 @@ def test_missing_attribute_is_named():
     assert any("data-exhibit-units" in p for p in problems)
 
 
+def test_exhibit_takeaway_that_is_a_value_is_refused():
+    bad = BODY.replace(
+        'data-exhibit-takeaway="The model layer\'s 74.9% margin is the high-water '
+        'mark, not a floor."', 'data-exhibit-takeaway="74.9%"', 1)
+    problems = rv.gate_exhibits(bad, TYPE)
+    assert any("interpretation" in p for p in problems)
+
+
 def test_exhibit_floor_is_enforced():
     bare = BODY
     bare = __import__("re").sub(r"<figure\b.*?</figure>", "", bare, flags=__import__("re").S)
@@ -68,6 +76,16 @@ def test_table_exhibit_is_not_judged_as_a_chart():
     assert sr._gate_charts(BODY) == []
 
 
+def test_exhibit_values_must_come_from_the_pack():
+    bad = BODY.replace("<td>74.9%</td>", "<td>99.9%</td>", 1)
+    problems = rv.gate_exhibit_provenance(bad, FIXTURE)
+    assert any("absent from the pack" in p for p in problems)
+
+
+def test_fixture_exhibits_are_provenanced():
+    assert rv.gate_exhibit_provenance(BODY, FIXTURE) == []
+
+
 def test_fallback_svg_draws_every_kind_with_provenance():
     import chart_render
     cases = {
@@ -84,6 +102,12 @@ def test_fallback_svg_draws_every_kind_with_provenance():
         assert svg.startswith("<svg") and "A chart" in svg
         assert "Units: %" in svg and "Source: 10-K" in svg, kind
         assert "<rect" in svg or "<circle" in svg or "<polyline" in svg, kind
+
+
+def test_two_point_chart_is_refused():
+    import chart_render
+    with pytest.raises(ValueError):
+        chart_render.render_svg("kpi_trend", {"x": [1, 2], "y": [1, 2]})
 
 
 def test_chart_without_units_in_caption_is_refused():
@@ -107,6 +131,24 @@ def test_density_fails_when_more_than_ten_percent_are_outside():
 def test_density_tolerates_one_short_page_in_ten():
     problems = measure_report._problems(_pages([0.8] * 9 + [0.4]))
     assert not any("65–92%" in p for p in problems)
+
+
+def test_eight_page_report_requires_contents_on_page_two():
+    result = _pages([0.8] * 8)
+    result["artifact"] = "report"
+    result["line_length"] = 70
+    result["contents"] = {"page": None}
+    problems = measure_report._problems(result)
+    assert any("contents on page 2" in p for p in problems)
+
+
+def test_line_length_outside_sixty_to_eighty_is_refused():
+    result = _pages([0.8] * 10)
+    result["artifact"] = "report"
+    result["contents"] = {"page": 2}
+    result["line_length"] = 96
+    problems = measure_report._problems(result)
+    assert any("characters per line" in p for p in problems)
 
 
 def test_overflow_page_is_named():

@@ -39,6 +39,16 @@ def test_fixture_deck_passes(deck):
     assert check_deck.validate(FIXTURE) == []
 
 
+def test_deck_generates_without_a_portrait_report(tmp_path):
+    thesis = tmp_path / "thesis"
+    shutil.copytree(FIXTURE, thesis)
+    for name in ("body.html", "front-matter.json", "outline.md"):
+        (thesis / "report" / name).unlink(missing_ok=True)
+    assert check_deck.validate(thesis) == []
+    path = check_deck.assemble_deck(thesis)
+    assert path.is_file() and "slide cover" in path.read_text(encoding="utf-8")
+
+
 def test_missing_plan_is_refused(tmp_path):
     thesis = tmp_path / "thesis"
     shutil.copytree(FIXTURE, thesis)
@@ -54,6 +64,25 @@ def test_label_title_is_refused(deck):
         "NVDA's 74.9% gross margin is a peak, not a floor", "Market overview", 1)
     problems = check_deck.gate_body(bad, plan, front)
     assert any("label" in p for p in problems)
+
+
+def test_multi_sentence_title_is_refused(deck):
+    plan, front, body = deck
+    bad = body.replace(
+        "NVDA's 74.9% gross margin is a peak, not a floor",
+        "Margins peaked. The premium is gone", 1)
+    problems = check_deck.gate_body(bad, plan, front)
+    assert any("more than one sentence" in p for p in problems)
+
+
+def test_appendix_must_be_last_before_the_disclaimer(deck):
+    plan, _front, _body = deck
+    type_def = rt.get_type(rt.load_registry(), "thematic")
+    bad = copy.deepcopy(plan)
+    bad["slides"][10]["kind"] = "appendix"
+    bad["slides"][10]["exemption"] = "appendix"
+    problems = check_deck.gate_plan(bad, type_def)
+    assert any("appendix must be the last" in p for p in problems)
 
 
 def test_title_over_twenty_words_is_refused(deck):
@@ -72,6 +101,15 @@ def test_content_slide_without_exhibit_is_refused(deck):
     bad = body[:start] + body[end:]
     problems = check_deck.gate_body(bad, plan, front)
     assert any("exhibits" in p for p in problems)
+
+
+def test_slide_without_a_page_number_footer_is_refused(deck):
+    plan, front, body = deck
+    start = body.index('<footer class="slide-foot">')
+    end = body.index("</footer>", start) + len("</footer>")
+    bad = body[:start] + body[end:]
+    problems = check_deck.gate_body(bad, plan, front)
+    assert any("footer" in p for p in problems)
 
 
 def test_content_slide_without_takeaway_still_reads_in_order(deck):
@@ -109,6 +147,14 @@ def test_divider_without_its_conclusion_is_refused(deck):
     assert any("section conclusion" in p for p in problems)
 
 
+def test_exec_summary_pillars_map_to_distinct_sections(deck):
+    plan, front, body = deck
+    bad = body.replace('data-pillar data-section="sensing_durability"',
+                       'data-pillar data-section="margin_convergence"', 1)
+    problems = check_deck.gate_body(bad, plan, front)
+    assert any("same section" in p for p in problems)
+
+
 def test_exec_summary_needs_three_pillars(deck):
     plan, front, body = deck
     bad = body.replace(
@@ -137,6 +183,16 @@ def test_speaker_notes_must_cover_every_content_slide(tmp_path):
     notes.write_text(text, encoding="utf-8")
     problems = check_deck.gate_notes(thesis, check_deck.load_plan(thesis))
     assert any("slide 10" in p for p in problems)
+
+
+def test_reassembly_is_equivalent_for_the_alias_path():
+    import json
+    check_deck.assemble_deck(FIXTURE)
+    first = json.loads((FIXTURE / "deck" / "manifest.json").read_text())
+    check_deck.assemble_deck(FIXTURE)
+    second = json.loads((FIXTURE / "deck" / "manifest.json").read_text())
+    for key in ("report_id", "format", "slide_plan_hash", "slide_count"):
+        assert first[key] == second[key]
 
 
 def test_stale_output_does_not_block_reassembly(tmp_path):
@@ -174,6 +230,15 @@ def test_content_must_follow_its_own_divider(deck):
     assert any("deck-grammar" in p for p in problems)
 
 
+def test_section_conclusions_must_be_mece(deck):
+    plan, _front, _body = deck
+    type_def = rt.get_type(rt.load_registry(), "thematic")
+    bad = copy.deepcopy(plan)
+    bad["sections"][1]["conclusion"] = bad["sections"][0]["conclusion"]
+    problems = check_deck.gate_plan(bad, type_def)
+    assert any("same conclusion" in p for p in problems)
+
+
 def test_plan_numbers_must_be_contiguous(deck):
     plan, _front, _body = deck
     type_def = rt.get_type(rt.load_registry(), "thematic")
@@ -181,6 +246,16 @@ def test_plan_numbers_must_be_contiguous(deck):
     bad["slides"][3]["number"] = 8
     problems = check_deck.gate_plan(bad, type_def)
     assert any("contiguous" in p for p in problems)
+
+
+def test_presentation_score_records_a_readability_file(tmp_path):
+    import json
+    import score_report_readability as sr
+    check_deck.assemble_deck(FIXTURE)
+    out = tmp_path / "readability.json"
+    assert sr.main([str(FIXTURE / "deck-report.html"), "--presentation-score", "18",
+                    "--presentation-previous", "20", "--out", str(out)]) == 0
+    assert json.loads(out.read_text(encoding="utf-8"))["score"] == 18
 
 
 def test_deck_presentation_rubric_reads_slides_not_pages():
