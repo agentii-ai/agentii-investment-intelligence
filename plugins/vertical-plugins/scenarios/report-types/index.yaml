@@ -1,0 +1,6 @@
+registry_version: 1.0.0
+types:
+  - thematic
+  - tracker
+  - takeaways
+  - market_share

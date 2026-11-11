@@ -24,6 +24,7 @@ allowed_tools:
  - get_company_fiscal_calendar
  - get_ticker_coverage
  - search_cross_period
+ - resolve_period
 retrieval_scope: unstructured_document_search
 min_tool_diversity: 8
 ---
@@ -89,6 +90,12 @@ Per frontmatter `allowed_tools`:
 5. **Layer 3 — deep read**: `read_source_pages/{ticker}/{citation_id}?pages=page<N>,...` for the 3–5 selected pages only.
 6. **Multi-period** (if applicable): `search_cross_period` after fiscal-calendar resolution.
 7. **Output**: write the deliverable per `## Output File`, then append to `agentii.md`.
+
+**Temporal routing (spec 070).** Call `resolve_period` first; carry `period_id`, `period_role`,
+`horizon`. Route on `(form_type, period_id, period_role)`. Actuals: `search_documents` +
+`search_xbrl_facts`, reported/lagging. Guidance: `search_documents(ticker,
+period_role='guidance')`, projected `target_period_id`, leading. Narrow large sets with
+`search_keyword_in_source`. Table: `contracts/retrieval.md`.
 
 ## Output File
 

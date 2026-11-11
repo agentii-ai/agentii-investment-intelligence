@@ -101,6 +101,7 @@ Expected: structured, citation-backed report with real SEC filing data and click
 | **MCP Tools** | **30** tools at `mcp.agentii.ai/mcp` — SEC filings, XBRL financials, entity search, earnings calendar, two-tier page outline, real-time quotes, institutional ownership, insider activity |
 | **Governance** (spec 046) | `constitution.md` per workspace, thesis vs single-skill modes, mechanical gates, and a landing index that derives the spec's own status — see [Governance & Research Modes](#governance--research-modes) |
 | **Report Pipeline** (spec 046) | `pack → author → assemble → render`: LLM-authored thesis reports with a render-and-optimize loop, a citation gate, and a template-owned disclaimer |
+| **Report & Deck** (spec 072) | `agentii.report` / `agentii.deck`: four report types (`thematic`, `tracker`, `takeaways`, `market_share`), a measured two-column cover, chapter pyramids authored front-matter-last, and a 16:9 McKinsey-grade deck from the same evidence layer. `agentii.synthesize` is a deprecated one-release alias |
 | **Office Output** | Code-mode: `openpyxl` (Excel .xlsx), `python-pptx` (PowerPoint .pptx), `python-docx` (Word .docx) + LibreOffice headless recalc — no office MCP server |
 | **Citations** | Every fact links to `agentii.ai/v/{ticker}/{citation_id}/{page}` — clickable, verifiable, inline-after-fact + TUI Key Citations block |
 | **Workspace Memory** | `agentii.md` index, per-ticker outputs with YAML frontmatter, `snapshots/` synthesis with a structured `claim_class` field, `sessions/` archive |
@@ -120,7 +121,7 @@ Expected: structured, citation-backed report with real SEC filing data and click
 | **equity-research-core** | 9 | Company-level dimensions — quarterly results, business model, competition, growth strategy, secular trends, turnaround, risk, earnings sentiment, valuation methods |
 | **models-and-pitches** | 9 | DCF, trading comps, 3-statement, LBO, SOTP, workbook audit, XBRL→Excel, pitch-deck, earnings-preview |
 | **bio-pharm** | 15 | FDA catalysts, clinical-trial status, pipelines, med-sector analysis (spec 052) |
-| **scenarios** | 10 | The spec-046 research kit — constitution, specify, plan, tasks, clarify, implement, converge, challenge, synthesize, full-equity-research |
+| **scenarios** | 11 | The spec-046/072 research kit — constitution, specify, plan, tasks, clarify, implement, converge, challenge, synthesize (deprecated alias), report, full-equity-research |
 | **quantitative-analysis** | 5 | Ratio analysis, PEG valuation, reverse DCF, DDM, residual income |
 | **idea-generation** | 5 | Qualitative/quantitative screening, consensus-disconnect analysis, catalyst mapping, trade templates |
 | **options-derivatives** | 5 | Options foundations, income strategies, volatility trading, technical execution |
@@ -460,7 +461,7 @@ Statements about the future are forward-looking and inherently uncertain. Past p
 
 Data is provided by agentii.ai and third-party sources under their own terms. Market data may be delayed. Coverage is not universal — skills surface a `data_freshness` warning and are designed to refuse rather than fabricate, but absence of a warning is not a guarantee of completeness.
 
-> **Generated research outputs carry their own disclaimer.** Every presentation-shaped output — `thesis-report.html`, `dashboard.html`, `pitch-deck`, `earnings-preview` — must include the canonical block from [`plugins/vertical-plugins/scenarios/templates/disclaimer.md`](./plugins/vertical-plugins/scenarios/templates/disclaimer.md), which is the single authored source. It must be included verbatim, with placeholders filled; it is never restated, paraphrased, or forked, and `scripts/check_disclaimer.py` fails the build if it drifts.
+> **Generated research outputs carry their own disclaimer.** Every presentation-shaped output — `thesis-report.html`, `deck-report.html`, `dashboard.html`, `pitch-deck`, `earnings-preview` — must include the canonical block from [`plugins/vertical-plugins/scenarios/templates/disclaimer.md`](./plugins/vertical-plugins/scenarios/templates/disclaimer.md), which is the single authored source. It must be included verbatim, with placeholders filled; it is never restated, paraphrased, or forked, and `scripts/check_disclaimer.py` fails the build if it drifts.
 
 See [`LICENSE`](./LICENSE) for the software licence and [`NOTICE`](./NOTICE) for attribution.
 

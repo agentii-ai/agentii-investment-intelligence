@@ -97,6 +97,12 @@ Per frontmatter `allowed_tools`:
 7. **Multi-period** (if applicable): `search_cross_period(ticker, query, period_ids=[...])` after resolve_period; `as_of` is the knowledge cutoff.
 8. **Output**: write the deliverable per `## Output File`, then append to `agentii.md`.
 
+**Temporal routing (spec 070).** Call `resolve_period` first; carry `period_id`, `period_role`,
+`horizon`. Route on `(form_type, period_id, period_role)`. Actuals: `search_documents` +
+`search_xbrl_facts`, reported/lagging. Guidance: `search_documents(ticker,
+period_role='guidance')`, projected `target_period_id`, leading. Narrow large sets with
+`search_keyword_in_source`. Table: `contracts/retrieval.md`.
+
 ## Output File
 
 Write the final deliverable to `_cross/{descriptive-slug}_{YYYY-MM-DD_HHMM}_peer-bench_{affix}.md` or `_sector/{sector_name}/{YYYY-MM-DD_HHMM}_peer-bench_{affix}.md` .

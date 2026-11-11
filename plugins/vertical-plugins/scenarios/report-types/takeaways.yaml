@@ -1,0 +1,48 @@
+id: takeaways
+version: 1.0.0
+display_name: Event takeaways
+badge: TAKEAWAYS
+cadence: event-driven
+purpose: >
+  Debrief an event — conference, KOL call, site visit or expert call — into
+  per-company or per-theme takeaways, with a per-stock verdict where the data
+  supports one.
+audience: [portfolio_manager, research_analyst, client]
+source: corpus-derived
+provenance_notes: >
+  The event/per-company skeleton and What's Changed block are corpus-derived;
+  the claim-heading rule and the golden-ratio cover are owner-standard.
+
+chapter_skeleton:
+  - {id: front_matter, required: true}
+  - {id: company_takeaways, required: true}
+  - {id: cross_reads, required: true}
+  - {id: implications, required: true, placeholder_allowed: true}
+  - {id: disclaimer, required: true, template_owned: true}
+
+methods:
+  - event and channel-check read-through
+  - estimate revisions
+  - peer read-across
+
+required_data_surfaces:
+  - id: event_record
+    description: An event or company artifact exists in the thesis
+    check: {kind: file_glob, pattern: "artifacts/**/*.md"}
+  - id: filing_citations
+    description: The pack carries at least one filing citation
+    check: {kind: pack_citation, pattern: "agentii\\.ai/v/"}
+
+exhibit_floor: 0
+page_budget: {min: 4, max: 10}
+
+deck_variant:
+  slide_budget: {min: 5, max: 10}
+  grammar: mckinsey
+  required_sections: [cover, executive_summary, section_dividers, content, appendix, disclaimer]
+
+fail_closed:
+  - no event record
+  - no filing citation in the pack
+
+authoring_checklist: references/takeaways-playbook.md

@@ -70,6 +70,25 @@ def _template_version() -> str:
 
 TEMPLATE_VERSION = _template_version()
 PACK_VERSION = "2.0"
+DESIGN_TOKENS = TEMPLATE.parent / "design-tokens.json"
+
+
+def _design_token_css() -> str:
+    """The shared font/colour/type-scale variables, from the single token file.
+
+    Both templates consume the same source (spec 072 FR-077); a missing or
+    malformed token file is a hard error rather than a silent fallback, because
+    the deck and the report must not drift into two visual systems.
+    """
+    doc = json.loads(DESIGN_TOKENS.read_text(encoding="utf-8"))
+    c, f = doc["color"], doc["font"]
+    return (":root{"
+            f"--primary:{c['primary']};--accent:{c['accent']};"
+            f"--primary-foreground:{c['primary_foreground']};"
+            f"--accent-foreground:{c['accent_foreground']};"
+            f"--font-body:{f['body']};--font-mono:{f['mono']};"
+            f"--font-base:{f['base_pt']}pt;"
+            "}")
 
 # Q50: all source markdown artifacts — artifacts, the cross-stock synthesis and
 # the snapshot all feed the report, so all of them pin it (v0.1.0 hashed only
@@ -310,13 +329,24 @@ def extract_metrics(thesis: Path) -> dict:
                 rel = str(p.relative_to(thesis)).replace(os.sep, "/")
                 entry["artifacts"].append(rel)
                 fm = _frontmatter(p.read_text(encoding="utf-8"))
-                for key, value in (fm.get("key_metrics") or {}).items():
+                key_metrics = fm.get("key_metrics") or {}
+                if not isinstance(key_metrics, dict):
+                    key_metrics = {}
+                for key, value in key_metrics.items():
                     lkey = str(key).lower()
                     if lkey not in entry["key_metrics"]:
                         entry["key_metrics"][lkey] = value
                     entry["metric_sources"].setdefault(lkey, []).append(rel)
-                entry["entity_claims"].extend(fm.get("entity_claims") or [])
-                entry["conclusions"].extend(fm.get("conclusions") or [])
+                # A folded `conclusions: >-` scalar is ONE conclusion, not a list
+                # of characters. `extend(str)` silently produced one-char entries
+                # in the metrics bundle, which the report then never used but the
+                # next reader would have read as data.
+                claims = fm.get("entity_claims") or []
+                concl = fm.get("conclusions") or []
+                entry["entity_claims"].extend(
+                    claims if isinstance(claims, list) else [claims])
+                entry["conclusions"].extend(
+                    concl if isinstance(concl, list) else [concl])
                 for field in ("facts_count", "deducted_count", "views_count",
                               "citation_count"):
                     entry["counts"][field] = entry["counts"].get(field, 0) + (fm.get(field) or 0)
@@ -390,7 +420,7 @@ def pack(thesis: Path, body_limit: int | None = None) -> tuple[Path, str]:
 _ALLOWED_TAGS = {
     "section", "h1", "h2", "h3", "p", "ul", "ol", "li", "table", "thead",
     "tbody", "tr", "th", "td", "b", "strong", "i", "em", "code", "a", "div",
-    "span", "br", "hr", "blockquote",
+    "span", "br", "hr", "blockquote", "figure", "figcaption", "img", "header",
 }
 _CHART_REQUIRED = {
     "football_field": ("labels", "lows", "highs"),
@@ -457,7 +487,10 @@ class _ContentParser(html.parser.HTMLParser):
             else:
                 self.page_count += 1
         if tag == "img":
-            self.problems.append("forbidden <img> — charts use data-chart tokens (Q48)")
+            src = a.get("src") or ""
+            if not src.startswith("data:image/"):
+                self.problems.append(
+                    "img must use a data: URI — the report is a single offline file")
         if "id" in a:
             self.ids.append(a["id"])
             if _RESERVED_ID_RE.match(a["id"]):
@@ -703,14 +736,12 @@ def _gate_page_argument(content: str) -> list[str]:
 def _gate_charts(content: str) -> list[str]:
     """T133 (Q118): caption present and human-readable; `alt` not a kind name.
 
-    ⚠️ The `<img>` and `<figure>` loops below are UNREACHABLE for the letter
-    report, and always have been: `_ALLOWED_TAGS` admits neither tag, so
-    `_validate_content` rejects any authored content carrying them before this
-    gate is ever consulted. They are kept rather than deleted so that widening
-    the whitelist cannot silently drop the enforcement — but no reader should
-    mistake them for running checks. For this template family Q118 is carried by
-    the `filing_figure` loop at the end, which is the only figure route the
-    whitelist permits.
+    The `<img>` and `<figure>` loops below now run: spec 072 widened
+    `_ALLOWED_TAGS` to admit authored figures (table exhibits and chart images).
+    A figure is a *chart* only when it carries an `<img>`, `<svg>`, `<canvas>` or
+    a `data-chart` token; a table exhibit is governed by `gate_exhibits` and is
+    skipped here. Q118's caption contract (what is drawn, its units, its source)
+    applies to the drawn figure, not to a table's caption.
     """
     problems: list[str] = []
     for m in re.finditer(r"<img\b[^>]*>", content, re.I):
@@ -724,9 +755,11 @@ def _gate_charts(content: str) -> list[str]:
                 f"a chart's `alt` is the chart KIND's name ({alt_v!r}), not a "
                 f"description of the data — in a print-first PDF that leaves the "
                 f"figure with no textual content at all (Q118)")
-    # captions: every figure must carry one naming what it draws, units, source
+    # captions: every drawn figure must carry one naming what it draws, units, source
     for fm in re.finditer(r"<figure\b.*?</figure>", content, re.S | re.I):
         fig = fm.group(0)
+        if not re.search(r'<(img|svg|canvas)\b|\bdata-chart\s*=', fig, re.I):
+            continue  # a table exhibit, not a drawn chart
         cap = re.search(r"<figcaption\b[^>]*>(.*?)</figcaption>", fig, re.S | re.I)
         if not cap:
             problems.append("a chart has no <figcaption> (Q118)")
@@ -857,6 +890,7 @@ def _num_of(s: str) -> float | None:
 _OUTLINE_ELEMENTS = {
     "argument": re.compile(r"(?im)^\s*#{1,4}\s*.*(argument|论断|论点)"),
     "evidence": re.compile(r"(?im)^\s*#{1,4}\s*.*(evidence|证据)"),
+    "chapters": re.compile(r"(?im)^\s*#{1,4}\s*.*(chapter|章节)"),
     "pages":    re.compile(r"(?im)^\s*#{1,4}\s*.*(page|页)"),
     "storyline": re.compile(r"(?im)^\s*#{1,4}\s*.*(story|叙事|故事线)"),
 }
@@ -895,6 +929,13 @@ def gate_outline(thesis: Path) -> list[str]:
             "outline.md's arguments never point at an investment conclusion — "
             "Q94: each key argument must say what this means for expectations or "
             "returns, not restate what the data says")
+    # Spec 072 T049: the plan is a CHAPTER plan, and every planned page belongs
+    # to exactly one chapter. Without this mapping the outline can pass on a
+    # heading keyword while the body's chapter structure is still emergent.
+    if not re.search(r"(?im)^.*\b(?:page|页)\b.*\b(?:chapter|章节)\b.*$", text):
+        problems.append(
+            "outline.md carries no page-to-chapter mapping (a page line must name "
+            "the chapter it belongs to) — spec 072 T049")
     return problems
 
 
@@ -1168,6 +1209,8 @@ def build_html(thesis: Path, pages_html: str, shash: str, generated_at: str,
     pages_html = _inject_page_chrome(pages_html, total, slug, thesis_num)
 
     html = TEMPLATE.read_text(encoding="utf-8")
+    if "/* @design-tokens */" in html:
+        html = html.replace("/* @design-tokens */", _design_token_css(), 1)
     if PAGES_COMMENT not in html:
         raise ValueError(f"template {TEMPLATE} is missing the PAGES injection point")
     html = html.replace("<title>Thesis Report</title>",
@@ -1196,6 +1239,11 @@ def build_html(thesis: Path, pages_html: str, shash: str, generated_at: str,
                         f'<td id="cover-readability">{cover_rd}</td>', 1)
     html = html.replace('<td id="cover-universe"></td>',
                         f'<td id="cover-universe">{esc(universe)}</td>', 1)
+    # The v0.4.0 two-column cover carries the universe as a div in the right
+    # rail, not a metadata table cell; the legacy assembler fills both shapes.
+    html = html.replace('<div class="cover-universe" id="cover-universe"></div>',
+                        f'<div class="cover-universe" id="cover-universe">'
+                        f'{esc(universe)}</div>', 1)
     html = html.replace('<td id="cover-generated"></td>',
                         f'<td id="cover-generated">{esc(generated_at)}</td>', 1)
     toc_items = "".join(f'<li><a href="#page-{n}">{esc(t)}</a></li>'

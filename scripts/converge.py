@@ -372,6 +372,98 @@ def run(thesis: Path, current_pins: dict[str, Any]) -> dict[str, Any]:
                     text.replace('data-stale="false"', 'data-stale="true"', 1),
                     encoding="utf-8")
 
+    # Spec 072: the v2 artifacts carry their own pins. A body edit after front
+    # matter is stale and must be refused with exit 4; a moved registry, design
+    # token set, template, slide plan or front matter is the same class of gap.
+    stale_front_matter = False
+    report_decl = thesis / "report" / "report.json"
+    if report_decl.is_file():
+        body_p = thesis / "report" / "body.html"
+        if not body_p.is_file():
+            # Legacy migration shim: content.html is the body until the thesis is
+            # re-authored; the front-matter pin still governs staleness.
+            body_p = thesis / "report" / "content.html"
+        front_p = thesis / "report" / "front-matter.json"
+        if body_p.is_file() and front_p.is_file():
+            try:
+                front = json.loads(front_p.read_text(encoding="utf-8"))
+            except ValueError:
+                front = {}
+            body_digest = hashlib.sha256(body_p.read_bytes()).hexdigest()
+            if front.get("body_hash") != body_digest:
+                stale_front_matter = True
+                fid = finding_id("thesis", "front_matter", "body", "stale")
+                if fid not in existing_ids:
+                    existing_ids.add(fid)
+                    appended.append(
+                        f"- [ ] {_next_row_id()} [Convergence] Re-author "
+                        f"report/front-matter.json: report/body.html changed after "
+                        f"the summary was pinned (src: converge:stale-front-matter "
+                        f"id={fid})")
+        html = thesis / "thesis-report.html"
+        if html.is_file():
+            text = html.read_text(encoding="utf-8")
+            import report_types as _rt
+            wanted = {
+                "template": synthesize_report.TEMPLATE_VERSION,
+                "registry": _rt.load_registry()["registry_version"],
+                "design-token": json.loads(
+                    (Path(__file__).resolve().parents[1] / "plugins"
+                     / "vertical-plugins" / "scenarios" / "templates"
+                     / "design-tokens.json").read_text(encoding="utf-8"))["version"],
+            }
+            # The front-matter pin: editing front-matter.json after assembly
+            # invalidates the delivered cover without touching the body.
+            m_fm = re.search(r'data-front-matter-hash="([0-9a-f]{64})"', text)
+            if front_p.is_file() and m_fm:
+                current_fm = hashlib.sha256(front_p.read_bytes()).hexdigest()
+                if m_fm.group(1) != current_fm:
+                    fid = finding_id("thesis", "front_matter", "pin", "stale")
+                    if fid not in existing_ids:
+                        existing_ids.add(fid)
+                        appended.append(
+                            f"- [ ] {_next_row_id()} [Convergence] Re-assemble "
+                            f"thesis-report.html: report/front-matter.json changed "
+                            f"after the cover was built (src: converge:pin id={fid})")
+            for attr, current in wanted.items():
+                m = re.search(rf'data-{attr}-version="([^"]+)"', text)
+                if m and m.group(1) != current:
+                    fid = finding_id("thesis", "report", attr, "stale")
+                    if fid not in existing_ids:
+                        existing_ids.add(fid)
+                        appended.append(
+                            f"- [ ] {_next_row_id()} [Convergence] Re-assemble "
+                            f"thesis-report.html: {attr} version moved "
+                            f"({m.group(1)} → {current}) "
+                            f"(src: converge:pin id={fid})")
+
+    deck_plan = thesis / "deck" / "slide-plan.yaml"
+    deck_html = thesis / "deck-report.html"
+    if deck_plan.is_file() and deck_html.is_file():
+        text = deck_html.read_text(encoding="utf-8")
+        m = re.search(r'data-slide-plan-hash="([0-9a-f]{64})"', text)
+        current = hashlib.sha256(deck_plan.read_bytes()).hexdigest()
+        if m and m.group(1) != current:
+            fid = finding_id("thesis", "deck", "slide_plan", "stale")
+            if fid not in existing_ids:
+                existing_ids.add(fid)
+                appended.append(
+                    f"- [ ] {_next_row_id()} [Convergence] Re-assemble "
+                    f"deck-report.html: slide plan changed after the deck was built "
+                    f"(src: converge:pin id={fid})")
+        deck_front = thesis / "deck" / "front-matter.json"
+        m_fm = re.search(r'data-front-matter-hash="([0-9a-f]{64})"', text)
+        if deck_front.is_file() and m_fm:
+            current_fm = hashlib.sha256(deck_front.read_bytes()).hexdigest()
+            if m_fm.group(1) != current_fm:
+                fid = finding_id("thesis", "deck", "front_matter", "stale")
+                if fid not in existing_ids:
+                    existing_ids.add(fid)
+                    appended.append(
+                        f"- [ ] {_next_row_id()} [Convergence] Re-assemble "
+                        f"deck-report.html: deck/front-matter.json changed after the "
+                        f"deck was built (src: converge:pin id={fid})")
+
     # Q58: a thesis paused on budget is a finding, not silence.
     doc, _src = thesis_doc.read_machine(thesis)
     if (doc.get("judgment") or {}).get("budget_paused"):
@@ -381,15 +473,16 @@ def run(thesis: Path, current_pins: dict[str, Any]) -> dict[str, Any]:
 
     if not appended:
         # Q26: a clean run reports `converged` and touches nothing — byte-identical.
-        return {"status": "converged", "findings": 0, "judgment_findings": 0}
+        return {"status": "stale-front-matter" if stale_front_matter else "converged",
+                "findings": 0, "judgment_findings": 0}
 
     # Number the new Convergence section after any existing ones (append-only).
     phase_n = len(_CONV_RE.findall(tasks_text)) + 1
     section = [f"## Phase {phase_n}: Convergence"] + appended
     new_text = (tasks_text.rstrip() + "\n\n" + "\n".join(section) + "\n")
     _atomic_append(tasks_path, new_text)
-    return {"status": "gaps_found", "findings": len(appended),
-            "judgment_findings": judgment_count}
+    return {"status": "stale-front-matter" if stale_front_matter else "gaps_found",
+            "findings": len(appended), "judgment_findings": judgment_count}
 
 
 def _atomic_append(path: Path, content: str) -> None:
@@ -411,7 +504,7 @@ def main(argv: list[str] | None = None) -> int:
     current = json.loads(args.pins)
     result = run(Path(args.thesis), current)
     print(json.dumps(result, indent=2))
-    return 0
+    return 4 if result.get("status") == "stale-front-matter" else 0
 
 
 if __name__ == "__main__":

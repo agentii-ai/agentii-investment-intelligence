@@ -265,8 +265,10 @@ def _write_outline(thesis: Path) -> None:
         "the cap rather than stepping down.\n\n"
         "## Evidence\n"
         "- pack source sec169/37\n\n"
+        "## Chapters\n"
+        "- Chapter 1: margin durability (page 1)\n\n"
         "## Page plan\n"
-        "- page 1: executive summary\n\n"
+        "- page 1 → chapter 1: executive summary\n\n"
         "## Story line\n"
         "The reader moves from the margin claim to its evidence and ends at sizing.\n",
         encoding="utf-8")

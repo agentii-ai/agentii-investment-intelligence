@@ -5,6 +5,16 @@ All notable changes to `agentii-investment-intelligence`.
 ## [Unreleased]
 
 ### Added
+- **Spec 072 — `agentii.report` and `agentii.deck`.** One report-type registry (`thematic`, `tracker`,
+  `takeaways`, `market_share`) drives a US-Letter portrait report and a 16:9 McKinsey-grade landscape deck
+  from the same pack/outline/evidence layer. The portrait cover is a measured 61.8/38.2 two-column page;
+  front matter is authored last and pinned to `report/body.html` by hash; every chapter heading is a
+  one-sentence conclusion with 2–4 evidence-backed pillars. The deck is planned in `deck/slide-plan.yaml`,
+  gated for action titles, one exhibit per content slide, section dividers, navigation bands and speaker
+  notes, and rendered at 720 × 405 pt. New deterministic CLI: `scripts/report_cli.py`
+  (`pack|validate|assemble|render|measure`). **`agentii.synthesize` is deprecated and retained as an alias
+  of `agentii.report` for one release; it will be removed after that.**
+
 - **Check 21b — the retrieval capability matrix** (spec 062 `T159`, `FR-061(iii)`). Nine skills × eight
   capabilities, each cell carrying `should` (derived from the body) beside `actual` (from `allowed_tools`);
   the difference is the defect list and an empty difference is the pass condition. Its first run found **28

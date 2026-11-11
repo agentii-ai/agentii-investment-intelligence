@@ -1,0 +1,51 @@
+id: market_share
+version: 1.0.0
+display_name: Market-share compendium
+badge: MARKET SHARE
+cadence: recurring
+purpose: >
+  Compile a segment/product share compendium from the available market and peer
+  data, stating the share definition for every table and tracking the change vs
+  the prior period.
+audience: [portfolio_manager, research_analyst, client]
+source: corpus-derived
+provenance_notes: >
+  The share-table skeleton and segment taxonomy are corpus-derived; the
+  share-definition requirement and the golden-ratio cover are owner-standard.
+
+chapter_skeleton:
+  - {id: front_matter, required: true}
+  - {id: market_totals, required: true}
+  - {id: share_tables, required: true}
+  - {id: launch_tracking, required: true, placeholder_allowed: true}
+  - {id: segment_deep_dives, required: true}
+  - {id: methodology, required: true}
+  - {id: disclaimer, required: true, template_owned: true}
+
+methods:
+  - share computation
+  - growth decomposition
+  - consensus back-solve where applicable
+  - launch-analog tracking
+
+required_data_surfaces:
+  - id: segment_share_data
+    description: At least two ticker series are available for share comparison
+    check: {kind: metrics_series, min: 2}
+  - id: peer_financials
+    description: The pack carries at least one peer/filing citation
+    check: {kind: pack_citation, pattern: "agentii\\.ai/v/"}
+
+exhibit_floor: 8
+page_budget: {min: 12, max: 30}
+
+deck_variant:
+  slide_budget: {min: 10, max: 20}
+  grammar: mckinsey
+  required_sections: [cover, executive_summary, section_dividers, content, appendix, disclaimer]
+
+fail_closed:
+  - no segment/share data
+  - no peer financials
+
+authoring_checklist: references/market-share-playbook.md

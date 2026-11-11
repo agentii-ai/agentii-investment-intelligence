@@ -78,6 +78,68 @@ RUBRIC: tuple[tuple[str, str, str], ...] = (
 )
 
 
+#: Spec 072 T057 — the presentation sub-rubric. It judges the DELIVERABLE's
+#: editorial design (cover, chapter pyramids, exhibits, density), not the prose.
+#: Same contract: the author scores, a regression is explained, nothing blocks.
+PRESENTATION_RUBRIC: tuple[tuple[str, str, str], ...] = (
+    ("cover", "Does page 1 state the type, the call, the tickers and the date "
+              "without reading the body?", "cover zones present; column ratio"),
+    ("chapters", "Is every chapter heading a one-sentence conclusion with 2–4 "
+                 "evidence-backed pillars?", "headings word count; pillars per chapter"),
+    ("exhibits", "Does every exhibit carry a takeaway, source, units and period?",
+     "exhibit attribute completeness"),
+    ("density", "Is each body page between 65% and 92% full?",
+     "measured fill from measure_report.py"),
+)
+
+
+def presentation_evidence(content: str) -> dict[str, object]:
+    """Objective presentation measurements; the verdict stays with the author.
+
+    Works on both deliverables: the report's `section.page` and the deck's
+    `section.slide` are the unit, so the same rubric scores either output.
+    """
+    pages = gate.PAGE_RX.findall(content)
+    slides = re.findall(r'<section\b[^>]*class="[^"]*\bslide\b[^"]*"[^>]*>.*?</section>',
+                        content, re.S | re.I)
+    units = pages or slides
+    headings = re.findall(r'<h2\b[^>]*data-chapter-heading[^>]*>(.*?)</h2>',
+                          content, re.S | re.I)
+    if not headings:
+        headings = re.findall(r'<h2\b[^>]*class="[^"]*\bslide-title\b[^"]*"'
+                              r'[^>]*>(.*?)</h2>', content, re.S | re.I)
+    pillars = [len(re.findall(r'\bdata-pillar\b', page, re.I)) for page in units
+               if isinstance(page, str) and "data-pillar" in page]
+    figures = re.findall(r'<figure\b[^>]*\bdata-exhibit\b[^>]*>', content, re.I)
+    if slides and not pages:
+        # A slide exhibit carries its provenance in the caption, not in five
+        # report attributes; "complete" means it has a source line.
+        complete = 0
+        for m in re.finditer(r'<figure\b[^>]*\bdata-exhibit\b[^>]*>.*?</figure>',
+                             content, re.S | re.I):
+            cap = re.search(r"<figcaption\b[^>]*>(.*?)</figcaption>", m.group(0),
+                            re.S | re.I)
+            if cap and re.search(r"source\s*:|agentii\.ai/v/", cap.group(1), re.I):
+                complete += 1
+    else:
+        complete = sum(1 for f in figures if all(
+            re.search(rf'\b{a}\s*=', f, re.I) for a in
+            ("data-exhibit-title", "data-exhibit-takeaway", "data-exhibit-source",
+             "data-exhibit-units", "data-exhibit-period")))
+    return {
+        "pages": len(units),
+        "format": "deck" if slides and not pages else "report",
+        "cover_present": bool(re.search(r'class="[^"]*\bcover\b', content, re.I)),
+        "chapters": len(headings),
+        "headings_over_30_words": sum(
+            1 for h in headings if len(gate.words(gate.text_of(h))) > 30),
+        "pillar_count_range": [min(pillars), max(pillars)] if pillars else [0, 0],
+        "exhibits": len(figures),
+        "exhibits_complete": complete,
+        "density_band": "65–92% (measure with measure_report.py)",
+    }
+
+
 def evidence(content: str) -> dict[str, object]:
     """The objective measurements a scorer needs, and nothing that pretends to be a verdict."""
     pages = gate.PAGE_RX.findall(content)
@@ -121,15 +183,34 @@ def evidence(content: str) -> dict[str, object]:
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     score = previous = None
-    if "--score" in argv:
-        i = argv.index("--score")
-        score = int(argv[i + 1]); del argv[i:i + 2]
-    if "--previous" in argv:
-        i = argv.index("--previous")
-        previous = int(argv[i + 1]); del argv[i:i + 2]
+    presentation = "--presentation" in argv
+    if presentation:
+        argv.remove("--presentation")
+    pscore = pprevious = None
+    out_path = None
+    if "--out" in argv:
+        i = argv.index("--out")
+        out_path = Path(argv[i + 1]); del argv[i:i + 2]
+    for flag in ("--score", "--previous", "--presentation-score",
+                 "--presentation-previous"):
+        if flag in argv:
+            i = argv.index(flag)
+            value = int(argv[i + 1])
+            del argv[i:i + 2]
+            if flag == "--score":
+                score = value
+            elif flag == "--previous":
+                previous = value
+            elif flag == "--presentation-score":
+                pscore = value
+                presentation = True
+            else:
+                pprevious = value
+                presentation = True
 
     if len(argv) != 1:
-        print("usage: score_report_readability.py <content.html> [--score N] [--previous N]",
+        print("usage: score_report_readability.py <content.html> [--score N] [--previous N] "
+              "[--presentation] [--presentation-score N] [--out PATH]",
               file=sys.stderr)
         return 2
 
@@ -140,6 +221,36 @@ def main(argv: list[str] | None = None) -> int:
 
     content = path.read_text(encoding="utf-8")
     ev = evidence(content)
+
+    if presentation:
+        pev = presentation_evidence(content)
+        if pscore is None:
+            print("report presentation — SCORED sub-rubric (non-blocking)\n")
+            for key, question, shown in PRESENTATION_RUBRIC:
+                print(f"  [{key}] {question}")
+                print(f"      evidence: {shown}")
+            print("\nMeasured presentation evidence:")
+            print(json.dumps(pev, indent=2))
+            if score is None:
+                return 0
+        else:
+            if not 1 <= pscore <= 25:
+                print(f"score_report_readability: --presentation-score must be 1–25, "
+                      f"got {pscore}", file=sys.stderr)
+                return 2
+            print(f"report presentation — SCORED sub-rubric: {pscore}/25 recorded")
+            if pprevious is not None and pscore < pprevious:
+                print(f"  ⚠ REGRESSION: {pscore} is below the previous presentation "
+                      f"score {pprevious}; explain the drop in the deliverable.")
+            if out_path is not None:
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_path.write_text(json.dumps(
+                    {"score": pscore, "previous": pprevious,
+                     "explanation": ""}, indent=2) + "\n", encoding="utf-8")
+                print(f"  recorded in {out_path}")
+            print(json.dumps(pev, indent=2))
+            if score is None:
+                return 0
 
     if score is None:
         print("report readability — SCORED tier (non-blocking)\n")
@@ -171,6 +282,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  improved on the previous release ({previous} → {score}).")
         else:
             print(f"  unchanged from the previous release ({previous}).")
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(
+            {"score": score, "previous": previous, "explanation": ""},
+            indent=2) + "\n", encoding="utf-8")
+        print(f"  recorded in {out_path}")
     print(json.dumps(ev, indent=2))
     return 0
 

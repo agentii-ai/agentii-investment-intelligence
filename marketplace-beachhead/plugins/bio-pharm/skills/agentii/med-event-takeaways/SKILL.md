@@ -22,6 +22,8 @@ allowed_tools:
   - get_clinical_trial
   - search_earnings_calendar
   - search_companies
+  - resolve_period
+  - search_keyword_in_source
 retrieval_scope: unstructured_document_search
 min_tool_diversity: 3
 parameter_free: false
@@ -96,6 +98,12 @@ See frontmatter allowed_tools.
 4. Cross-trial lattices
 5. Model deltas vs consensus
 6. What's-changed vectors + risk bullets + tracker links
+
+**Temporal routing (spec 070).** Call `resolve_period` first; carry `period_id`, `period_role`,
+`horizon`. Route on `(form_type, period_id, period_role)`. Actuals: `search_documents`,
+reported/lagging. Guidance: `search_documents(ticker, period_role='guidance')`, projected
+`target_period_id`, leading. Narrow large sets with `search_keyword_in_source`. Table:
+`contracts/retrieval.md`.
 
 ## Modes
 

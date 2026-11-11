@@ -23,6 +23,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: watchlist
     market_data_stage: none
@@ -62,6 +63,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -113,6 +115,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: watchlist
     market_data_stage: none
@@ -154,6 +157,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: watchlist
     market_data_stage: none
@@ -195,6 +199,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: watchlist
     market_data_stage: none
@@ -234,6 +239,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -283,6 +289,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -332,6 +339,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -381,6 +389,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -432,6 +441,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: phase-scan
     market_data_stage: none
@@ -471,6 +481,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: phase-scan
     market_data_stage: none
@@ -510,6 +521,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: phase-scan
     market_data_stage: none
@@ -549,6 +561,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -600,6 +613,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -651,6 +665,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -700,6 +715,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: triggers
     market_data_stage: none
@@ -739,6 +755,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: triggers
     market_data_stage: none
@@ -778,6 +795,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: triggers
     market_data_stage: none
@@ -817,6 +835,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: triggers
     market_data_stage: none
@@ -856,6 +875,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: business-model-classification
     market_data_stage: none
@@ -898,6 +918,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: direct-competitor-identification-and-analysis
     market_data_stage: none
@@ -946,6 +967,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: analyst-sentiment-assessment-current-quarter
     market_data_stage: none
@@ -990,6 +1012,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: growth-strategy-assessment
     market_data_stage: none
@@ -1032,6 +1055,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: consolidated-p-and-l
     market_data_stage: none
@@ -1074,6 +1098,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: general-risk-factors-identification-assessment
     market_data_stage: none
@@ -1114,6 +1139,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: evaluate-company-s-exposure-to-major-secular-technology-trends
     market_data_stage: none
@@ -1162,6 +1188,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: performance-stagnation-detection-and-classification
     market_data_stage: none
@@ -1212,6 +1239,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: analyst-valuation-methods-comparison
     market_data_stage: none
@@ -1252,6 +1280,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -1293,6 +1322,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -1333,6 +1363,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -1374,6 +1405,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -1415,6 +1447,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -1454,6 +1487,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: triggers
     market_data_stage: none
@@ -1493,6 +1527,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: triggers
     market_data_stage: none
@@ -1532,6 +1567,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: triggers
     market_data_stage: none
@@ -1571,6 +1607,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: triggers
     market_data_stage: none
@@ -1610,6 +1647,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -1649,6 +1687,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -1688,6 +1727,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: early
@@ -1727,6 +1767,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -1766,6 +1807,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: preflight
     market_data_stage: none
@@ -1805,6 +1847,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: triggers
     market_data_stage: none
@@ -1844,6 +1887,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: preflight
     market_data_stage: none
@@ -1884,6 +1928,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: preflight
     market_data_stage: none
@@ -1923,6 +1968,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: preflight
     market_data_stage: none
@@ -1962,6 +2008,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: preflight
     market_data_stage: none
@@ -2001,6 +2048,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: triggers
     market_data_stage: none
@@ -2040,6 +2088,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: preflight
     market_data_stage: late
@@ -2079,6 +2128,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: triggers
     market_data_stage: none
@@ -2119,6 +2169,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: early
@@ -2159,6 +2210,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: early
@@ -2199,6 +2251,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: early
@@ -2239,6 +2292,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: early
@@ -2279,6 +2333,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: early
@@ -2320,6 +2375,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -2361,6 +2417,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: late
@@ -2402,6 +2459,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: late
@@ -2443,6 +2501,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: late
@@ -2482,6 +2541,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: preflight
     market_data_stage: late
@@ -2521,6 +2581,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: preflight
     market_data_stage: late
@@ -2560,6 +2621,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: preflight
     market_data_stage: late
@@ -2599,6 +2661,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: preflight
     market_data_stage: late
@@ -2638,6 +2701,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: preflight
     market_data_stage: late
@@ -2678,6 +2742,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none
@@ -2717,6 +2782,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: kit
+  aliases: []
   modes:
   - slug: method-bodies-four-angles
     market_data_stage: none
@@ -2752,6 +2818,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: kit
+  aliases: []
   modes:
   - slug: two-phases
     market_data_stage: none
@@ -2789,6 +2856,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: kit
+  aliases: []
   modes:
   - slug: bootstrap-empty-workspace-q83
     market_data_stage: none
@@ -2826,6 +2894,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: kit
+  aliases: []
   modes:
   - slug: when-run
     market_data_stage: none
@@ -2865,6 +2934,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: orchestrator
+  aliases: []
   modes:
   - slug: analysis
     market_data_stage: none
@@ -2896,6 +2966,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: kit
+  aliases: []
   modes:
   - slug: before-dispatch
     market_data_stage: none
@@ -2931,6 +3002,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: kit
+  aliases: []
   modes:
   - slug: ordering-rule-q35-q36
     market_data_stage: none
@@ -2939,6 +3011,49 @@ skills:
   - slug: deviation-register-q35
     market_data_stage: none
   - slug: invocation
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: report
+  vertical: scenarios
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: kit
+  aliases:
+  - synthesize
+  modes:
+  - slug: pack
+    market_data_stage: none
+  - slug: outline
+    market_data_stage: none
+  - slug: body
+    market_data_stage: none
+  - slug: front-matter
+    market_data_stage: none
+  - slug: assemble
+    market_data_stage: none
+  - slug: render
     market_data_stage: none
   essentials_modes: []
   sectors: []
@@ -2968,6 +3083,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: kit
+  aliases: []
   modes:
   - slug: hard-rules
     market_data_stage: none
@@ -3003,6 +3119,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: kit
+  aliases: []
   modes:
   - slug: pack
     market_data_stage: none
@@ -3040,6 +3157,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: kit
+  aliases: []
   modes:
   - slug: task-identity-q79
     market_data_stage: none
@@ -3075,6 +3193,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: early
@@ -3114,6 +3233,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: early
@@ -3153,6 +3273,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: early
@@ -3192,6 +3313,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: early
@@ -3231,6 +3353,7 @@ skills:
   spec_037_references: 0
   requires: null
   role: analysis
+  aliases: []
   modes:
   - slug: defaults
     market_data_stage: none

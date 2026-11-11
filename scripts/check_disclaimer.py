@@ -46,7 +46,8 @@ TEMPLATES = ROOT / "plugins" / "vertical-plugins" / "scenarios" / "templates"
 SOURCE = TEMPLATES / "disclaimer.md"
 
 # Outputs named in disclaimer.md's Placement table, and where a template would be.
-PLACEMENT_OUTPUTS = ["thesis-report.html", "dashboard.html", "pitch-deck", "earnings-preview"]
+PLACEMENT_OUTPUTS = ["thesis-report.html", "deck-report.html", "dashboard.html",
+                     "pitch-deck", "earnings-preview"]
 
 _FENCE_RE = {
     "markdown": re.compile(r"^```markdown\n(.*?)^```", re.DOTALL | re.MULTILINE),
@@ -230,6 +231,20 @@ def main() -> int:
     else:
         problems.append(f"missing template: {report}")
 
+    # 2b. Spec 072 T068: the 16:9 deck is the same single-source rule. The deck
+    # template must not bake the clauses in; check_deck.py injects the final slide
+    # from disclaimer.md at assembly.
+    deck = TEMPLATES / "deck-report.html"
+    if deck.is_file() and html_block:
+        dtext = re.sub(r"<!--.*?-->", "", deck.read_text(encoding="utf-8"),
+                       flags=re.DOTALL)
+        if _normalise(html_block) in _normalise(dtext):
+            problems.append(
+                "deck-report.html carries a copy of the disclaimer block — it must be "
+                "injected at assembly (check_deck.py), not baked in")
+    elif not deck.is_file():
+        problems.append(f"missing template: {deck}")
+
     # 3. The dashboard copy must match the clause set, inner-to-inner.
     dash = TEMPLATES / "dashboard.html"
     canonical_body = _element_body(html_block) if html_block else None
@@ -271,6 +286,8 @@ def main() -> int:
         present = (TEMPLATES / name).is_file()
         if name == "thesis-report.html":
             note = "template + producer (synthesize_report.py) — gate LIVE"
+        elif name == "deck-report.html":
+            note = "template + producer (check_deck.py) — gate LIVE"
         elif name == "dashboard.html":
             note = ("template; footer drift-checked here — LIVE · placeholder fill has "
                     "no producer — VACUOUS (Q105)" if dash_live

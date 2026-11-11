@@ -1,0 +1,75 @@
+{
+  "pack_version": "2.0",
+  "thesis": "thesis",
+  "tickers": {
+    "ISRG": {
+      "artifacts": [
+        "artifacts/ISRG/2026-11-01_business-model_fixture.md"
+      ],
+      "key_metrics": {
+        "revenue": "$8.4B",
+        "gross_margin": "66.3%",
+        "recurring_revenue_share": "84%"
+      },
+      "metric_sources": {
+        "revenue": [
+          "artifacts/ISRG/2026-11-01_business-model_fixture.md"
+        ],
+        "gross_margin": [
+          "artifacts/ISRG/2026-11-01_business-model_fixture.md"
+        ],
+        "recurring_revenue_share": [
+          "artifacts/ISRG/2026-11-01_business-model_fixture.md"
+        ]
+      },
+      "entity_claims": [],
+      "conclusions": [
+        "The installed base makes revenue recurring; the sensing layer's margin is durable because the instrument and service attach to the platform."
+      ],
+      "counts": {
+        "facts_count": 4,
+        "deducted_count": 1,
+        "views_count": 1,
+        "citation_count": 5
+      }
+    },
+    "NVDA": {
+      "artifacts": [
+        "artifacts/NVDA/2026-11-01_business-model_fixture.md"
+      ],
+      "key_metrics": {
+        "revenue": "$28.5B",
+        "gross_margin": "74.9%",
+        "segment_mix": "data-center dominated"
+      },
+      "metric_sources": {
+        "revenue": [
+          "artifacts/NVDA/2026-11-01_business-model_fixture.md"
+        ],
+        "gross_margin": [
+          "artifacts/NVDA/2026-11-01_business-model_fixture.md"
+        ],
+        "segment_mix": [
+          "artifacts/NVDA/2026-11-01_business-model_fixture.md"
+        ]
+      },
+      "entity_claims": [],
+      "conclusions": [
+        "The model layer retains pricing power, but the margin premium is narrowing as custom silicon scales."
+      ],
+      "counts": {
+        "facts_count": 4,
+        "deducted_count": 2,
+        "views_count": 1,
+        "citation_count": 6
+      }
+    }
+  },
+  "synthesis": {
+    "pillar_verdicts": {
+      "P1": "supported",
+      "P2": "indeterminate"
+    },
+    "capability_timeline": {}
+  }
+}

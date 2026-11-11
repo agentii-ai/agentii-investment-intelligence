@@ -217,6 +217,9 @@ def build_entries() -> list[dict]:
                 "requires": (None if meta.get("requires") is None
                              else list(meta.get("requires"))),
                 "role": meta.get("role", "analysis"),
+                # Spec 072 T003/T077: `report` is the primary name and
+                # `synthesize` is its deprecated alias for one release.
+                "aliases": list(meta.get("aliases") or []),
                 "modes": derive_modes(skill_dir, meta, vertical),
                 "essentials_modes": list(meta.get("essentials_modes") or []),
                 "sectors": sectors,

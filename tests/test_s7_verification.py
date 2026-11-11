@@ -95,9 +95,11 @@ def _write_outline(thesis: Path) -> None:
         "## Evidence\n"
         "- data-centre revenue split: pack source sec169/37\n"
         "- peer gross margin: pack source sec12/4\n\n"
+        "## Chapters\n"
+        "- Chapter 1: margin durability (pages 1-2)\n\n"
         "## Page plan\n"
-        "- page 1: executive summary (the margin claim)\n"
-        "- page 2: the evidence table\n\n"
+        "- page 1 → chapter 1: executive summary (the margin claim)\n"
+        "- page 2 → chapter 1: the evidence table\n\n"
         "## Story line\n"
         "The reader starts at the margin claim, meets the split that supports it, "
         "and ends at the sizing conclusion.\n",
@@ -178,9 +180,11 @@ def test_assemble_synthesizes_with_pins_and_passes_overflow_gate(tmp_path):
     assert synthesize_report.TEMPLATE_VERSION.startswith("0.3.0+")
     assert "Test Baseline — agentii Thesis Report" in html  # cover title
     assert "Data binds, not compute." in html               # cover claim
-    assert '<td id="cover-universe">NVDA ~16.7%</td>' in html
+    assert 'id="cover-universe"' in html and "NVDA" in html.split(
+        'id="cover-universe"', 1)[1][:120]
     assert 'data-report-page="2"' in html and 'id="page-2"' in html  # renumbered
-    assert 'href="#page-2"' in html                         # TOC anchor
+    # FR-017: contents are generated mechanically for substantial reports; this
+    # one-page fixture is below the threshold, so no TOC anchor is expected.
     assert synthesize_report.PAGES_COMMENT not in html     # injection point consumed
     assert "https://agentii.ai/v/NVDA/sec169/37" in html    # citation rendered
     assert check_page_overflow.check(html) == []
@@ -209,7 +213,7 @@ def test_chart_token_rendered(tmp_path):
 <section class="page">
 <h2>Margin holds above the peer set despite the mix shift</h2>
 <p>The peer comparison implies NVDA's premium is justified by the mix rather than by sentiment, which argues for holding the position at its cap.</p>
-<div data-chart="peer_bars" data-spec='{"labels":["NVDA"],"values":[215.9]}' data-height="200"></div>
+<div data-chart="peer_bars" data-spec='{"labels":["NVDA","AMD","INTC"],"values":[215.9,120.0,90.0]}' data-height="200"></div>
 </section>
 """)
     path, _shash, degraded = synthesize_report.assemble(thesis)

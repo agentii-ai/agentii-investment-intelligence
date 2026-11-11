@@ -16,6 +16,9 @@ allowed_tools:
   - read_source_pages
   - search_insider_trades
   - search_institutional_holdings
+  - resolve_period
+  - search_keyword_in_source
+  - search_xbrl_facts
 retrieval_scope: unstructured_document_search
 layer_tags: ["L2", "L3"]
 min_tool_diversity: 3
@@ -87,6 +90,12 @@ Detailed methodology: management assessment framework (Alpha/Beta/Delta), board 
 8. **Red Flag Scan**: Scan against catalog (see reference). 3+ flags = hard stop for longs. Key flags: non-recurring charges in 3+ of 4 quarters, SBC > 10% revenue, GAAP losses + non-GAAP profits, trade data contradicts management, competitor filings describe different dynamics.
 
 9. **MCP Integration**: `search_investment_strategies(kind=qualitative)` → `search_investment_cases(domain=catalyst_driven)` → `search_by_analogue(event_type, company_situation)`. Handoff: conviction score (1-10), quantified consensus disconnect (or `unquantified`), ranked catalyst calendar, KPI summary, MOP score, management/board flags, red flag count.
+
+**Temporal routing (spec 070).** Call `resolve_period` first; carry `period_id`, `period_role`,
+`horizon`. Route on `(form_type, period_id, period_role)`. Actuals: `search_documents` +
+`search_xbrl_facts`, reported/lagging. Guidance: `search_documents(ticker,
+period_role='guidance')`, projected `target_period_id`, leading. Narrow large sets with
+`search_keyword_in_source`. Table: `contracts/retrieval.md`.
 
 ## Output File
 

@@ -1,0 +1,215 @@
+"""Spec 072 US7 — the 16:9 deck (T066/T067).
+
+The deck is planned before it is written: a slide plan supplies one message per
+slide, the body resolves against it, and the assembled deliverable is 720 × 405
+pt. Negative cases mutate the committed fixture; geometry is measured, not
+asserted, when Chrome is present.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import check_deck  # noqa: E402
+import measure_report  # noqa: E402
+import render_report  # noqa: E402
+import report_types as rt  # noqa: E402
+
+FIXTURE = ROOT / "tests" / "fixtures" / "072" / "thesis"
+CHROME = render_report.chrome_bin().is_file()
+
+
+@pytest.fixture(scope="module")
+def deck():
+    plan = check_deck.load_plan(FIXTURE)
+    front = check_deck.load_front_matter(FIXTURE)
+    body = (FIXTURE / "deck" / "body.html").read_text(encoding="utf-8")
+    return plan, front, body
+
+
+def test_fixture_deck_passes(deck):
+    assert check_deck.validate(FIXTURE) == []
+
+
+def test_missing_plan_is_refused(tmp_path):
+    thesis = tmp_path / "thesis"
+    shutil.copytree(FIXTURE, thesis)
+    (thesis / "deck" / "slide-plan.yaml").unlink()
+    with pytest.raises(check_deck.DeckError) as exc:
+        check_deck.load_plan(thesis)
+    assert "slide-plan" in str(exc.value)
+
+
+def test_label_title_is_refused(deck):
+    plan, front, body = deck
+    bad = body.replace(
+        "NVDA's 74.9% gross margin is a peak, not a floor", "Market overview", 1)
+    problems = check_deck.gate_body(bad, plan, front)
+    assert any("label" in p for p in problems)
+
+
+def test_title_over_twenty_words_is_refused(deck):
+    plan, front, body = deck
+    bad = body.replace(
+        "NVDA's 74.9% gross margin is a peak, not a floor",
+        " ".join(["word"] * 21), 1)
+    problems = check_deck.gate_body(bad, plan, front)
+    assert any("20" in p for p in problems)
+
+
+def test_content_slide_without_exhibit_is_refused(deck):
+    plan, front, body = deck
+    start = body.index('<figure class="slide-exhibit"')
+    end = body.index("</figure>", start) + len("</figure>")
+    bad = body[:start] + body[end:]
+    problems = check_deck.gate_body(bad, plan, front)
+    assert any("exhibits" in p for p in problems)
+
+
+def test_content_slide_without_takeaway_still_reads_in_order(deck):
+    plan, front, body = deck
+    bad = body.replace(
+        '  <p class="slide-takeaway">The filed margin is the high-water mark of the '
+        'model-layer premium.</p>\n', "", 1)
+    assert "slide-takeaway" not in bad.split('data-slide="4"', 1)[1].split(
+        'data-slide="5"', 1)[0]
+    problems = check_deck.gate_body(bad, plan, front)
+    assert not any("reading order" in p or "does not read" in p for p in problems)
+
+
+def test_exhibit_without_source_is_refused(deck):
+    plan, front, body = deck
+    bad = body.replace(
+        "Source: NVDA FY2026 10-K. Units: USD; % of revenue.",
+        "Source: internal. Units: USD.", 1)
+    problems = check_deck.gate_body(bad, plan, front)
+    # 'Source:' is still present; now remove it entirely to prove the gate.
+    bad2 = body.replace(
+        "<figcaption>Source: NVDA FY2026 10-K. Units: USD; % of revenue.</figcaption>",
+        "<figcaption>Units: USD; % of revenue.</figcaption>", 1)
+    problems2 = check_deck.gate_body(bad2, plan, front)
+    assert problems == [] or not any("source" in p for p in problems)
+    assert any("source" in p for p in problems2)
+
+
+def test_divider_without_its_conclusion_is_refused(deck):
+    plan, front, body = deck
+    bad = body.replace(
+        "The two margins are converging, so the model-layer premium is not durable.",
+        "Section 1", 1)
+    problems = check_deck.gate_body(bad, plan, front)
+    assert any("section conclusion" in p for p in problems)
+
+
+def test_exec_summary_needs_three_pillars(deck):
+    plan, front, body = deck
+    bad = body.replace(
+        '<div class="pillar-tile" data-pillar data-section="positioning">'
+        "<b>The position stays in sensing.</b>Until the gap stabilises, the model "
+        "layer carries the risk.<span class=\"pillar-ref\">Section 3</span></div>",
+        "", 1)
+    problems = check_deck.gate_body(bad, plan, front)
+    assert any("pillar" in p for p in problems)
+
+
+def test_missing_speaker_notes_is_refused(tmp_path):
+    thesis = tmp_path / "thesis"
+    shutil.copytree(FIXTURE, thesis)
+    (thesis / "deck" / "speaker-notes.md").unlink()
+    problems = check_deck.gate_notes(thesis, check_deck.load_plan(thesis))
+    assert any("speaker-notes" in p for p in problems)
+
+
+def test_speaker_notes_must_cover_every_content_slide(tmp_path):
+    thesis = tmp_path / "thesis"
+    shutil.copytree(FIXTURE, thesis)
+    notes = thesis / "deck" / "speaker-notes.md"
+    text = notes.read_text(encoding="utf-8")
+    text = text.split("## Slide 10")[0]
+    notes.write_text(text, encoding="utf-8")
+    problems = check_deck.gate_notes(thesis, check_deck.load_plan(thesis))
+    assert any("slide 10" in p for p in problems)
+
+
+def test_stale_output_does_not_block_reassembly(tmp_path):
+    thesis = tmp_path / "thesis"
+    shutil.copytree(FIXTURE, thesis)
+    (thesis / "deck-report.html").write_text(
+        '<section class="slide" data-slide="99"></section>', encoding="utf-8")
+    path = check_deck.assemble_deck(thesis)
+    assert 'data-slide="99"' not in path.read_text(encoding="utf-8")
+
+
+def test_stale_front_matter_is_refused(deck):
+    plan, front, body = deck
+    bad = copy.deepcopy(front)
+    bad["body_hash"] = "0" * 64
+    problems = check_deck.gate_front_matter(bad, plan, FIXTURE)
+    assert any("stale" in p for p in problems)
+
+
+def test_slide_budget_is_enforced(deck):
+    plan, _front, _body = deck
+    type_def = rt.get_type(rt.load_registry(), "thematic")
+    small = copy.deepcopy(plan)
+    small["slides"] = small["slides"][:6]
+    problems = check_deck.gate_plan(small, type_def)
+    assert any("budget" in p for p in problems)
+
+
+def test_content_must_follow_its_own_divider(deck):
+    plan, _front, _body = deck
+    type_def = rt.get_type(rt.load_registry(), "thematic")
+    bad = copy.deepcopy(plan)
+    bad["slides"][3]["section"] = "sensing_durability"
+    problems = check_deck.gate_plan(bad, type_def)
+    assert any("deck-grammar" in p for p in problems)
+
+
+def test_plan_numbers_must_be_contiguous(deck):
+    plan, _front, _body = deck
+    type_def = rt.get_type(rt.load_registry(), "thematic")
+    bad = copy.deepcopy(plan)
+    bad["slides"][3]["number"] = 8
+    problems = check_deck.gate_plan(bad, type_def)
+    assert any("contiguous" in p for p in problems)
+
+
+def test_deck_presentation_rubric_reads_slides_not_pages():
+    import score_report_readability as sr
+    check_deck.assemble_deck(FIXTURE)
+    html = (FIXTURE / "deck-report.html").read_text(encoding="utf-8")
+    ev = sr.presentation_evidence(html)
+    assert ev["format"] == "deck"
+    assert ev["pages"] == 13
+    assert ev["exhibits_complete"] == 6
+
+
+def test_assembled_deck_has_cover_and_disclaimer_and_no_notes():
+    path = check_deck.assemble_deck(FIXTURE)
+    html = path.read_text(encoding="utf-8")
+    assert html.count('class="slide cover"') == 1
+    assert html.count('class="slide disclaimer"') == 1
+    assert "The durable margin sits in the sensing layer" in html
+    # Speaker notes are a separate artifact; a distinctive note phrase never prints.
+    assert "This is the filed FY2026 margin" not in html
+    assert html.rstrip().endswith("</html>")
+
+
+@pytest.mark.skipif(not CHROME, reason="Chrome is required for slide geometry")
+def test_measured_slide_geometry_is_sixteen_by_nine():
+    check_deck.assemble_deck(FIXTURE)
+    result = measure_report.measure(FIXTURE, "deck")
+    assert len(result["slides"]) == 13
+    for slide in result["slides"]:
+        assert abs(slide["ratio"] - 16 / 9) <= 0.01
+        assert slide["overflow"] is False
+    assert result["problems"] == []

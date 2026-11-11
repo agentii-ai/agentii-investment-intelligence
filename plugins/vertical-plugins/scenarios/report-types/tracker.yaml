@@ -1,0 +1,47 @@
+id: tracker
+version: 1.0.0
+display_name: Clinical-trial tracker
+badge: TRACKER
+cadence: recurring
+purpose: >
+  Report the period-over-period changes in the covered clinical-trial universe,
+  category by category, with one exhibit per non-empty change category.
+audience: [portfolio_manager, research_analyst, trader]
+source: corpus-derived
+provenance_notes: >
+  The 11 fixed change categories and the diff method are corpus-derived; the
+  claim-heading rule and the golden-ratio cover are owner-standard.
+
+chapter_skeleton:
+  - {id: front_matter, required: true}
+  - {id: change_digest, required: true}
+  - {id: exhibits_by_category, required: true}
+  - {id: coverage_notes, required: true}
+  - {id: disclaimer, required: true, template_owned: true}
+
+methods:
+  - period-over-period diff
+  - categorical classification
+  - anomaly flagging
+
+required_data_surfaces:
+  - id: prior_period_baseline
+    description: A prior-period baseline exists for the diff
+    check: {kind: prior_period}
+  - id: trial_records
+    description: The pack carries at least one trial record citation
+    check: {kind: pack_citation, pattern: "NCT[0-9]+"}
+
+exhibit_floor: 1
+page_budget: {min: 6, max: 16}
+
+deck_variant:
+  slide_budget: {min: 5, max: 12}
+  grammar: mckinsey
+  required_sections: [cover, executive_summary, section_dividers, content, appendix, disclaimer]
+
+fail_closed:
+  - no prior-period baseline
+  - no trial record in the pack
+
+authoring_checklist: references/tracker-playbook.md

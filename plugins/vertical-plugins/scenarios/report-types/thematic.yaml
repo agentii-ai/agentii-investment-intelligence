@@ -1,0 +1,51 @@
+id: thematic
+version: 1.0.0
+display_name: Thematic deep-dive
+badge: THESIS
+cadence: episodic
+purpose: >
+  Argue a multi-source investment conclusion over a defined universe, with
+  evidence-backed pillars and a stated view of what would change it.
+audience: [portfolio_manager, research_analyst, investment_committee]
+source: corpus-derived
+provenance_notes: >
+  Skeleton and exhibit floor are corpus-derived; the claim-heading rule and the
+  golden-ratio cover are owner-standard.
+
+chapter_skeleton:
+  - {id: front_matter, required: true}
+  - {id: story_in_numbers, required: true}
+  - {id: thesis_pillars, required: true}
+  - {id: evidence_chapters, required: true, min: 2, max: 5}
+  - {id: stock_implications, required: true}
+  - {id: what_would_change, required: true}
+  - {id: coverage_and_method, required: true}
+  - {id: disclaimer, required: true, template_owned: true}
+
+methods:
+  - cross-source synthesis
+  - pillar and falsifier analysis
+  - valuation triangulation
+  - scenario framing
+
+required_data_surfaces:
+  - id: cross_stock_synthesis
+    description: The thesis's cross-stock synthesis exists and is non-empty
+    check: {kind: file_glob, pattern: "_cross/*_synthesis.md"}
+  - id: metrics_series
+    description: metrics.json carries at least one ticker series
+    check: {kind: metrics_series, min: 1}
+
+exhibit_floor: 3
+page_budget: {min: 16, max: 40}
+
+deck_variant:
+  slide_budget: {min: 12, max: 25}
+  grammar: mckinsey
+  required_sections: [cover, executive_summary, section_dividers, content, appendix, disclaimer]
+
+fail_closed:
+  - missing cross-stock synthesis
+  - empty metrics series
+
+authoring_checklist: references/thematic-playbook.md

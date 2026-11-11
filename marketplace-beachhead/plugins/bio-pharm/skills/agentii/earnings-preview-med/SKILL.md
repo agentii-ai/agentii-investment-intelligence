@@ -21,6 +21,8 @@ allowed_tools:
   - search_by_analogue
   - search_knowledge_entries
   - get_knowledge_entry
+  - resolve_period
+  - search_keyword_in_source
 retrieval_scope: unstructured_document_search
 min_tool_diversity: 3
 parameter_free: false
@@ -94,6 +96,12 @@ See frontmatter allowed_tools.
 4. What's-changed vectors (estimates / thesis / positioning)
 5. Catalyst overlay
 6. Swing-factor synthesis
+
+**Temporal routing (spec 070).** Call `resolve_period` first; carry `period_id`, `period_role`,
+`horizon`. Route on `(form_type, period_id, period_role)`. Actuals: `search_documents`,
+reported/lagging. Guidance: `search_documents(ticker, period_role='guidance')`, projected
+`target_period_id`, leading. Narrow large sets with `search_keyword_in_source`. Table:
+`contracts/retrieval.md`.
 
 ## Modes
 

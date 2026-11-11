@@ -244,6 +244,7 @@ All skills invoke as `/agentii:skill-name`. Trigger phrases auto-activate them f
 | **quantitative-analysis** | `ratio-analysis`, `peg-valuation`, `reverse-dcf`, `ddm-valuation`, `residual-income` | Quantitative valuation |
 | **business-intelligence** | `revenue-decomp`, `unit-economics`, `what-if`, `operational-kpi` | Operational analytics |
 | **industry-analysis** | `peer-bench`, `sector-overview`, `competitive-positioning`, `supply-chain` | Industry + peer analysis |
+| **scenarios** | `report`, `deck` (alias of `report --format deck`), `synthesize` (deprecated alias) | Thesis reports, four report types, 16:9 decks |
 
 All valuation skills support `--mode=scenario` for Bear/Base/Bull probability-weighted analysis.
 

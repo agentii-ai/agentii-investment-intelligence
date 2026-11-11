@@ -86,11 +86,8 @@ This skill performs **unstructured document search at scale** (10-K, 10-Q, 8-K f
 
 See `contracts/retrieval.md` for the canonical decision tree; skill-specific retrieval detail is in `references/methodology.md`.
 
-**Read before you quote.** A page's `description` is **platform-generated** — it is never the issuer's
-words and must never be quoted as the filing's. When a description identifies a relevant page,
-`read_source_pages` that page and quote its `page_content`. **The description is a pointer, not a
-source**: a citation written from one is the fabricated quote this skill's output standard exists to
-prevent (`contracts/retrieval.md` § *Three-Layer Document Protocol*).
+**Read before you quote.** A page `description` is platform-generated, never the issuer's words; read
+the page and quote its `page_content` (`contracts/retrieval.md`).
 
 ### 3. Temporal Scope
 
@@ -113,6 +110,12 @@ Retrieval: `search_documents`/`search_sec_filings` for discovery; `read_source_o
 Step-by-step execution detail is in `references/methodology.md`.
 
 **Moat Assessment**: When evaluating competitive advantage durability, apply the Sustainable Value Creation framework in `references/moat-methodology.md`. Quantify the ROIC−WACC spread magnitude, calibrate sustainability using sector-level ROIC autocorrelation data (Consumer Staples r=0.46 → Energy r=0.15), classify industry structure (Fragmented/Oligopoly/Dominant/Network/Commodity), and apply the 67-item Moat Checklist. High current ROIC in a rapid-mean-reversion industry is not a moat.
+
+**Temporal routing (spec 070).** Call `resolve_period` first; carry `period_id`, `period_role`,
+`horizon`. Route on `(form_type, period_id, period_role)`. Actuals: `search_documents` +
+`search_xbrl_facts`, reported/lagging. Guidance: `search_documents(ticker,
+period_role='guidance')`, projected `target_period_id`, leading. Narrow large sets with
+`search_keyword_in_source`. Table: `contracts/retrieval.md`.
 
 ## Modes (5 — structural equity analysis)
 

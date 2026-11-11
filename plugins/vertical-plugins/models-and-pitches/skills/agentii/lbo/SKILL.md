@@ -22,6 +22,7 @@ allowed_tools:
  - search_cross_period
  - batch_search
  - get_statement_structure
+ - resolve_period
 retrieval_scope: unstructured_document_search
 min_tool_diversity: 5
 ---
@@ -75,6 +76,12 @@ See frontmatter `allowed_tools`.
 ### Protocol
 
 Step-by-step execution detail is in `references/methodology.md`.
+
+**Temporal routing (spec 070).** Call `resolve_period` first; carry `period_id`, `period_role`,
+`horizon`. Route on `(form_type, period_id, period_role)`. Actuals: `search_documents` +
+`search_xbrl_facts`, reported/lagging. Guidance: `search_documents(ticker,
+period_role='guidance')`, projected `target_period_id`, leading. Narrow large sets with
+`search_keyword_in_source`. Table: `contracts/retrieval.md`.
 
 ## Deliverable Chain
 

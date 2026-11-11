@@ -1,0 +1,73 @@
+deck_type: thematic
+sections:
+  - id: margin_convergence
+    conclusion: The two margins are converging, so the model-layer premium is not durable.
+  - id: sensing_durability
+    conclusion: Vertical integration keeps the sensing margin durable.
+  - id: positioning
+    conclusion: The position belongs in the sensing layer until the gap stabilises.
+slides:
+  - number: 1
+    kind: cover
+    message: The two margins are converging
+    exemption: cover
+  - number: 2
+    kind: executive_summary
+    message: The durable margin is in sensing, not in the model
+    exemption: executive_summary
+  - number: 3
+    kind: divider
+    message: The margins are converging
+    section: margin_convergence
+  - number: 4
+    kind: content
+    message: NVDA's 74.9% gross margin is a peak, not a floor
+    section: margin_convergence
+    exhibit_ref: Exhibit 1
+    evidence_refs: [10-K FY2026]
+  - number: 5
+    kind: content
+    message: The margin gap narrowed by 3.5 points in two years
+    section: margin_convergence
+    exhibit_ref: Exhibit 2
+    evidence_refs: [10-K FY2024, 10-K FY2026]
+  - number: 6
+    kind: divider
+    message: Vertical integration is what keeps the sensing margin durable
+    section: sensing_durability
+  - number: 7
+    kind: content
+    message: ISRG converts 84% of revenue into recurring service
+    section: sensing_durability
+    exhibit_ref: Exhibit 3
+    evidence_refs: [10-K FY2026]
+  - number: 8
+    kind: content
+    message: Service attach keeps the sensing margin above 60%
+    section: sensing_durability
+    exhibit_ref: Exhibit 4
+    evidence_refs: [10-K FY2026]
+  - number: 9
+    kind: divider
+    message: The position belongs in the sensing layer
+    section: positioning
+  - number: 10
+    kind: content
+    message: The position belongs in the sensing layer, not the model layer
+    section: positioning
+    exhibit_ref: Exhibit 5
+    evidence_refs: [report analysis]
+  - number: 11
+    kind: content
+    message: A model-margin recovery would end the convergence view
+    section: positioning
+    exhibit_ref: Exhibit 6
+    evidence_refs: [10-K FY2026]
+  - number: 12
+    kind: appendix
+    message: Coverage and method
+    exemption: appendix
+  - number: 13
+    kind: disclaimer
+    message: Important disclosures
+    exemption: disclaimer

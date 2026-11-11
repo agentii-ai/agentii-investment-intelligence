@@ -1,46 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <!--
-  thesis-report.html — the print-first thesis report template (spec 046 Q46), v0.3.0.
+  thesis-report.html — the print-first thesis report template (spec 046 Q46, spec 072 v0.4.0).
   Letter pages (8.5×11in = 215.9mm × 279.4mm), all CSS/JS embedded, images
-  base64 data-URI. Zero external links — the file must print offline.
-  Layout technique informed by the AI-Sci-Vi reference (converted to letter).
+  base64 data-URI. Zero external resource dependencies — the file must print offline.
 
-  v0.3.0 (LLM-authored AND LLM-optimized): page 1 is a navy ink cover owned by
-  the template (kicker / title / claim / pins / universe / generated / TOC —
-  filled by the assembler, plus a template-owned spiral motif); the LLM-authored
-  page sequence is injected at the PAGES injection point below. The assembler
-  injects the running sheet head/foot + page marks + corner registration marks
-  into every page. (NOTE: never write a nested comment-closing marker inside
-  this header — it would end the comment early and leak prose into the body.)
-  The LLM authors content only — section kickers, KPI stat tiles, verdict and
-  taxonomy badges, the timeline, tables and citations.
+  Page 1 is a TWO-COLUMN cover (spec 072 FR-010–FR-018): the left editorial column
+  (golden-ratio share) carries the masthead, dateline, sector/region, title, lede and
+  Key Takeaways; the right metadata column carries the primary ticker logo/wordmark,
+  company identity, type badge, versions, timestamps, universe, pins, readability and
+  a one-line compliance notice. No decorative motif. Contents live on page 2 for
+  reports of 8+ pages (FR-017).
 
-  Visual QA loop: scripts/render_report.py (Chrome headless → PDF → per-page
-  PNGs) — the LLM reads the renders and iterates on content.html; the build-time
-  overflow gate (check_page_overflow.py) remains the deterministic gate.
-
-  Pins: sources_hash / template_version are embedded by synthesize_report.py.
-  Staleness (Q101) is STATIC: python3 converge.py reads the disk, compares the
-  embedded pins and input mtimes, and rewrites .stale-bar[data-stale] to "true".
-  There is no runtime check, deliberately — an offline file cannot read disk, so
-  a JS bar could only ever be dead code shaped like enforcement.
+  The LLM authors only the page sequence (report/body.html); the assembler injects
+  the cover values, the TOC page, the running sheet head/foot, page marks and the
+  legal disclaimer tail. The reserved classes are assembler-owned.
 -->
 <head>
 <meta charset="utf-8">
 <title>Thesis Report</title>
 <style>
+/* @design-tokens */
+
   :root {
-    --primary: #dcaf3e;            /* agentii.ai gold */
-    --accent: #1e2a4a;             /* agentii.ai navy */
+    --primary: #dcaf3e;
+    --accent: #1e2a4a;
     --primary-foreground: #080b14;
-    --accent-foreground: #f0ede3;  /* cream */
-    --font-base: 11pt;             /* tier fallback overrides inline (Q47) */
+    --accent-foreground: #f0ede3;
+    --font-base: 11pt;
   }
   @page { size: letter; margin: 0; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #fff; color: var(--primary-foreground);
-         font-family: Georgia, 'Times New Roman', serif; font-size: var(--font-base);
+         font-family: var(--font-body, Georgia, 'Times New Roman', serif);
+         font-size: var(--font-base);
          line-height: 1.45; }
   .page { width: 215.9mm; min-width: 215.9mm; height: 279.4mm; padding: 16mm 15mm;
           page-break-after: always; overflow: hidden; position: relative; }
@@ -61,25 +54,14 @@
   th { background: var(--accent); color: var(--accent-foreground); }
   .citation, a { color: #1a3a8a; }
   .pillar { margin-bottom: 6mm; }
-  .wrong_if { font-family: 'Courier New', monospace; font-size: 9pt;
-              background: var(--accent-foreground); padding: 2mm; }
   .claim { font-style: italic; font-size: 11.5pt; color: #222; margin: 4mm 0; }
-  #cover-meta { margin: 4mm 0 6mm; }
-  #cover-meta th { width: 38mm; }
-  /* The regression explanation FR-065 requires the deliverable to carry. Set smaller than the value it
-     annotates so the score stays the thing a reader sees first, and never hidden: an explanation that
-     is present but hard to find is a requirement met on paper. */
-  .rd-note { display: block; font-size: 9pt; opacity: 0.85; margin-top: 1mm; }
-  .toc h2 { margin-top: 6mm; }
+  .toc h2 { margin-top: 0; }
   .toc ol { padding-left: 6mm; }
   .toc a { text-decoration: none; }
   .headline { background: var(--accent-foreground); border-left: 1mm solid var(--primary);
               padding: 2mm 3mm; margin: 4mm 0; }
   .draft-banner { background: #c00; color: #fff; text-align: center;
                   font-size: 10pt; padding: 2mm; }
-  /* Q101: the staleness verdict is STATIC markup, set at build time — never
-     runtime JS. The bar shows iff data-stale="true", which only converge.py
-     writes, because only converge.py can read the disk. */
   .stale-bar { display: none; position: fixed; top: 0; left: 0; right: 0;
                background: #ffd75e; color: #080b14; text-align: center;
                font-size: 10pt; padding: 2mm; z-index: 99; }
@@ -88,11 +70,10 @@
   .page-overflow::after { content: "⚠ overflow"; position: absolute; top: 2mm;
                           right: 2mm; color: #c00; font-size: 9pt; }
 
-  /* ── v0.3.0 component systems (AI-Sci-Vi layout language + style.md) ── */
+  /* ── component systems (AI-Sci-Vi layout language + style.md) ── */
   .sec-kicker { font-family: 'Courier New', monospace; font-size: 7pt; font-weight: 600;
                 letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
                 margin-bottom: 2mm; }
-  /* KPI stat tiles */
   .stat-row { display: flex; gap: 3mm; margin: 3mm 0; }
   .stat { flex: 1; background: var(--accent-foreground); border: 1px solid #999;
           border-top: 1mm solid var(--primary); padding: 2.5mm 3mm; }
@@ -102,7 +83,6 @@
                text-transform: uppercase; letter-spacing: 0.08em; margin-top: 1mm;
                color: #222; }
   .stat .sub { font-size: 7.5pt; color: #555; margin-top: 0.5mm; }
-  /* Badges — taxonomy axis (FR-092) and verdict axis (pillar verdicts) */
   .badge { display: inline-block; font-family: 'Courier New', monospace; font-size: 7pt;
            font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
            padding: 0.4mm 1.6mm; border-radius: 999px; }
@@ -113,7 +93,6 @@
   .badge-indeterminate { background: var(--accent-foreground); color: var(--accent);
                          border: 0.3mm solid var(--accent); }
   .badge-refuted    { background: #fdf0ef; color: #b3312c; border: 0.3mm solid #b3312c; }
-  /* Capability timeline */
   .timeline { border-left: 0.6mm solid var(--primary); margin: 2mm 0 2mm 2mm;
               padding-left: 6mm; }
   .tl-item { position: relative; margin-bottom: 5mm; }
@@ -122,7 +101,6 @@
                      background: var(--primary); }
   .tl-phase { font-family: 'Courier New', monospace; font-size: 8pt; text-transform: uppercase;
               letter-spacing: 0.1em; color: var(--accent); font-weight: 700; }
-  /* Running sheet head/foot + registration marks (assembler-injected) */
   .sheet-head, .sheet-foot { position: absolute; left: 15mm; right: 15mm; display: flex;
                              justify-content: space-between;
                              font-family: 'Courier New', monospace; font-size: 7pt;
@@ -130,8 +108,6 @@
   .sheet-head { top: 7mm; border-bottom: 0.3mm solid var(--primary); padding-bottom: 1mm; }
   .sheet-foot { bottom: 7mm; border-top: 0.3mm solid #999; padding-top: 1mm; }
   .page-mark { font-weight: 700; color: var(--accent); }
-  /* Print / PDF button — bottom center of every page (AI-Sci-Vi toolbar pattern,
-     per-page variant). Screen-only: hidden from the printed artwork. */
   .print-btn { font-family: 'Courier New', monospace; font-size: 7pt; font-weight: 600;
                letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer;
                color: var(--accent-foreground); background: var(--accent);
@@ -151,28 +127,91 @@
   .reg-tr { top: 5mm; right: 5mm; border-top: 0.5mm solid var(--primary); border-right: 0.5mm solid var(--primary); }
   .reg-bl { bottom: 5mm; left: 5mm; border-bottom: 0.5mm solid var(--primary); border-left: 0.5mm solid var(--primary); }
   .reg-br { bottom: 5mm; right: 5mm; border-bottom: 0.5mm solid var(--primary); border-right: 0.5mm solid var(--primary); }
-  /* Cover ink field */
+
+  /* ── page 1: two-column cover (spec 072 FR-010–FR-018) ── */
   .cover { background: var(--accent); color: var(--accent-foreground); }
   .cover .report-header { border-bottom-color: var(--primary); }
   .cover .report-header .brand, .cover .report-header .brand a,
   .cover .report-header .contact { color: var(--accent-foreground); }
+  .cover-grid { display: grid; grid-template-columns: minmax(0, 61.8fr) minmax(0, 38.2fr);
+                gap: 6mm; margin-top: 4mm; }
+  .cover-left { min-width: 0; }
+  .cover-right { min-width: 0; border-left: 0.3mm solid var(--primary);
+                 padding-left: 5mm; display: flex; flex-direction: column; }
   .cover h1 { color: #fff; font-size: 26pt; border-bottom: 0.4mm solid var(--primary);
-              padding-bottom: 3mm; }
-  .cover .claim { color: var(--accent-foreground); }
-  .cover #cover-meta th { background: transparent; color: var(--primary);
-                          border: 0.3mm solid #4a5670; }
-  .cover #cover-meta td { border: 0.3mm solid #4a5670; color: var(--accent-foreground); }
-  .cover .toc a { color: var(--accent-foreground); }
-  .cover .toc { border-top: 0.3mm solid #4a5670; margin-top: 6mm; padding-top: 4mm; }
+              padding-bottom: 3mm; margin: 2mm 0 4mm; }
+  .cover .cover-dateline { font-family: 'Courier New', monospace; font-size: 8pt;
+                           letter-spacing: 0.1em; text-transform: uppercase;
+                           color: var(--primary); margin-bottom: 2mm; }
+  .cover .cover-sector { font-size: 11pt; color: var(--accent-foreground);
+                         letter-spacing: 0.02em; margin-bottom: 2mm; }
+  .cover .claim { color: var(--accent-foreground); font-size: 12pt; line-height: 1.5; }
+  .cover .cover-takeaways { margin-top: 4mm; }
+  .cover .cover-takeaways h2 { color: var(--primary); font-size: 11pt;
+                               text-transform: uppercase; letter-spacing: 0.1em; }
+  .cover .cover-takeaways ul { padding-left: 5mm; }
+  .cover .cover-takeaways li { margin-bottom: 1.6mm; font-size: 10pt; }
+  .cover-logo { max-width: 40mm; max-height: 20mm; margin-bottom: 3mm; }
+  .cover-logo-wordmark { font-family: 'Courier New', monospace; font-size: 18pt;
+                         font-weight: 700; letter-spacing: 0.12em; color: var(--primary);
+                         margin-bottom: 3mm; }
+  .cover-company { font-size: 12pt; font-weight: bold; color: #fff; }
+  .cover-ticker { font-family: 'Courier New', monospace; font-size: 9pt;
+                  letter-spacing: 0.08em; color: var(--primary); margin-bottom: 3mm; }
+  .cover-badge { display: inline-block; font-family: 'Courier New', monospace;
+                 font-size: 7.5pt; font-weight: 700; letter-spacing: 0.12em;
+                 text-transform: uppercase; color: var(--accent); background: var(--primary);
+                 padding: 0.8mm 2.4mm; border-radius: 999px; margin-bottom: 3mm; }
+  .cover-meta { width: 100%; font-size: 7.5pt; table-layout: fixed; margin-bottom: 3mm; }
+  .cover-meta th { background: transparent; color: var(--primary);
+                   border: 0.3mm solid #4a5670; width: 32%; }
+  .cover-meta td { border: 0.3mm solid #4a5670; color: var(--accent-foreground); }
+  .cover-changed { margin-top: 4mm; font-size: 8pt; line-height: 1.4; }
+  .cover-changed:empty { display: none; }
+  .cover-changed h2 { font-size: 9pt; margin: 0 0 1.5mm; color: var(--primary); }
+  .cover-changed ul { margin: 0; padding-left: 4mm; }
+  .cover-universe { columns: 3; column-gap: 3mm; font-size: 7pt; line-height: 1.5; }
+  .cover-universe div { break-inside: avoid; }
+  .cover-compliance { margin-top: auto; font-size: 6.8pt; line-height: 1.45;
+                      color: #b8b08a; border-top: 0.3mm solid #4a5670; padding-top: 2mm; }
   .cover .sec-kicker { color: var(--primary); }
   .cover .sheet-head, .cover .sheet-foot { color: #b8b08a; }
   .cover .sheet-foot { border-top-color: var(--primary); }
   .cover .reg { border-color: var(--primary); }
-  .cover-motif { position: absolute; right: 12mm; bottom: 16mm; width: 68mm; opacity: 0.55; }
 
-  /* Q139 — the legal tail page. `.disclaimer` is a RESERVED class: the assembler
-     injects it from disclaimer.md (scripts/synthesize_report.py), the author never
-     emits it — same discipline as sheet-head / sheet-foot / reg / page-mark. */
+  /* ── page 2: contents ── */
+  .toc-page h1 { font-size: 18pt; }
+  .toc-page .toc ol { column-count: 2; column-gap: 8mm; }
+  .toc-page .toc li { margin-bottom: 1.2mm; }
+  .toc-universe { margin-top: 6mm; border-top: 0.3mm solid #4a5670; padding-top: 3mm; }
+  .toc-universe h2 { font-size: 10pt; margin: 0 0 2mm; }
+  .toc-universe-grid { columns: 5; column-gap: 4mm; font-size: 6.5pt; line-height: 1.45; }
+  .toc-universe-grid div { break-inside: avoid; }
+
+  /* ── chapters (spec 072 FR-030–FR-038) ── */
+  .chapter-opener { border-top: 1mm solid var(--primary); padding-top: 3mm; margin-bottom: 4mm; }
+  .chapter-number { font-family: 'Courier New', monospace; font-size: 8pt;
+                    letter-spacing: 0.14em; text-transform: uppercase; color: var(--primary); }
+  .chapter-opener h2 { font-size: 17pt; margin: 1mm 0 3mm; }
+  .pillars { list-style: none; padding-left: 0; margin: 0 0 3mm; }
+  .pillars li { border-left: 0.6mm solid var(--primary); padding: 1mm 0 1mm 3mm;
+                margin-bottom: 2mm; font-size: 10pt; }
+  .pillars .evidence { font-family: 'Courier New', monospace; font-size: 7.5pt;
+                       color: #555; }
+  .chapter-implication { background: var(--accent-foreground); border-left: 1mm solid var(--primary);
+                         padding: 2mm 3mm; font-size: 10pt; margin-top: 3mm; }
+
+  /* ── exhibits (spec 072 FR-040–FR-042) ── */
+  figure.exhibit { margin: 3mm 0; border-top: 0.4mm solid var(--primary);
+                   padding-top: 2mm; break-inside: avoid; }
+  figure.exhibit figcaption { font-size: 8.5pt; color: #333; margin-bottom: 1.5mm; }
+  figure.exhibit .exhibit-number { font-family: 'Courier New', monospace; font-weight: 700;
+                                   color: var(--accent); margin-right: 2mm; }
+  figure.exhibit .exhibit-takeaway { display: block; font-weight: bold; margin-top: 0.6mm; }
+  figure.exhibit img { max-width: 100%; }
+  figure.exhibit .exhibit-source { font-size: 7.5pt; color: #555; margin-top: 1mm; }
+
+  /* Q139 — the legal tail page. */
   .disclaimer { padding-bottom: 24mm; font-size: 8.6pt; line-height: 1.55; color: #333; }
   .disclaimer h3 { font-size: 11pt; letter-spacing: 0.04em; text-transform: uppercase;
                    color: var(--primary); border-bottom: 0.4mm solid var(--primary);
@@ -184,15 +223,11 @@
                      font-family: 'Courier New', monospace; font-size: 7.4pt; color: #666; }
 
   @media print {
-    /* AI-Sci-Vi print contract (letter): the page box IS the paper — no
-       dialog margins, no shrink-to-fit, one section = exactly one sheet. */
     html, body { background: #fff; margin: 0 !important; padding: 0 !important; }
     .page { zoom: 1 !important; break-after: page; page-break-after: always;
             break-inside: avoid; page-break-inside: avoid; }
     .page:last-child { break-after: auto; page-break-after: auto; }
     .page-overflow { page-break-after: always; }
-    /* A stale report that prints without saying so is the failure Q101 exists
-       to prevent. Hidden when fresh; PRINTED when stale. */
     .stale-bar[data-stale="false"] { display: none !important; }
     .stale-bar[data-stale="true"] { display: block !important; position: static;
                                     border-bottom: 0.4mm solid #080b14; }
@@ -207,64 +242,57 @@
   generated from a PREVIOUS state of its source data — re-run
   `synthesize_report.py assemble` before distributing.</div>
 
-<!-- ⬇ Page 1: navy ink cover — owned by the template, filled by the assembler -->
+<!-- ⬇ Page 1: two-column cover — template-owned, filled by the assembler -->
 <section class="page cover" data-report-page="1">
   <i class="reg reg-tl"></i><i class="reg reg-tr"></i><i class="reg reg-bl"></i><i class="reg reg-br"></i>
-  <div class="sheet-head"><span>AGENTII THESIS REPORT</span><span>COVER</span></div>
+  <div class="sheet-head"><span>AGENTII REPORT</span><span>COVER</span></div>
   <div class="report-header">
     <span class="brand"><a href="https://www.agentii.ai">www.agentii.ai</a><br>
       Agent-Use-Ready Financial Data and Skills Platform</span>
     <span class="contact">hello@agentii.xyz</span>
   </div>
-  <span id="cover-kicker" class="sec-kicker"></span>
-  <h1 id="cover-title">Thesis Report</h1>
-  <p id="cover-claim" class="claim"></p>
-  <table id="cover-meta">
-    <tr><th>Constitution pin</th><td id="cover-pin"></td></tr>
-    <tr><th>As of</th><td id="cover-as-of"></td></tr>
-    <!-- The scored readability tier, recorded BESIDE THE PINS (058 FR-065, T091). Filled by the
-         assembler from report/readability.json — the cover is template-owned, so the author cannot
-         write it here, and a score the author typed into content.html would be a claim with no
-         record. The number is a judgement, not a gate: this row never blocks a report. -->
-    <tr><th>Readability</th><td id="cover-readability"></td></tr>
-    <tr><th>Universe</th><td id="cover-universe"></td></tr>
-    <tr><th>Generated</th><td id="cover-generated"></td></tr>
-  </table>
-  <div id="cover-toc" class="toc"></div>
-  <svg class="cover-motif" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-    <!-- golden-ratio spiral: quarter arcs scaling by 1/φ per level -->
-    <g fill="none" stroke="#dcaf3e" stroke-width="1.4">
-      <path d="M 0 200 A 200 200 0 0 1 200 0"/>
-      <path d="M 200 0 A 123.6 123.6 0 0 1 76.4 123.6"/>
-      <path d="M 76.4 123.6 A 76.4 76.4 0 0 1 0 47.2"/>
-      <path d="M 0 47.2 A 47.2 47.2 0 0 1 47.2 0"/>
-      <path d="M 47.2 0 A 29.2 29.2 0 0 1 18 29.2"/>
-      <path d="M 18 29.2 A 18 18 0 0 1 0 11.1"/>
-      <path d="M 0 11.1 A 11.1 11.1 0 0 1 11.1 0"/>
-      <path d="M 11.1 0 A 6.9 6.9 0 0 1 4.2 6.9"/>
-    </g>
-  </svg>
+  <div class="cover-grid">
+    <div class="cover-left">
+      <div class="cover-dateline" id="cover-dateline"></div>
+      <div class="cover-sector" id="cover-sector">Research</div>
+      <span id="cover-kicker" class="sec-kicker"></span>
+      <h1 id="cover-title">Thesis Report</h1>
+      <p id="cover-claim" class="claim"></p>
+      <div class="cover-takeaways" id="cover-takeaways"></div>
+      <div class="cover-changed" id="cover-changed"></div>
+    </div>
+    <aside class="cover-right">
+      <div id="cover-logo"></div>
+      <div class="cover-company" id="cover-company"></div>
+      <div class="cover-ticker" id="cover-ticker"></div>
+      <span class="cover-badge" id="cover-badge">THESIS</span>
+      <table class="cover-meta">
+        <tr><th>Report / template</th><td id="cover-versions"></td></tr>
+        <tr><th>Generated</th><td id="cover-generated"></td></tr>
+        <tr><th>As of</th><td id="cover-as-of"></td></tr>
+        <tr><th>Constitution pin</th><td id="cover-pin"></td></tr>
+        <tr><th>Readability</th><td id="cover-readability"></td></tr>
+      </table>
+      <div class="cover-universe" id="cover-universe"></div>
+      <p class="cover-compliance">Research/analysis only — not investment advice. The full
+        legal disclaimer is on the final page.</p>
+    </aside>
+  </div>
   <div class="sheet-foot"><span>__SLUG__</span><span class="print-center no-print"><button type="button" class="print-btn" title="Safari print dialog — Paper: US Letter · Margins: None · Scale: 100% · Print backgrounds: ON" onclick="window.print()">Print / PDF</button><span class="print-hint">US Letter · Margins: None · Scale: 100% · Print backgrounds</span></span><span class="page-mark">01 / __TOTAL__</span></div>
 </section>
 
+<!-- TOC — the assembler injects the contents page here for reports of 8+ pages -->
+<!-- TOC_PAGE -->
+
 <!-- PAGES — assembler injects the LLM-authored <section class="page"> sequence -->
 
-<!-- TAIL — the assembler appends one legal disclaimer page after the pages above,
-     numbered last (Q139). Its markup lives in templates/disclaimer.md, not here.
-     Like the chrome, the author never writes it. The class is reserved. -->
+<!-- TAIL — the assembler appends one legal disclaimer page after the pages above. -->
 
 <script>
-// Q47 runtime safety net — warn only, never the gate (the build-time checker
-// holds the blocking authority).
+// Q47 runtime safety net — warn only, never the gate.
 document.querySelectorAll('.page').forEach(function (pg) {
   if (pg.scrollHeight > pg.clientHeight + 2) { pg.classList.add('page-overflow'); }
 });
-// Q101: there is deliberately NO runtime staleness check here. It cannot read
-// the disk, so it could only ever be dead code that looks like enforcement —
-// which is what the version it replaces was: it compared body.dataset.diskHash,
-// a value NOTHING in the codebase ever wrote, so its condition was always false
-// and the bar could never appear. The verdict is computed by converge.py and
-// stamped into .stale-bar[data-stale]; see that file for the disk read.
 </script>
 </body>
 </html>

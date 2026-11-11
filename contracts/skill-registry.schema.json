@@ -42,6 +42,14 @@
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
           "description": "matches on-disk skills/agentii/<name>/ dir; unique"
         },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "description": "Deprecated or alternate command names resolved to this skill (spec 072: report aliases synthesize for one release)."
+        },
         "vertical": {
           "type": "string",
           "minLength": 1

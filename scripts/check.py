@@ -1374,16 +1374,33 @@ for _name, (_vertical, _sk) in sorted(_KIT_SKILLS.items()):
             f"skills carry (Check 51)."
         )
 
+def _command_frontmatter(cmd: Path) -> dict:
+    text = cmd.read_text(encoding="utf-8")
+    if not text.startswith("---"):
+        return {}
+    try:
+        _, fm, _ = text.split("---", 2)
+        return yaml.safe_load(fm) or {}
+    except (ValueError, yaml.YAMLError):
+        return {}
+
+
 for _cmd in sorted(_VP.glob("*/commands/*.md")):
     checked += 1
     _name = _cmd.stem
     _vertical = _cmd.relative_to(_VP).parts[0]
-    if not (_VP / _vertical / "skills" / "agentii" / _name / "SKILL.md").is_file():
+    _meta = _command_frontmatter(_cmd)
+    _target = _meta.get("alias_of") or _name
+    _skill = _VP / _vertical / "skills" / "agentii" / _target / "SKILL.md"
+    if not _skill.is_file():
         err(
             f"command-coverage: {rel(_cmd)} resolves to `/{_vertical}:{_name}` (and to "
-            f"`/agentii:{_name}` once namespaced), but no skill named '{_name}' exists "
-            f"in that vertical — the command points at nothing (Check 51)."
+            f"`/agentii:{_name}` once namespaced), but no skill named '{_target}' "
+            f"exists in that vertical — the command points at nothing (Check 51)."
         )
+    # A thin alias command (`alias_of:`) is legal when its target skill exists; the
+    # alias name is declared by the command itself (spec 072 FR-050 for
+    # `agentii.deck`), so the reverse rule's only job is to prove the target resolves.
 
 # --- spec 058 Check 52: artifact-frontmatter fields a gate reads must be declared ---
 _mark('Check 52: artifact-frontmatter fields a gate reads must be declared (FR-037)')
@@ -2087,6 +2104,23 @@ if "-v" in sys.argv or "--surfaces" in sys.argv:
 # Conditional sections are reported on EVERY run, not only under --surfaces. A section
 # that is dormant by construction is exactly as invisible as one that forgot to report,
 # so it takes the same treatment the `upstream_stale` field gets (FR-040): a standing
+# Spec 072: the seven contracts are mirrored from the spec repo into the kit so a
+# consumer can validate a type, manifest or slide plan without the spec checkout.
+# Drift is a hard error; a standalone kit checkout (no parent specs/) is a notice.
+_mark('Check 51b: spec 072 contracts mirror the spec byte-for-byte')
+try:
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import check_contracts_mirror as _ccm
+    if _ccm.DEFAULT_SPEC.is_dir():
+        checked += len(_ccm.NAMES)
+        for _mirror_problem in _ccm.check(_ccm.DEFAULT_SPEC):
+            err(_mirror_problem)
+    else:
+        warn(f"conditional: spec 072 contracts — {_ccm.DEFAULT_SPEC} is not present "
+             f"in this checkout; mirror drift cannot be compared here")
+except Exception as _mirror_exc:  # noqa: BLE001
+    err(f"check 51b could not run: {type(_mirror_exc).__name__}: {_mirror_exc}")
+
 # notice, so the condition cannot be forgotten. These are notices, not errors — no owner
 # owes them work — but a reader of the gate output learns which checks did not run.
 for _name, _cond in _cond_rows:

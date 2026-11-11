@@ -1,0 +1,41 @@
+{
+  "version": "1.0.0",
+  "font": {
+    "body": "Georgia, 'Times New Roman', serif",
+    "mono": "'Courier New', 'Courier', monospace",
+    "base_pt": 11
+  },
+  "color": {
+    "primary": "#dcaf3e",
+    "accent": "#1e2a4a",
+    "primary_foreground": "#080b14",
+    "accent_foreground": "#f0ede3",
+    "rule": "#4a5670",
+    "muted": "#555555"
+  },
+  "spacing": {
+    "page_pad_top_mm": 16,
+    "page_pad_side_mm": 15,
+    "column_gutter_mm": 6,
+    "section_gap_mm": 4
+  },
+  "type_scale": {
+    "cover_title_pt": 26,
+    "cover_lede_pt": 12,
+    "h1_pt": 20,
+    "h2_pt": 14,
+    "h3_pt": 12,
+    "body_pt": 11,
+    "table_pt": 9.5,
+    "caption_pt": 8.5,
+    "label_pt": 7
+  },
+  "deck": {
+    "slide_width_pt": 720,
+    "slide_height_pt": 405,
+    "title_pt": 22,
+    "body_pt": 11,
+    "label_pt": 7.5,
+    "margin_pt": 28
+  }
+}

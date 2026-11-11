@@ -1,4 +1,6 @@
 ---
-description: agentii.synthesize — the spec 046 kit command. Use the Skill tool to run agentii:synthesize on this workspace.
+description: "DEPRECATED — use agentii.report (spec 072); agentii.synthesize is retained as an alias for one release."
 ---
-Use the Skill tool to run `agentii:synthesize` on this workspace (spec 046 kit skill — read its SKILL.md for the full methodology, gates and invocation).
+Use the Skill tool to run `agentii:report` on this workspace. `agentii:synthesize` is
+a deprecated alias for one release (spec 072 FR-050): the same pack → outline →
+body → front-matter → assemble → render workflow, now report-type-driven.
