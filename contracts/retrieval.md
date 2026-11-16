@@ -8,15 +8,22 @@ prompt at `managed-agent-cookbooks/agentii-equity-agent/subagents/system-prompts
 ## Pre-Flight Step 0 — Ticker Resolution
 
 Before any data-fetching call, resolve the user-supplied ticker via the
-three-layer fallback against `gold.entity_aliases` (handled by `search_companies`):
+issuer identity layer (handled by the platform tools; no per-skill mapping):
 
-1. **Exact match** — `search_companies(ticker=<input>)` against `gold.companies`.
-2. **Fuzzy alias match** — share-class variants (GOOGL→GOOG, BRK.A→BRK.B), former
-   names (FB→META, SQ→XYZ), Bloomberg/NYSE suffixes (`SQ.N` → strip `.N`/`.O`/`.K`).
-3. **Share-class normalization** — multi-class tickers map to the primary ticker
-   (most SEC filing history); the response carries `shares_outstanding` per class.
+1. **Issuer identity** — `gold.v_ticker_identity` maps any listed security
+   ticker (preferred, warrant, notes, ADR/OTC ordinary, former ticker) to the
+   issuer's **primary ticker** (`UNMA→UNM`, `SAVA→FLNA`, `SGMOQ→SGMO`,
+   `ECOC→ABVC`, `FIXX→QTTB`).
+2. **Exact match** — `search_companies(ticker=<input>)` against `gold.companies`.
+3. **Fuzzy alias fallback** — share-class variants (GOOGL→GOOG, BRK.A→BRK.B),
+   former names (FB→META, SQ→XYZ), Bloomberg/NYSE suffixes (`SQ.N` → strip
+   `.N`/`.O`/`.K`).
+4. **Share-class normalization** — multi-class tickers map to the primary ticker
+   (most SEC filing history); the response carries `tickers[]` and
+   `primary_ticker`.
 
-Output: `canonical_ticker`, `match_method` (`exact`|`alias`|`share_class`),
+Output: `canonical_ticker` = `primary_ticker`, `requested_ticker`, `tickers[]`,
+`security_type`, `match_method` (`issuer_identity`|`exact`|`alias`|`share_class`),
 `confidence`. On total failure, surface the top-3 fuzzy suggestions. This adds
 zero extra calls when `search_companies` is already in `allowed_tools`.
 
