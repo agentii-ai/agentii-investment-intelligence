@@ -82,8 +82,8 @@ def test_rubric_is_valid():
     }
 
 
-def test_reference_answer_passes_every_objective_check():
-    result = runner.run_reference(SUITE, "pe-001", ROOT / "results")
+def test_reference_answer_passes_every_objective_check(tmp_path):
+    result = runner.run_reference(SUITE, "pe-001", tmp_path / "results")
     assert result["ok"] is True, result["checks"]
     assert all(check["status"] == "pass" for check in result["checks"])
     card = json.loads(Path(result["scorecard"]).read_text(encoding="utf-8"))
@@ -98,8 +98,8 @@ def test_run_all_references_accepts_a_task_subset(tmp_path):
     assert result["summary"] == "2/2 references pass"
 
 
-def test_gate_b_record():
-    reference = runner.run_reference(SUITE, "pe-001", ROOT / "results")
+def test_gate_b_record(tmp_path):
+    reference = runner.run_reference(SUITE, "pe-001", tmp_path / "results")
     tasks = _tasks()
     record = {
         "gate": "B",
@@ -116,7 +116,8 @@ def test_gate_b_record():
         "cost_regression_status": "no_baseline",
         "caveats": ["Only the reference task was executed; the full agent run is recorded separately."],
     }
-    out = ROOT / "results" / "gate-b.json"
+    out = tmp_path / "results" / "gate-b.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     assert record["reference_all_pass"] is True
     assert record["caveats"]
