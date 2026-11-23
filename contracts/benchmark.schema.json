@@ -1,0 +1,426 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentii.ai/contracts/073/benchmark.schema.json",
+  "title": "Benchmark suite, task and scorecard (v1.0)",
+  "description": "Kit-owned file-based benchmark at PE Bench/IC Deck Bench scale. No proprietary Compound task, data room, reference answer or template is copied. The contract is a oneOf over Suite, Task and Scorecard.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Suite"
+    },
+    {
+      "$ref": "#/$defs/Task"
+    },
+    {
+      "$ref": "#/$defs/Scorecard"
+    },
+    {
+      "$ref": "#/$defs/Aggregate"
+    }
+  ],
+  "$defs": {
+    "Suite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "tasks",
+        "data_rooms",
+        "templates",
+        "rubric_version",
+        "created_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "agentii-office-073"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 100
+        },
+        "data_rooms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 5
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2
+        },
+        "rubric_version": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "Task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "workflow_source",
+        "messy_element",
+        "inputs",
+        "deliverables",
+        "reference_answer",
+        "rubric",
+        "scoring_dimensions",
+        "time_limit_min",
+        "as_of_cutoff",
+        "cost_budget",
+        "data_room",
+        "template_id",
+        "fixtures"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "pe_workflow",
+            "ic_deck"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "deliverables": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "xlsx",
+              "pptx",
+              "memo_md",
+              "answer_md"
+            ]
+          },
+          "minItems": 1
+        },
+        "reference_answer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scoring_dimensions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "substance",
+              "model_ties",
+              "language",
+              "layout",
+              "template_compliance",
+              "deterministic_checks"
+            ]
+          },
+          "minItems": 1
+        },
+        "time_limit_min": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 240
+        },
+        "cost_budget": {
+          "type": "number",
+          "minimum": 0
+        },
+        "data_room": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "native_chart": {
+          "type": "boolean",
+          "default": false
+        },
+        "fixtures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "as_of_cutoff": {
+          "type": "string",
+          "format": "date",
+          "description": "Point-in-time cutoff; no source published after it may enter the run."
+        },
+        "workflow_source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The real analyst workflow the task derives from."
+        },
+        "messy_element": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The ill-formed or ambiguous part that makes the task realistic."
+        },
+        "rubric": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "dimensions"
+          ],
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "dimensions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "levels"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "levels": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Scorecard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "deterministic_checks",
+        "reviewer_scores",
+        "total",
+        "cost",
+        "time",
+        "status",
+        "caveats",
+        "cache_hit_rate",
+        "turns"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "deterministic_checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "not_run"
+                ]
+              },
+              "evidence": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "reviewer_scores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "dimension",
+              "score",
+              "max"
+            ],
+            "properties": {
+              "dimension": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "total": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "time": {
+          "type": "number",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "blocked",
+            "not_run"
+          ]
+        },
+        "caveats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cache_hit_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "turns": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suite_version",
+        "tasks_run",
+        "score",
+        "category_scores",
+        "cost",
+        "time",
+        "failures",
+        "caveats",
+        "cache_hit_rate",
+        "turns"
+      ],
+      "properties": {
+        "suite_version": {
+          "type": "string"
+        },
+        "tasks_run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "category_scores": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "time": {
+          "type": "number",
+          "minimum": 0
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "caveats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cache_hit_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "turns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "baseline_cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost_regression_threshold": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost_regression_status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "no_baseline"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,504 @@
+"""Native, editable Excel charts bound to worksheet ranges (FR-040–FR-048).
+
+Charts are real Excel chart parts (not images): every series points at a range, so a
+financial expert can re-type, re-source and re-format them inside Excel. The shared
+token palette is applied; default Excel colours are refused by the chart gate.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+from openpyxl.chart import (
+    AreaChart,
+    BarChart,
+    DoughnutChart,
+    LineChart,
+    PieChart,
+    Reference,
+    ScatterChart,
+    Series,
+)
+from openpyxl.chart.axis import ChartLines
+from openpyxl.chart.label import DataLabelList
+from openpyxl.formatting.rule import CellIsRule, ColorScaleRule
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter, range_boundaries
+from openpyxl.worksheet.datavalidation import DataValidation
+
+from .paths import GateError, UsageError, kit_root
+
+DEFAULT_PALETTE = ["#DCAF3E", "#1E2A4A", "#7A8CA8", "#F0EDE3", "#8C6D31", "#4A5A7A", "#B08D57", "#2F3E5C"]
+TOKENS_PATH = "templates/design-tokens.json"
+
+KINDS = {
+    "line",
+    "column",
+    "bar",
+    "stacked_bar",
+    "stacked_column",
+    "combo",
+    "scatter",
+    "pie",
+    "doughnut",
+    "area",
+    "waterfall",
+}
+
+
+def load_tokens() -> dict:
+    path = kit_root() / TOKENS_PATH
+    if not path.is_file():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+
+
+def token_palette() -> list[str]:
+    tokens = load_tokens()
+    for key in ("charts", "chart", "palette"):
+        section = tokens.get(key)
+        if isinstance(section, dict):
+            palette = section.get("palette") or section.get("colors")
+            if isinstance(palette, list) and palette:
+                return [str(color) for color in palette]
+        if isinstance(section, list) and section:
+            return [str(color) for color in section]
+    colors = (tokens.get("colors") or {}) if isinstance(tokens.get("colors"), dict) else {}
+    derived = [colors.get(key) for key in ("gold", "navy", "cream", "slate", "muted", "positive", "negative")]
+    palette = [color for color in derived if color]
+    return palette or list(DEFAULT_PALETTE)
+
+
+def _argb(hex_color: str) -> str:
+    value = str(hex_color).lstrip("#")
+    return ("FF" + value.upper()) if len(value) == 6 else value.upper()
+
+
+def _split_ref(reference: str) -> tuple[str, str]:
+    if "!" not in reference:
+        raise UsageError(f"chart range is not sheet-qualified: {reference}")
+    sheet, cells = reference.rsplit("!", 1)
+    return sheet.strip("'"), cells.replace("$", "")
+
+
+def _reference(workbook, reference: str, *, min_col=None, min_row=None, max_col=None, max_row=None) -> Reference:
+    sheet_name, cells = _split_ref(reference)
+    if sheet_name not in workbook.sheetnames:
+        raise GateError(f"chart references unknown sheet: {sheet_name}")
+    worksheet = workbook[sheet_name]
+    if cells:
+        min_col, min_row, max_col, max_row = range_boundaries(cells)
+    elif None in (min_col, min_row, max_col, max_row):
+        raise UsageError(f"chart range is incomplete: {reference}")
+    return Reference(worksheet, min_col=min_col, min_row=min_row, max_col=max_col, max_row=max_row)
+
+
+def _series_from_reference(workbook, reference: str, title: str | None = None) -> Series:
+    ref = _reference(workbook, reference)
+    series = Series(ref, title=title or reference)
+    return series
+
+
+def _base_chart(kind: str):
+    if kind == "line":
+        chart = LineChart()
+    elif kind in {"column", "stacked_column", "combo", "waterfall"}:
+        chart = BarChart()
+        chart.type = "col"
+        chart.grouping = "stacked" if kind in {"stacked_column", "waterfall"} else "clustered"
+        chart.overlap = 100 if kind in {"stacked_column", "waterfall"} else None
+    elif kind in {"bar", "stacked_bar"}:
+        chart = BarChart()
+        chart.type = "bar"
+        chart.grouping = "stacked" if kind == "stacked_bar" else "clustered"
+        chart.overlap = 100 if kind == "stacked_bar" else None
+    elif kind == "scatter":
+        chart = ScatterChart()
+    elif kind == "pie":
+        chart = PieChart()
+    elif kind == "doughnut":
+        chart = DoughnutChart()
+    elif kind == "area":
+        chart = AreaChart()
+    else:
+        raise UsageError(f"unsupported chart kind: {kind}")
+    return chart
+
+
+def apply_chart_flags(chart, flags: Mapping | None = None) -> None:
+    flags = flags or {}
+    chart.roundedCorners = bool(flags.get("rounded_corners", False))
+    if chart.legend is not None:
+        chart.legend.overlay = bool(flags.get("legend_overlay", False))
+    if chart.title is not None:
+        chart.title.overlay = bool(flags.get("title_overlay", False))
+    if hasattr(chart, "x_axis") and chart.x_axis is not None:
+        chart.x_axis.delete = bool(flags.get("axis_delete", False))
+        if flags.get("date_axis_cross") is not None:
+            chart.x_axis.crossesAt = int(flags["date_axis_cross"])
+        chart.x_axis.majorGridlines = None
+    if hasattr(chart, "y_axis") and chart.y_axis is not None:
+        chart.y_axis.delete = bool(flags.get("axis_delete", False))
+        chart.y_axis.majorGridlines = ChartLines()
+    chart.style = 2
+
+
+def _title_text(definition: Mapping) -> str:
+    title = definition.get("title", "")
+    units = definition.get("units")
+    return f"{title} ({units})" if units and units not in title else title
+
+
+def build_chart(workbook, definition: Mapping):
+    """Build one native chart from its definition and return it."""
+    kind = definition.get("type")
+    if kind not in KINDS:
+        raise UsageError(f"unsupported chart type: {kind}")
+    if kind == "waterfall":
+        chart = _waterfall_chart(workbook, definition)
+    elif kind == "combo":
+        chart = _combo_chart(workbook, definition)
+    else:
+        chart = _base_chart(kind)
+        series_specs = definition.get("series") or []
+        data_ref = _reference(workbook, definition["data_range"])
+        if kind in {"pie", "doughnut"}:
+            chart.add_data(data_ref, titles_from_data=True)
+        elif kind == "scatter":
+            x_ref = series_specs[0].get("x_range") if series_specs else None
+            y_ref = series_specs[0].get("range") if series_specs else definition["data_range"]
+            y_values = _reference(workbook, y_ref)
+            title = series_specs[0].get("name") if series_specs else definition["title"]
+            if not x_ref:
+                sheet_name, cells = _split_ref(y_ref if series_specs else definition["data_range"])
+                min_col, min_row, max_col, max_row = range_boundaries(cells)
+                x_col = get_column_letter(max(min_col - 1, 1))
+                x_ref = f"'{sheet_name}'!${x_col}${max(min_row, 1)}:${x_col}${max_row}"
+            chart.series = [Series(y_values, _reference(workbook, x_ref), title=title)]
+        elif series_specs:
+            for spec in series_specs:
+                chart.series.append(_series_from_reference(workbook, spec["range"], spec.get("name")))
+            categories = definition.get("categories") or definition.get("data_range")
+            chart.set_categories(_reference(workbook, categories))
+        else:
+            chart.add_data(data_ref, titles_from_data=True)
+            categories = definition.get("categories") or definition["data_range"]
+            chart.set_categories(_reference(workbook, categories))
+
+    chart.title = _title_text(definition)
+    if definition.get("x_axis_title") and hasattr(chart, "x_axis") and chart.x_axis is not None:
+        chart.x_axis.title = definition["x_axis_title"]
+    if definition.get("y_axis_title") and hasattr(chart, "y_axis") and chart.y_axis is not None:
+        chart.y_axis.title = definition["y_axis_title"]
+    wants_legend = definition.get("legend", True) and len(chart.series or []) > 1
+    chart.legend = chart.legend if wants_legend else None
+    if definition.get("data_labels"):
+        chart.dataLabels = DataLabelList()
+        chart.dataLabels.showVal = True
+    palette = definition.get("palette") or token_palette()
+    for index, series in enumerate(chart.series or []):
+        color = _argb(palette[index % len(palette)])
+        series.graphicalProperties.solidFill = color
+        series.graphicalProperties.line.solidFill = color
+    apply_chart_flags(chart, definition.get("flags"))
+    return chart
+
+
+def _combo_chart(workbook, definition: Mapping):
+    primary = _base_chart("column")
+    secondary = LineChart()
+    series_specs = definition.get("series") or []
+    if not series_specs:
+        raise UsageError("combo chart requires series")
+    for index, spec in enumerate(series_specs):
+        target = secondary if spec.get("chart_type") == "line" else primary
+        target.series.append(_series_from_reference(workbook, spec["range"], spec.get("name")))
+    categories = definition.get("categories") or definition.get("data_range")
+    primary.set_categories(_reference(workbook, categories))
+    secondary.y_axis.axId = 200
+    secondary.y_axis.crosses = "max"
+    primary += secondary
+    return primary
+
+
+def _waterfall_chart(workbook, definition: Mapping):
+    """A native stacked-column waterfall.
+
+    A hidden base series lifts each visible delta to its running position. Both
+    series stay range-bound and editable in Excel.
+    """
+    sheet_name, cells = _split_ref(definition["data_range"])
+    worksheet = workbook[sheet_name]
+    min_col, min_row, max_col, max_row = range_boundaries(cells)
+    values = []
+    labels = []
+    for row in range(min_row, max_row + 1):
+        value = worksheet.cell(row=row, column=min_col).value
+        values.append(float(value) if isinstance(value, (int, float)) else 0.0)
+        label = worksheet.cell(row=row, column=min_col - 1).value if min_col > 1 else f"P{row}"
+        labels.append(str(label) if label is not None else f"P{row}")
+    helper = workbook.create_sheet("Chart Data (waterfall)")
+    helper.sheet_state = "hidden"
+    helper["A1"] = "Period"
+    helper["B1"] = "Base"
+    helper["C1"] = "Delta"
+    running = 0.0
+    for offset, (label, value) in enumerate(zip(labels, values), start=2):
+        base = min(running, running + value)
+        delta = abs(value)
+        helper.cell(row=offset, column=1, value=label)
+        helper.cell(row=offset, column=2, value=base)
+        helper.cell(row=offset, column=3, value=delta)
+        running += value
+    chart = _base_chart("waterfall")
+    data = Reference(helper, min_col=2, max_col=3, min_row=1, max_row=len(values) + 1)
+    chart.add_data(data, titles_from_data=True)
+    chart.set_categories(Reference(helper, min_col=1, min_row=2, max_row=len(values) + 1))
+    # Hide the base series.
+    chart.series[0].graphicalProperties.noFill = True
+    chart.series[0].graphicalProperties.line.noFill = True
+    return chart
+
+
+# --------------------------------------------------------------------------
+# Placement and QA
+
+
+def _anchor(chart, worksheet, definition: Mapping) -> None:
+    position = definition.get("position") or {}
+    x = float(position.get("x", 8))
+    y = float(position.get("y", 8))
+    w = float(position.get("w", 12))
+    h = float(position.get("h", 8))
+    chart.width = w
+    chart.height = h
+    worksheet.add_chart(chart, f"{get_column_letter(max(int(x) + 1, 2))}{max(int(y) + 1, 2)}")
+
+
+def add_charts(workbook, spec: Mapping) -> dict:
+    """Add every declared chart and return the chart QA report."""
+    charts = spec.get("charts") or []
+    report = {"issues": [], "charts": []}
+    if not charts:
+        return report
+    chart_sheet = None
+    dashboard_name = next((s["name"] for s in spec["sheets"] if s.get("role") == "chart"), None)
+    dashboard = next((s["name"] for s in spec["sheets"] if s.get("role") == "dashboard"), None)
+    for index, definition in enumerate(charts):
+        try:
+            chart = build_chart(workbook, definition)
+            _deterministic_axes(chart, index)
+        except GateError as exc:
+            report["issues"].append(f"{definition.get('id', 'chart')}: {exc}")
+            continue
+        target_name = definition.get("sheet") or dashboard or chart_sheet
+        if target_name is None:
+            if "Charts" not in workbook.sheetnames:
+                chart_home = workbook.create_sheet("Charts")
+                chart_home["A1"] = "Chart"
+                chart_home["A1"].font = Font(name="Arial", size=10, bold=True, color="FF6B7280")
+            target_name = "Charts"
+        if target_name == "Chart Data (waterfall)" or target_name not in workbook.sheetnames:
+            target_name = workbook.sheetnames[-1]
+        worksheet = workbook[target_name]
+        _anchor(chart, worksheet, definition)
+        position = definition.get("position") or {}
+        source_row = max(int(position.get("y", 8)) + int(position.get("h", 8)) + 2, 12)
+        source_col = max(int(position.get("x", 8)) + 1, 2)
+        source_cell = worksheet.cell(row=source_row, column=source_col, value=f"Source: {definition.get('source', '')}")
+        source_cell.font = Font(name="Arial", size=8, italic=True, color="FF6B7280")
+        report["charts"].append({"id": definition.get("id"), "sheet": target_name})
+        issues = validate_chart(workbook, definition)
+        issues.extend(latest_period_issue(workbook, definition))
+        issues.extend(_format_drift(workbook, definition))
+        report["issues"].extend(issues)
+    return report
+
+
+def _deterministic_axes(chart, index: int) -> None:
+    """Pin axis ids so an identical spec rebuilds an identical chart part."""
+    if hasattr(chart, "x_axis") and chart.x_axis is not None:
+        chart.x_axis.axId = 1000 + index * 10
+    if hasattr(chart, "y_axis") and chart.y_axis is not None:
+        chart.y_axis.axId = 2000 + index * 10
+    if chart.legend is not None:
+        chart.legend.position = "b"
+
+
+def _format_drift(workbook, definition: Mapping) -> list[str]:
+    """Number-format drift inside one chart's own data range."""
+    try:
+        sheet_name, cells = _split_ref(definition.get("data_range", ""))
+        min_col, min_row, max_col, max_row = range_boundaries(cells)
+    except (UsageError, ValueError):
+        return []
+    if sheet_name not in workbook.sheetnames:
+        return []
+    worksheet = workbook[sheet_name]
+    formats = {
+        worksheet.cell(row=row, column=col).number_format
+        for row in range(min_row, max_row + 1)
+        for col in range(min_col, max_col + 1)
+        if worksheet.cell(row=row, column=col).value is not None
+    }
+    if len(formats) > 1:
+        return [f"{definition.get('id')}: number-format drift inside the chart range ({len(formats)} formats)"]
+    return []
+
+
+def _range_values(workbook, reference: str) -> list[float]:
+    sheet_name, cells = _split_ref(reference)
+    if sheet_name not in workbook.sheetnames:
+        return []
+    worksheet = workbook[sheet_name]
+    min_col, min_row, max_col, max_row = range_boundaries(cells)
+    values = []
+    for row in worksheet.iter_rows(min_row=min_row, max_row=max_row, min_col=min_col, max_col=max_col):
+        for cell in row:
+            if isinstance(cell.value, (int, float)):
+                values.append(float(cell.value))
+    return values
+
+
+def validate_chart(workbook, definition: Mapping) -> list[str]:
+    """Chart gate: range-bound, non-empty, non-constant, titled, sourced."""
+    issues: list[str] = []
+    cid = definition.get("id") or definition.get("title") or "chart"
+    if not definition.get("title"):
+        issues.append(f"{cid}: no title")
+    if not definition.get("source"):
+        issues.append(f"{cid}: no source")
+    if not definition.get("data_range"):
+        issues.append(f"{cid}: no data range")
+        return issues
+    try:
+        values = _range_values(workbook, definition["data_range"])
+    except (UsageError, GateError) as exc:
+        return [f"{cid}: {exc}"]
+    if not values:
+        issues.append(f"{cid}: empty series")
+    elif len(set(values)) == 1:
+        issues.append(f"{cid}: constant series")
+    series_count = len(definition.get("series") or []) or 1
+    if series_count > 8:
+        issues.append(f"{cid}: legend clutter ({series_count} series)")
+    if definition.get("type") in {"pie", "doughnut"} and len(values) > 12:
+        issues.append(f"{cid}: too many slices for a pie")
+    try:
+        _, cells = _split_ref(definition["data_range"])
+        min_col, min_row, max_col, max_row = range_boundaries(cells)
+    except (UsageError, ValueError):
+        return issues
+    if definition.get("type") in {"line", "column", "bar", "stacked_bar", "stacked_column"}:
+        if (max_row - min_row + 1) == 1 and (max_col - min_col + 1) > 3:
+            issues.append(f"{cid}: category/value orientation looks transposed")
+    sheet_name, _ = _split_ref(definition["data_range"])
+    if sheet_name in workbook.sheetnames:
+        worksheet = workbook[sheet_name]
+        long_labels = [
+            str(worksheet.cell(row=row, column=min_col).value)
+            for row in range(min_row, max_row + 1)
+            if isinstance(worksheet.cell(row=row, column=min_col).value, str)
+            and len(str(worksheet.cell(row=row, column=min_col).value)) > 30
+        ]
+        if long_labels:
+            issues.append(f"{cid}: unreadable category labels ({len(long_labels)} over 30 characters)")
+    return issues
+
+
+def latest_period_issue(workbook, definition: Mapping) -> list[str]:
+    """Flag a chart that stops before the model's latest year in its own header row."""
+    try:
+        sheet_name, cells = _split_ref(definition.get("data_range", ""))
+    except UsageError:
+        return []
+    if sheet_name not in workbook.sheetnames:
+        return []
+    worksheet = workbook[sheet_name]
+    chart_years = [int(cell.value) for cell in worksheet[1] if isinstance(cell.value, (int, float)) and 1900 < cell.value < 2100]
+    if not chart_years:
+        return []
+    _, _, max_col, _ = range_boundaries(cells)
+    range_years = [int(worksheet.cell(row=1, column=col).value) for col in range(1, max_col + 1)
+                   if isinstance(worksheet.cell(row=1, column=col).value, (int, float))]
+    if range_years and max(range_years) < max(chart_years):
+        return [f"{definition.get('id')}: chart stops at {max(range_years)} but the model runs to {max(chart_years)}"]
+    return []
+
+
+# --------------------------------------------------------------------------
+# KPI callouts, conditional formatting, dashboard
+
+
+def add_kpi_callouts(worksheet, callouts: Sequence[Mapping]) -> None:
+    for callout in callouts:
+        anchor = callout.get("cell", "B2")
+        label = str(callout.get("label", ""))
+        value = callout.get("value")
+        worksheet[anchor] = label
+        worksheet[anchor].font = Font(name="Arial", size=9, bold=True, color="FF6B7280")
+        value_cell = worksheet.cell(row=worksheet[anchor].row + 1, column=worksheet[anchor].column)
+        value_cell.value = value
+        value_cell.font = Font(name="Georgia", size=20, bold=True, color="FF1E2A4A")
+        value_cell.number_format = callout.get("format", "#,##0.0")
+        value_cell.alignment = Alignment(horizontal="left")
+
+
+def add_conditional_formatting(worksheet, cell_range: str, rule: str = "checks") -> None:
+    if rule == "checks":
+        worksheet.conditional_formatting.add(
+            cell_range,
+            CellIsRule(operator="equal", formula=['"PASS"'], fill=PatternFill(fill_type="solid", start_color="FFC6EFCE", end_color="FFC6EFCE")),
+        )
+        worksheet.conditional_formatting.add(
+            cell_range,
+            CellIsRule(operator="equal", formula=['"FAIL"'], fill=PatternFill(fill_type="solid", start_color="FFFFC7CE", end_color="FFFFC7CE")),
+        )
+    elif rule == "scale":
+        worksheet.conditional_formatting.add(
+            cell_range,
+            ColorScaleRule(start_type="min", start_color="FFF8696B", mid_type="percentile", mid_value=50,
+                           mid_color="FFFFEB84", end_type="max", end_color="FF63BE7B"),
+        )
+
+
+def add_dashboard(workbook, spec: Mapping) -> dict:
+    """Compose the dashboard sheet: KPI callouts, callout range and validation."""
+    dashboard_name = next((s["name"] for s in spec["sheets"] if s.get("role") == "dashboard"), None)
+    if not dashboard_name:
+        return {"ok": True, "dashboard": None}
+    worksheet = workbook[dashboard_name]
+    # Rows already present on the dashboard become KPI callouts: label in A, value
+    # in B. Styling only — the value stays a formula bound to the model.
+    kpis = 0
+    for row in range(2, min(worksheet.max_row, 40) + 1):
+        value = worksheet.cell(row=row, column=2).value
+        label = worksheet.cell(row=row, column=1).value
+        if value is None or label is None or worksheet.cell(row=row, column=1).font.bold:
+            continue
+        if isinstance(value, str) and not value.startswith("="):
+            continue
+        worksheet.cell(row=row, column=1).font = Font(name="Arial", size=9, bold=True, color="FF6B7280")
+        styled = worksheet.cell(row=row, column=2)
+        styled.font = Font(name="Georgia", size=20, bold=True, color="FF1E2A4A")
+        styled.number_format = "#,##0.0"
+        styled.alignment = Alignment(horizontal="left")
+        kpis += 1
+        if kpis >= 6:
+            break
+    dashboard = spec.get("dashboard") or {}
+    add_kpi_callouts(worksheet, dashboard.get("kpis") or [])
+    for rule in dashboard.get("conditional_formats") or []:
+        add_conditional_formatting(worksheet, rule["range"], rule.get("rule", "checks"))
+    for selector in dashboard.get("selectors") or []:
+        validation = DataValidation(type="list", formula1=selector.get("options", '"Base,Bull,Bear"'), allow_blank=False)
+        worksheet.add_data_validation(validation)
+        validation.add(selector.get("range", "B20"))
+    if dashboard.get("sparklines"):
+        worksheet["A1"].comment = None  # sparklines are not supported by openpyxl; recorded as not applied
+    return {"ok": True, "dashboard": dashboard_name, "kpis": kpis + len(dashboard.get("kpis") or [])}

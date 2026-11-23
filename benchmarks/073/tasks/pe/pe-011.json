@@ -1,0 +1,103 @@
+{
+  "id": "pe-011",
+  "kind": "pe_workflow",
+  "title": "PE extraction 11: Model sources and uses, debt paydown and returns",
+  "workflow_source": "LBO returns",
+  "messy_element": "The credit agreement has a springing covenant and a cash sweep",
+  "inputs": [
+    "data-room 2: LBO returns source set",
+    "firm template",
+    "prior deliverable where available"
+  ],
+  "deliverables": [
+    "xlsx",
+    "answer_md"
+  ],
+  "reference_answer": "answers/pe-011.md",
+  "rubric": {
+    "version": "1.0.0",
+    "dimensions": [
+      {
+        "name": "substance",
+        "description": "Analytical depth and correct conclusions",
+        "levels": [
+          "0 thin/incoherent",
+          "1 partial",
+          "2 adequate",
+          "3 strong",
+          "4 institutional"
+        ]
+      },
+      {
+        "name": "model_ties",
+        "description": "Every figure traces to the model or a citation",
+        "levels": [
+          "0 orphan numbers",
+          "1 partial ties",
+          "2 most ties",
+          "3 all ties",
+          "4 all ties with reconciliation"
+        ]
+      },
+      {
+        "name": "language",
+        "description": "Register and precision of a professional finance deliverable",
+        "levels": [
+          "0 unclear",
+          "1 inconsistent",
+          "2 acceptable",
+          "3 precise",
+          "4 crisp, decision-ready"
+        ]
+      },
+      {
+        "name": "layout",
+        "description": "One message per slide/section, readable exhibits",
+        "levels": [
+          "0 cluttered",
+          "1 uneven",
+          "2 acceptable",
+          "3 clean",
+          "4 publication quality"
+        ]
+      },
+      {
+        "name": "template_compliance",
+        "description": "Firm template used without undeclared styles",
+        "levels": [
+          "0 unregistered template",
+          "1 major drift",
+          "2 minor drift",
+          "3 conformant",
+          "4 conformant and clearly branded"
+        ]
+      },
+      {
+        "name": "deterministic_checks",
+        "description": "Objective checks pass",
+        "levels": [
+          "0 fail",
+          "1 partial",
+          "3 pass"
+        ]
+      }
+    ]
+  },
+  "scoring_dimensions": [
+    "substance",
+    "model_ties",
+    "language",
+    "layout",
+    "template_compliance",
+    "deterministic_checks"
+  ],
+  "time_limit_min": 90,
+  "cost_budget": 1.61,
+  "data_room": "data-room-2",
+  "template_id": "firm-b",
+  "fixtures": [
+    "benchmarks/073/data-rooms/data-room-2/index.json"
+  ],
+  "as_of_cutoff": "2026-06-30",
+  "native_chart": false
+}

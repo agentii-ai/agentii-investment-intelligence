@@ -1,0 +1,47 @@
+id: risk-and-psychology
+display_name: Risk and Psychology
+profile_version: 1.0.0
+tier: V3
+current_output: Markdown risk journal
+office_need: xlsx
+use_scenarios:
+- Export a risk journal summary to a workbook
+- Model drawdown and position-risk limits
+output_profile:
+  formats:
+  - xlsx
+  model_kinds:
+  - scenario-sensitivity
+  deck_kinds: []
+  data_surfaces:
+  - portfolio-holdings
+  - market-data
+  templates:
+  - house-scenario
+  gates:
+  - numeric-provenance
+  - formula-error
+  - hardcode
+  - checks-tie
+  - as-of
+  - office-compat
+  - structure
+  - source
+  - template
+  - manifest
+  - traceability
+  companion_summary: risk-and-psychology-summary.md
+  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact install command'
+office_enabled: false
+migration_checklist:
+- item: 'Pilot: one real risk-and-psychology task passes its declared gates'
+  status: pending
+- item: Template wired with construction notes and token conformance
+  status: pending
+- item: Vertical skill contract updated to request Office output
+  status: pending
+- item: Companion summary and degraded fallback exercised
+  status: pending
+- item: Benchmark tasks derived from the vertical workflow pass reference checks
+  status: pending
+updated_at: '2026-11-23T00:00:00Z'

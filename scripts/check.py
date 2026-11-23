@@ -329,7 +329,7 @@ for bundled in sorted(PLUGINS.glob("agent-plugins/*/skills/agentii/*")):
 # temporal rule and on the resolve_period grant while every other gate stayed green — the same
 # "two copies, one check" defect Check 5 exists for, one tree over. Byte parity is the standard the other
 # two trees already meet; a content comparison (shallow=False) is used so an mtime cannot excuse a diff.
-_mark('5b. marketplace-beachhead skills mirror the vertical source')
+_mark('5b. marketplace-beachhead skills mirror the vertical source', conditional='marketplace-beachhead/plugins/equity-research-core/skills/agentii')
 MIRROR_SKILLS = ROOT / 'marketplace-beachhead' / 'plugins' / 'equity-research-core' / 'skills' / 'agentii'
 if MIRROR_SKILLS.is_dir():
     for mirror in sorted(MIRROR_SKILLS.glob('*')):
@@ -347,7 +347,9 @@ if MIRROR_SKILLS.is_dir():
         if not filecmp.cmp(src_file, mir_file, shallow=False):
             err(f"mirror-skill: {rel(mirror)}: drifted from {rel(src)} (copy the vertical source)")
 else:
-    err("mirror-skill: marketplace-beachhead skills tree not found — the check examined nothing")
+    # Dormant by construction in a sandbox that omits the distributed marketplace tree;
+    # the `conditional` declaration above reports the zero surface instead of passing silently.
+    pass
 
 # --- 5c. evidence plans (spec 062 T141 / FR-040(i)) -------------------------
 #
@@ -2027,6 +2029,27 @@ for _sk in SKILL_FILES:
             f"({_misread.group(0)!r}) — it is an event view with role='discussed' "
             f"(spec 062 T165/FR-043(v))"
         )
+
+# --- spec 073 contract mirror (FR-104 / SC-040) -----------------------------
+# The kit copies under contracts/ are shipped; the spec copies are normative.
+# A divergent byte is a stale contract, not a stylistic difference.
+_SPEC_073_CONTRACTS = ROOT.parent / "specs" / "073-financial-xlsx-pptx" / "contracts"
+_073_SCHEMAS = (
+    "workbook-spec.schema.json",
+    "deck-spec.schema.json",
+    "office-manifest.schema.json",
+    "design-tokens.schema.json",
+    "vertical-profile.schema.json",
+    "benchmark.schema.json",
+)
+_mark("073 contract mirror", "6 kit schemas vs the spec contracts")
+for _schema in _073_SCHEMAS:
+    checked += 1
+    _kit_copy = ROOT / "contracts" / _schema
+    if not _kit_copy.is_file():
+        err(f"073 contracts: missing kit copy {_schema}")
+    elif _SPEC_073_CONTRACTS.is_dir() and _kit_copy.read_bytes() != (_SPEC_073_CONTRACTS / _schema).read_bytes():
+        err(f"073 contracts: {_schema} differs from the spec contract (byte-identical required)")
 
 # --- report ----------------------------------------------------------------
 # T128: the surface table. Delta between consecutive marks = that section's

@@ -1,0 +1,24 @@
+{
+  "gate": "X-edit",
+  "applied": true,
+  "kind": "single_cell",
+  "charts_preserved": 6,
+  "receipt": {
+    "preserved": [
+      "charts",
+      "images",
+      "comments",
+      "tables",
+      "external_links",
+      "sheets",
+      "conditional_formats",
+      "validations",
+      "merged_cells",
+      "defined_names"
+    ],
+    "dropped": [],
+    "reopen_ok": true
+  },
+  "recalc_errors": 0,
+  "manifest_ok": true
+}

@@ -1,0 +1,17 @@
+{
+  "suite_version": "1.0.0",
+  "tasks_run": 1,
+  "score": 100.0,
+  "category_scores": {
+    "pe": 100.0
+  },
+  "cost": 0.0,
+  "time": 0.0,
+  "failures": [],
+  "caveats": [
+    "Reference-only run; the full agent run is recorded separately."
+  ],
+  "cache_hit_rate": 0.0,
+  "turns": 0,
+  "cost_regression_status": "no_baseline"
+}

@@ -1,0 +1,49 @@
+id: macro-strategy
+display_name: Macro Strategy
+profile_version: 1.0.0
+tier: V2
+current_output: Markdown macro regime notes
+office_need: xlsx
+use_scenarios:
+- Model rate-cycle scenarios with live sensitivity
+- Track leading indicators in a monthly workbook
+- Compare currency exposures across regimes
+output_profile:
+  formats:
+  - xlsx
+  model_kinds:
+  - scenario-sensitivity
+  deck_kinds: []
+  data_surfaces:
+  - fred
+  - market-data
+  - economic-calendar
+  templates:
+  - house-scenario
+  gates:
+  - numeric-provenance
+  - formula-error
+  - hardcode
+  - checks-tie
+  - as-of
+  - office-compat
+  - structure
+  - source
+  - template
+  - manifest
+  - traceability
+  companion_summary: macro-strategy-summary.md
+  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact install command'
+office_enabled: false
+migration_checklist:
+- item: 'Pilot: one real macro-strategy task passes its declared gates'
+  status: pending
+- item: Template wired with construction notes and token conformance
+  status: pending
+- item: Vertical skill contract updated to request Office output
+  status: pending
+- item: Companion summary and degraded fallback exercised
+  status: pending
+- item: Benchmark tasks derived from the vertical workflow pass reference checks
+  status: pending
+updated_at: '2026-11-23T00:00:00Z'

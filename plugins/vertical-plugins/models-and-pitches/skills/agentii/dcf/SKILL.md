@@ -89,9 +89,9 @@ period_role='guidance')`, projected `target_period_id`, leading. Narrow large se
 **Inputs** → **Build** → **Validate** → **Output** → **Next**
 
 1. **Inputs**: resolved ticker + `search_xbrl_facts` (Income Statement, Balance Sheet, Cash Flow) + `get_company_financials` + `get_realtime_quote` for current price.
-2. **Build**: write a self-contained Python script using `openpyxl` that creates the DCF workbook (projections, WACC, terminal value, sensitivity tables) per `## Output Structure`. Execute via `Bash: python3 script.py`. Verify the `.xlsx` exists. If `import openpyxl` fails, fall back to `.md` summary with `data_availability: degraded` (see `contracts/office-tooling.md`).
+2. **Build**: resolve the workbook spec (sheets, inputs with provenance, live formulas, checks, sources) and run `Bash: python scripts/office_cli.py build-xlsx --spec {ticker}/spec.json --out {ticker}/{YYYY-MM-DD_HHMM}_{kind}_{affix}.xlsx`. The shared kernel owns openpyxl formatting, charts, recalculation, audit and the manifest; do not write formatting code in this skill. Exit 2 (missing dependency) or 4 (blocking gate) returns the exact remediation; fall back to the `.md` summary with `data_availability: degraded` only when the kernel cannot run.
 3. **Validate**: run LibreOffice recalc; audit `hardcoded_count == 0` for tagged cells per `## Validation Gates`; verify projection horizon ≥ 5 years, terminal growth < risk-free proxy.
-4. **Output**: write the artifact path per `## Output File`. (Optional) render an executive-summary `.pptx` via `Bash`+`python-pptx`; convert `.xlsx → PDF` via LibreOffice.
+4. **Output**: write the artifact path per `## Output File`. (Optional) build an executive-summary `.pptx` via `scripts/office_cli.py build-pptx`; render `.xlsx → PDF` via `scripts/office_cli.py render`.
 5. **Next**: append to `agentii.md`; hand off to a downstream pitch/review skill if requested.
 
 ## Validation Gates

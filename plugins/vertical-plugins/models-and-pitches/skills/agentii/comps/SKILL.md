@@ -116,7 +116,7 @@ period_role='guidance')`, projected `target_period_id`, leading. Narrow large se
 **Inputs** → **Build** → **Validate** → **Output** → **Next**
 
 1. **Inputs**: resolved ticker + peers via `search_companies` + `search_xbrl_facts` for all tickers (revenue, EBITDA, EPS, multiples) + `get_company_financials`.
-2. **Build**: write a self-contained Python script using `openpyxl` that creates the comps workbook (peer profiles, trading multiples, valuation summary) per `## Output Structure`. Execute via `Bash: python3 script.py`. Verify the `.xlsx` exists. If `import openpyxl` fails, fall back to `.md` summary with `data_availability: degraded` (see `contracts/office-tooling.md`).
+2. **Build**: resolve the workbook spec (sheets, inputs with provenance, live formulas, checks, sources) and run `Bash: python scripts/office_cli.py build-xlsx --spec {ticker}/spec.json --out {ticker}/{YYYY-MM-DD_HHMM}_{kind}_{affix}.xlsx`. The shared kernel owns openpyxl formatting, charts, recalculation, audit and the manifest; do not write formatting code in this skill. Exit 2 (missing dependency) or 4 (blocking gate) returns the exact remediation; fall back to the `.md` summary with `data_availability: degraded` only when the kernel cannot run.
 3. **Validate**: run LibreOffice recalc; audit per `## Validation Gates`.
 4. **Output**: write the artifact path per `## Output File`.
 5. **Next**: append to `agentii.md`; hand off to a downstream pitch/review skill if requested.

@@ -1,0 +1,460 @@
+{
+  "spec_version": "2.0",
+  "model_kind": "dcf",
+  "title": "Sample Co \u2014 DCF",
+  "primary_ticker": "SMPL",
+  "as_of_date": "2026-06-30",
+  "as_of_cutoff": "2026-06-30",
+  "currency": "USD",
+  "units": "usd_millions",
+  "template": {
+    "id": "house-dcf",
+    "version": "1.0.0"
+  },
+  "sheets": [
+    {
+      "name": "Cover",
+      "role": "cover",
+      "rows": [
+        {
+          "label": "Model",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Inputs",
+      "role": "inputs",
+      "rows": [
+        {
+          "label": "Input",
+          "kind": "header"
+        },
+        {
+          "label": "Value",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "DCF",
+      "role": "calculation",
+      "rows": [
+        {
+          "label": "FCF FY2026E",
+          "kind": "item"
+        },
+        {
+          "label": "WACC",
+          "kind": "item"
+        },
+        {
+          "label": "Discount factor",
+          "kind": "item"
+        },
+        {
+          "label": "PV of FCF",
+          "kind": "item"
+        },
+        {
+          "label": "Terminal value",
+          "kind": "item"
+        },
+        {
+          "label": "Enterprise value",
+          "kind": "total"
+        }
+      ]
+    },
+    {
+      "name": "Charts",
+      "role": "chart",
+      "rows": [
+        {
+          "label": "Metric",
+          "kind": "header"
+        },
+        {
+          "label": "FY2024",
+          "kind": "item",
+          "values": [
+            420.0,
+            84.0,
+            120.0,
+            60.0,
+            9.0,
+            70.0,
+            380.0
+          ]
+        },
+        {
+          "label": "FY2025",
+          "kind": "item",
+          "values": [
+            500.0,
+            100.0,
+            140.0,
+            70.0,
+            10.0,
+            90.0,
+            420.0
+          ]
+        },
+        {
+          "label": "FY2026E",
+          "kind": "item",
+          "values": [
+            540.0,
+            108.0,
+            150.0,
+            75.0,
+            11.0,
+            100.0,
+            450.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "role": "dashboard",
+      "rows": [
+        {
+          "label": "Metric",
+          "kind": "header"
+        },
+        {
+          "label": "Revenue FY2026E",
+          "kind": "item",
+          "formula": "=Charts!B4"
+        },
+        {
+          "label": "EBITDA FY2026E",
+          "kind": "item",
+          "formula": "=Charts!C4"
+        },
+        {
+          "label": "FCF FY2026E",
+          "kind": "item",
+          "formula": "=Charts!G4"
+        }
+      ]
+    },
+    {
+      "name": "Checks",
+      "role": "checks",
+      "rows": [
+        {
+          "label": "Check",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Sources",
+      "role": "sources",
+      "rows": [
+        {
+          "label": "Source",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Audit",
+      "role": "audit",
+      "rows": [
+        {
+          "label": "Audit",
+          "kind": "header"
+        }
+      ]
+    }
+  ],
+  "named_ranges": {
+    "FCF_FY2026E": "Inputs!$B$2",
+    "wacc": "Inputs!$B$3",
+    "tg": "Inputs!$B$4"
+  },
+  "input_cells": [
+    {
+      "cell_ref": "Inputs!$B$2",
+      "label": "FCF FY2026E",
+      "value": 100.0,
+      "unit": "usd_millions",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst base case"
+    },
+    {
+      "cell_ref": "Inputs!$B$3",
+      "label": "WACC",
+      "value": 0.09,
+      "unit": "percentage",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst base case"
+    },
+    {
+      "cell_ref": "Inputs!$B$4",
+      "label": "Terminal growth",
+      "value": 0.025,
+      "unit": "percentage",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst base case"
+    }
+  ],
+  "formula_cells": [
+    {
+      "cell_ref": "DCF!$B$2",
+      "formula": "=Inputs!$B$2",
+      "category": "projection"
+    },
+    {
+      "cell_ref": "DCF!$B$3",
+      "formula": "=Inputs!$B$3",
+      "category": "ratio"
+    },
+    {
+      "cell_ref": "DCF!$B$4",
+      "formula": "=1/(1+DCF!$B$3)",
+      "category": "discount_factor"
+    },
+    {
+      "cell_ref": "DCF!$B$5",
+      "formula": "=DCF!$B$2*DCF!$B$4",
+      "category": "pv"
+    },
+    {
+      "cell_ref": "DCF!$B$6",
+      "formula": "=DCF!$B$2*(1+Inputs!$B$4)/(DCF!$B$3-Inputs!$B$4)",
+      "category": "terminal_value"
+    },
+    {
+      "cell_ref": "DCF!$B$7",
+      "formula": "=DCF!$B$5+DCF!$B$6",
+      "category": "subtotal"
+    }
+  ],
+  "sensitivity_tables": [
+    {
+      "sheet": "DCF",
+      "anchor_cell": "D10",
+      "row_input": "WACC",
+      "column_input": "Growth",
+      "row_values": [
+        0.08,
+        0.09,
+        0.1
+      ],
+      "column_values": [
+        0.02,
+        0.025,
+        0.03
+      ],
+      "target_formula": "={row}*{col}"
+    }
+  ],
+  "checks": [
+    {
+      "id": "wacc-gt",
+      "label": "WACC exceeds terminal growth",
+      "formula": "=DCF!$B$3>Inputs!$B$4",
+      "severity": "critical"
+    }
+  ],
+  "formatting": {
+    "currency_format": "#,##0.0",
+    "percent_format": "0.0%",
+    "multiple_format": "0.0\"x\"",
+    "zero_format": "0.0",
+    "negative_style": "parentheses",
+    "font": "Arial",
+    "colors": {
+      "input": "#0000FF",
+      "formula": "#000000",
+      "cross_sheet": "#008000",
+      "external": "#FF0000",
+      "warning": "#FFC000"
+    },
+    "header_fill": "#1E2A4A",
+    "unit_in_header": true,
+    "year_as_text": true
+  },
+  "source_register": [
+    {
+      "id": "src-10k",
+      "source": "SMPL 10-K FY2025",
+      "citation_url": "https://example.com/smpl-10k",
+      "as_of": "2025-12-31",
+      "publication_date": "2026-02-20",
+      "classification": "filing"
+    }
+  ],
+  "companion_summary": {
+    "path": "SMPL-dcf-summary.md",
+    "required_sections": [
+      "what_was_built",
+      "checks_run",
+      "assumptions",
+      "source_coverage",
+      "unresolved_warnings",
+      "file_paths"
+    ]
+  },
+  "audit_attestation": {
+    "required": true,
+    "rules_version": "1.0"
+  },
+  "construction_notes": [
+    {
+      "schedule": "core",
+      "method": "driver-based projection",
+      "rationale": "auditable single-driver method"
+    }
+  ],
+  "construction_notes_status": "supplied",
+  "charts": [
+    {
+      "id": "rev-trend",
+      "type": "line",
+      "data_range": "'Charts'!$B$1:$B$4",
+      "series": [
+        {
+          "name": "Revenue",
+          "range": "'Charts'!$B$2:$B$4"
+        }
+      ],
+      "title": "Revenue compounds 8% through FY2026E",
+      "x_axis_title": "Fiscal year",
+      "y_axis_title": "USD millions",
+      "units": "USD m",
+      "source": "Sample Co 10-K FY2025; Agentii model",
+      "position": {
+        "x": 1,
+        "y": 1,
+        "w": 11,
+        "h": 7
+      },
+      "flags": {
+        "rounded_corners": false,
+        "legend_overlay": false,
+        "title_overlay": false,
+        "axis_delete": false
+      }
+    },
+    {
+      "id": "ebitda",
+      "type": "column",
+      "data_range": "'Charts'!$C$1:$C$4",
+      "series": [
+        {
+          "name": "EBITDA",
+          "range": "'Charts'!$C$2:$C$4"
+        }
+      ],
+      "title": "EBITDA expands with operating leverage",
+      "x_axis_title": "Fiscal year",
+      "y_axis_title": "USD millions",
+      "units": "USD m",
+      "source": "Sample Co 10-K FY2025; Agentii model",
+      "position": {
+        "x": 13,
+        "y": 1,
+        "w": 11,
+        "h": 7
+      }
+    },
+    {
+      "id": "segments",
+      "type": "stacked_column",
+      "data_range": "'Charts'!$D$1:$E$4",
+      "series": [
+        {
+          "name": "Segment A",
+          "range": "'Charts'!$D$2:$D$4"
+        },
+        {
+          "name": "Segment B",
+          "range": "'Charts'!$E$2:$E$4"
+        }
+      ],
+      "title": "Both segments grow; A remains two-thirds of the mix",
+      "x_axis_title": "Fiscal year",
+      "y_axis_title": "USD millions",
+      "units": "USD m",
+      "source": "Segment note, Sample Co 10-K FY2025",
+      "position": {
+        "x": 1,
+        "y": 9,
+        "w": 11,
+        "h": 7
+      }
+    },
+    {
+      "id": "peers",
+      "type": "bar",
+      "data_range": "'Charts'!$F$1:$F$4",
+      "series": [
+        {
+          "name": "EV/EBITDA",
+          "range": "'Charts'!$F$2:$F$4"
+        }
+      ],
+      "title": "Peer multiples sit at 9-11x EBITDA",
+      "x_axis_title": "EV/EBITDA",
+      "y_axis_title": "Peer",
+      "units": "x",
+      "source": "Market data as of 2026-06-30",
+      "position": {
+        "x": 13,
+        "y": 9,
+        "w": 11,
+        "h": 7
+      }
+    },
+    {
+      "id": "fcf",
+      "type": "area",
+      "data_range": "'Charts'!$G$1:$G$4",
+      "series": [
+        {
+          "name": "FCF",
+          "range": "'Charts'!$G$2:$G$4"
+        }
+      ],
+      "title": "FCF converts 18-20% of revenue",
+      "x_axis_title": "Fiscal year",
+      "y_axis_title": "USD millions",
+      "units": "USD m",
+      "source": "Sample Co 10-K FY2025; Agentii model",
+      "position": {
+        "x": 1,
+        "y": 17,
+        "w": 11,
+        "h": 7
+      }
+    },
+    {
+      "id": "valuation",
+      "type": "pie",
+      "data_range": "'Charts'!$H$1:$H$4",
+      "series": [
+        {
+          "name": "Valuation",
+          "range": "'Charts'!$H$1:$H$4"
+        }
+      ],
+      "title": "Base case accounts for the majority of valuation",
+      "units": "USD m",
+      "source": "Agentii DCF, base case",
+      "position": {
+        "x": 13,
+        "y": 17,
+        "w": 11,
+        "h": 7
+      }
+    }
+  ]
+}

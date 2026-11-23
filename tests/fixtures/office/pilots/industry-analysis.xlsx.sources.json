@@ -1,0 +1,6 @@
+{
+  "spec": "tests/fixtures/office/workbooks/comps.json",
+  "template": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/office/models/house-comps.xlsx",
+  "tokens": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/design-tokens.json",
+  "profile": "/Users/frank/A/agenzym/agentii-investment-intelligence/plugins/vertical-plugins/office-profiles/models-and-pitches.yaml"
+}

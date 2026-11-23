@@ -82,7 +82,7 @@ Per frontmatter `allowed_tools`:
 **Inputs** → **Build** → **Validate** → **Output** → **Next**
 
 1. **Inputs**: resolved ticker + structured facts (`search_xbrl_facts`, `get_company_financials`) and any filing pages from the three-layer protocol.
-2. **Build**: write a self-contained Python script using `python-pptx` that creates the `.pptx` deck per `## Output Structure`. Execute via `Bash: python3 script.py`. Verify the `.pptx` file exists at the output path. If `python-pptx` is absent, fall back to `.md` slide spec per `contracts/office-tooling.md`.
+2. **Build**: resolve the slide plan and run `Bash: python scripts/office_cli.py build-pptx --spec {ticker}/deck.json --out {ticker}/{YYYY-MM-DD_HHMM}_{kind}_{affix}.pptx --model {ticker}/model.xlsx`. The shared kernel owns the theme, native objects, notes traces, render QC and the manifest; do not write python-pptx formatting code in this skill. Exit 2 or 4 returns the exact remediation; fall back to the `.md` slide spec only when the kernel cannot run.
 3. **Validate**: run the `## Validation Gates` below.
 4. **Output**: write the artifact path per `## Output File`.
 5. **Next**: append to `agentii.md`; hand off to a downstream pitch/review skill if requested.
@@ -110,7 +110,7 @@ be retrofitted rather than designed in.
 
 ## Output File
 
-Primary deliverable: `{ticker}/{YYYY-MM-DD_HHMM}_pitch-deck_{affix}.pptx` — real PowerPoint binary via `Bash` + `python-pptx` per `contracts/office-tooling.md`. Degraded fallback: `{ticker}/{YYYY-MM-DD_HHMM}_pitch-deck_{affix}.md` when `python-pptx` is absent (FR-044).
+Primary deliverable: `{ticker}/{YYYY-MM-DD_HHMM}_pitch-deck_{affix}.pptx` — native PowerPoint binary via the shared Office kernel (`scripts/office_cli.py build-pptx`) per `contracts/office-tooling.md`. Degraded fallback: `{ticker}/{YYYY-MM-DD_HHMM}_pitch-deck_{affix}.md` when `python-pptx` is absent (FR-044).
 
 ## Output Structure
 

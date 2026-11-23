@@ -1,0 +1,31 @@
+id: house-dcf
+version: 1.0.0
+kind: xlsx
+tokens_version: 1.2.0
+sheets:
+- Cover
+- Inputs
+- WACC
+- FCF
+- Terminal Value
+- Valuation
+- Sensitivity
+- Checks
+- Sources
+- Audit
+sections:
+- FCF projection
+- WACC build
+- terminal value
+- bridge to equity
+core_formulas:
+- Discount factor = 1/(1+WACC)^n
+- PV = FCF*factor
+- Terminal = FCF*(1+g)/(WACC-g)
+checks:
+- WACC > terminal growth
+- EV = PV sum + terminal PV
+- Net debt bridge ties
+source_note_convention: Market inputs carry as-of; beta and Rf carry source
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet values use named ranges; every
+  method change bumps the template version.

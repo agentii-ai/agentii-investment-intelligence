@@ -1,0 +1,64 @@
+id: industry-analysis
+display_name: Industry Analysis
+profile_version: 1.0.0
+tier: V1
+current_output: Markdown sector report with HTML/PDF slides from 072
+office_need: both
+use_scenarios:
+- Build a peer benchmark book with per-company multiples
+- Produce a sector overview deck with native charts
+- Model a supply-chain margin bridge
+output_profile:
+  formats:
+  - xlsx
+  - pptx
+  model_kinds:
+  - comps
+  - scenario-sensitivity
+  deck_kinds:
+  - sector-overview
+  - ic-board-deck
+  data_surfaces:
+  - sec-filings
+  - xbrl-facts
+  - market-data
+  - industry-statistics
+  templates:
+  - house-comps
+  - house-sector-deck
+  gates:
+  - numeric-provenance
+  - formula-error
+  - hardcode
+  - checks-tie
+  - as-of
+  - office-compat
+  - structure
+  - source
+  - template
+  - manifest
+  - traceability
+  - deck-argument
+  - design-conformance
+  - visual-render
+  - number-consistency
+  companion_summary: industry-analysis-summary.md
+  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact install command'
+office_enabled: true
+migration_checklist:
+- item: 'Pilot: one real industry-analysis task passes its declared gates'
+  status: done
+  evidence: tests/fixtures/office/pilots/industry-analysis.xlsx; tests/fixtures/office/pilots/industry-analysis-deck.pptx
+- item: Template wired with construction notes and token conformance
+  status: done
+  evidence: templates/office/registry.yaml
+- item: Vertical skill contract updated to request Office output
+  status: done
+  evidence: plugins/vertical-plugins/industry-analysis/SKILL.md
+- item: Companion summary and degraded fallback exercised
+  status: done
+  evidence: tests/fixtures/office/pilots/industry-analysis.xlsx; tests/fixtures/office/pilots/industry-analysis-deck.pptx
+- item: "Benchmark coverage is kit-wide (spec 073 T167\u2013T181)"
+  status: not_applicable
+  evidence: benchmarks/073/suite.json
+updated_at: '2026-11-23T00:00:00Z'

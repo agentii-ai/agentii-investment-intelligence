@@ -97,7 +97,7 @@ claude plugin install models-and-pitches       # adds /models-and-pitches:* name
 
 ## 5. Office Output Setup (Optional)
 
-Skills like `dcf`, `comps`, `3-statement`, `lbo`, `pitch-deck`, and `earnings-preview` produce real **`.xlsx`** and **`.pptx`** files — not just markdown tables. This works via **code-mode**: the agent writes a self-contained Python script and executes it through `Bash`. No office MCP server. No API calls for file generation. Everything happens locally.
+Skills like `dcf`, `comps`, `3-statement`, `lbo`, `pitch-deck`, and `earnings-preview` produce real **`.xlsx`** and **`.pptx`** files — not just markdown tables. The skill resolves a declarative spec and calls the shared Office kernel (`scripts/office_cli.py`), which owns formatting, charts, recalculation, audit, render QC and the manifest. No office MCP server. No API calls for file generation. Everything happens locally.
 
 ### Install Python Libraries
 
@@ -141,13 +141,13 @@ Retrieved XBRL Facts
        │
        ▼
 ┌─────────────────────────────────┐
-│ 1. Agent writes _build_*.py    │  ← Self-contained openpyxl / python-pptx script
+│ 1. Skill resolves spec JSON    │  ← Workbook/deck spec, inputs, traces
 ├─────────────────────────────────┤
-│ 2. Bash: python3 _build_*.py   │  ← Execute, verify output exists
+│ 2. office_cli.py build-*       │  ← Shared kernel builds the artifact
 ├─────────────────────────────────┤
-│ 3. Bash: python3 recalc.py ... │  ← LibreOffice headless recalc (Excel only)
+│ 3. LibreOffice recalc (copy)   │  ← Zero-error check; Checks must tie
 ├─────────────────────────────────┤
-│ 4. Audit: hardcoded_count == 0 │  ← Every projection cell is a live formula
+│ 4. Audit + gates + manifest    │  ← Every calculation is a live formula
 └─────────────────────────────────┘
        │
        ▼
@@ -156,11 +156,31 @@ Retrieved XBRL Facts
 
 | Format | Library | Primary Output | Degraded Fallback | Skills |
 |--------|---------|----------------|-------------------|--------|
-| **Excel** | `openpyxl` + LibreOffice | `.xlsx` with blue/black/green fonts, named ranges, Checks tab | `.md` with full data tables | `dcf`, `comps`, `3-statement`, `lbo`, `xlsx-financials` |
-| **PowerPoint** | `python-pptx` + LibreOffice | `.pptx` with one idea/slide, sourced footers | `.md` slide specification | `pitch-deck`, `earnings-preview` |
+| **Excel** | Office kernel (`openpyxl`) + LibreOffice | `.xlsx` with blue/black/green fonts, named ranges, Checks, Sources/Audit, manifest | `.md` with full data tables | `dcf`, `comps`, `3-statement`, `lbo`, `xlsx-financials` |
+| **PowerPoint** | Office kernel (`python-pptx`) + LibreOffice | native 13.333×7.5 in `.pptx`, traces in speaker notes, manifest | `.md` slide specification | `pitch-deck`, `earnings-preview` |
 | **Word** | `python-docx` (available, deferred) | `.docx` for memo/IC-note deliverables | `.md` (default until memo skill ships) | — (future) |
 
 [Full office contract →](./contracts/office-tooling.md)
+
+### Workspace environment (spec 073 kernel)
+
+The deterministic kernel (`scripts/office_cli.py`) reads two environment variables:
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `AGENTII_WORKSPACE_ROOT` | Root for every workspace-relative path. All `--path`/`--out`/`--spec` values are resolved under it. | current working directory |
+| `AGENTII_BENCHMARK_ROOT` | Root for the kit-owned benchmark suites, data rooms and firm templates. | `benchmarks/073` in the kit |
+
+```bash
+export AGENTII_WORKSPACE_ROOT="$HOME/agentii-workspaces/default"
+export AGENTII_BENCHMARK_ROOT="$HOME/agentii-investment-intelligence/benchmarks/073"
+python scripts/office_cli.py deps --json     # probe libs, soffice, fonts
+```
+
+**No absolute paths.** A `--path` or `--out` argument that is absolute, contains `..`,
+or resolves outside the workspace is rejected with exit 1 before any file is written.
+Artifacts are written only under the workspace; a failed build is quarantined under
+`.office/tmp/<run-id>/`, never at the delivery path.
 
 ---
 
@@ -285,3 +305,24 @@ All valuation skills support `--mode=scenario` for Bear/Base/Bull probability-we
   <strong>One API key. One MCP server. 80 skills. Zero infrastructure.</strong><br>
   <a href="https://agentii.ai">agentii.ai</a>
 </p>
+
+### Office kernel commands (spec 073)
+
+```bash
+python scripts/office_cli.py deps --json                       # libs, LibreOffice, fonts
+python scripts/office_cli.py build-xlsx --spec model.json --out model.xlsx
+python scripts/office_cli.py build-pptx --spec deck.json --out deck.pptx --model model.xlsx
+python scripts/office_cli.py audit-xlsx --path model.xlsx --json
+python scripts/office_cli.py manifest verify --path model.xlsx --json
+python scripts/office_cli.py check-pptx --path deck.pptx --comments --render-dir render/
+python scripts/office_cli.py route --request "build an editable xlsx model" --json
+python scripts/office_cli.py profiles validate --json
+python scripts/office_cli.py benchmark validate --suite benchmarks/073/suite.json --json
+python scripts/office_cli.py benchmark run --suite benchmarks/073/suite.json --all --reference
+# Large perf fixtures are generated on demand, never committed:
+python scripts/office/perf_fixtures.py --out /tmp/agentii-perf
+AGENTII_PERF_FIXTURES=/tmp/agentii-perf .venv/bin/python -m pytest tests/test_office_perf.py
+```
+
+Exit codes: 0 success · 1 usage · 2 missing dependency · 3 recalc/render · 4 gate
+failure · 5 partial · 6 quarantine · 7 stale. A gate failure writes no file at `--out`.

@@ -1,0 +1,76 @@
+id: models-and-pitches
+display_name: Models and Pitches
+profile_version: 1.0.0
+tier: V0
+current_output: Markdown model narrative plus code-mode xlsx/pptx scripts
+office_need: both
+use_scenarios:
+- Build a 3-statement model for an IC memo and hand the workbook to an associate
+- Run a DCF with a sensitivity table and a checks tab a reviewer can tie
+- Turn a completed model into an editable pitch deck with native charts
+output_profile:
+  formats:
+  - xlsx
+  - pptx
+  model_kinds:
+  - 3-statement
+  - dcf
+  - comps
+  - lbo
+  - sotp
+  - statement-export
+  - scenario-sensitivity
+  deck_kinds:
+  - pitch-deck
+  - valuation-deck
+  - ic-board-deck
+  data_surfaces:
+  - sec-filings
+  - xbrl-facts
+  - market-data
+  - company-guidance
+  - analyst-assumptions
+  templates:
+  - house-3statement
+  - house-dcf
+  - house-comps
+  - house-lbo
+  - house-sotp
+  - house-pitch-deck
+  - house-valuation-deck
+  gates:
+  - numeric-provenance
+  - formula-error
+  - hardcode
+  - checks-tie
+  - as-of
+  - office-compat
+  - structure
+  - source
+  - template
+  - manifest
+  - traceability
+  - deck-argument
+  - design-conformance
+  - visual-render
+  - number-consistency
+  companion_summary: models-and-pitches-summary.md
+  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact install command'
+office_enabled: true
+migration_checklist:
+- item: 'Pilot: one real models-and-pitches task passes its declared gates'
+  status: done
+  evidence: tests/fixtures/office/pilots/models-and-pitches-3-statement.xlsx; tests/fixtures/office/pilots/models-and-pitches-pitch-deck.pptx
+- item: Template wired with construction notes and token conformance
+  status: done
+  evidence: templates/office/registry.yaml
+- item: Vertical skill contract updated to request Office output
+  status: done
+  evidence: plugins/vertical-plugins/models-and-pitches/SKILL.md
+- item: Companion summary and degraded fallback exercised
+  status: done
+  evidence: tests/fixtures/office/pilots/models-and-pitches-3-statement.xlsx; tests/fixtures/office/pilots/models-and-pitches-pitch-deck.pptx
+- item: "Benchmark coverage is kit-wide (spec 073 T167\u2013T181)"
+  status: not_applicable
+  evidence: benchmarks/073/suite.json
+updated_at: '2026-11-23T00:00:00Z'

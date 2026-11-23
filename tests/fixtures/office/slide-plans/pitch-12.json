@@ -1,0 +1,535 @@
+{
+  "spec_version": "2.0",
+  "deck_type": "pitch-deck",
+  "title": "Sample Co — Investment Case",
+  "subtitle": "Project Lightyear | June 2026",
+  "primary_ticker": "SMPL",
+  "as_of_date": "2026-06-30",
+  "as_of_cutoff": "2026-06-30",
+  "author": "Agentii",
+  "template": {
+    "id": "house-pitch-deck",
+    "version": "1.0.0"
+  },
+  "theme_mode": "default",
+  "design_token_version": "1.2.0",
+  "slide_size": {
+    "width_in": 13.333,
+    "height_in": 7.5,
+    "width_pt": 960,
+    "height_pt": 540,
+    "scale": 1.333333
+  },
+  "slide_layouts": {
+    "title": {
+      "master": "house"
+    },
+    "executive-summary": {
+      "master": "house"
+    },
+    "section": {
+      "master": "house"
+    },
+    "content": {
+      "master": "house"
+    },
+    "appendix": {
+      "master": "house"
+    },
+    "disclaimer": {
+      "master": "house"
+    }
+  },
+  "sections": [
+    {
+      "id": "case",
+      "conclusion": "Revenue compounds 8% with a 20% EBITDA margin and 18% FCF conversion",
+      "pillar_ref": "Growth"
+    },
+    {
+      "id": "risks",
+      "conclusion": "Concentration and input costs are the two risks that can break the case",
+      "pillar_ref": "Risk"
+    },
+    {
+      "id": "execution",
+      "conclusion": "A 12-month plan converts the thesis into measurable milestones",
+      "pillar_ref": "Execution"
+    }
+  ],
+  "slides": [
+    {
+      "slide_index": 1,
+      "kind": "cover",
+      "layout_name": "title",
+      "title": "Sample Co — Investment Case",
+      "message": "Editable IC deck built from the model",
+      "subtitle": "Project Lightyear | June 2026",
+      "exemption": "cover",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 2,
+      "kind": "executive_summary",
+      "layout_name": "executive-summary",
+      "title": "Three pillars support an 8% compounding case",
+      "message": "Growth, risk control and execution are the thesis",
+      "exemption": "executive_summary",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 3,
+      "kind": "divider",
+      "layout_name": "section",
+      "title": "Investment case",
+      "message": "The business compounds revenue at 8%",
+      "section": "case",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 4,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Revenue compounds 8% to $540M by FY2026E",
+      "message": "Revenue rises from 500 to 540 while EBITDA holds at 20%",
+      "section": "case",
+      "exhibit_ref": "Exhibit 1 — Revenue and EBITDA build",
+      "table_ids": [
+        "t-rev"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-rev"
+      ],
+      "source_footer": "SMPL 10-K FY2025; Agentii model",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 5,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Margins hold at 40% gross and 20% EBITDA",
+      "message": "Gross margin stays at 40% and EBITDA at 20% through the forecast",
+      "section": "case",
+      "exhibit_ref": "Exhibit 2 — Margin structure",
+      "table_ids": [
+        "t-margin"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-margin"
+      ],
+      "source_footer": "SMPL 10-K FY2025; Agentii model",
+      "trace_refs": [
+        "Deck Data!D4"
+      ]
+    },
+    {
+      "slide_index": 6,
+      "kind": "divider",
+      "layout_name": "section",
+      "title": "Risks",
+      "message": "Two risks can break the case",
+      "section": "risks",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 7,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Concentration is manageable; input costs are the live risk",
+      "message": "Customer concentration is diversifying; input costs are the swing factor",
+      "section": "risks",
+      "exhibit_ref": "Exhibit 3 — Risk register",
+      "table_ids": [
+        "t-risks"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-risk"
+      ],
+      "source_footer": "SMPL 10-K FY2025 risk factors",
+      "trace_refs": [
+        "10-K FY2025, Item 1A"
+      ]
+    },
+    {
+      "slide_index": 8,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "The market pays for growth that the base case already delivers",
+      "message": "The current multiple already discounts the base-case growth",
+      "section": "case",
+      "exhibit_ref": "Exhibit 4 — Revenue trend",
+      "table_ids": [],
+      "chart_ids": [
+        "c-rev"
+      ],
+      "binding_refs": [
+        "b-chart"
+      ],
+      "source_footer": "Deck Data; Agentii model",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 9,
+      "kind": "divider",
+      "layout_name": "section",
+      "title": "Execution",
+      "message": "A measurable twelve-month plan",
+      "section": "execution",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 10,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Twelve-month milestones make the thesis measurable",
+      "message": "Pricing, two launches, a cost program and cash conversion are the checkpoints",
+      "section": "execution",
+      "exhibit_ref": "Exhibit 5 — Execution milestones",
+      "table_ids": [
+        "t-exec"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-exec"
+      ],
+      "source_footer": "Management plan; Agentii analysis",
+      "trace_refs": [
+        "Management plan p.4"
+      ]
+    },
+    {
+      "slide_index": 11,
+      "kind": "appendix",
+      "layout_name": "appendix",
+      "title": "Appendix — Model map",
+      "message": "Revenue builds from prior-year growth; margins are explicit assumptions; every check ties.",
+      "exemption": "appendix",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 12,
+      "kind": "disclaimer",
+      "layout_name": "disclaimer",
+      "title": "Important information",
+      "message": "This document is for discussion only. It is not investment advice. Figures are estimates and may change. Source data is public; model assumptions are Agentii's.",
+      "exemption": "disclaimer",
+      "trace_refs": []
+    }
+  ],
+  "bindings": [
+    {
+      "id": "b-rev",
+      "slide_index": 4,
+      "object_id": "t-rev",
+      "target": {
+        "kind": "cell",
+        "workbook_path": "deck-model.xlsx",
+        "sheet": "Deck Data",
+        "ref": "B3"
+      },
+      "expected_value": 540.0,
+      "format": "#,##0.0"
+    },
+    {
+      "id": "b-margin",
+      "slide_index": 5,
+      "object_id": "t-margin",
+      "target": {
+        "kind": "cell",
+        "workbook_path": "deck-model.xlsx",
+        "sheet": "Deck Data",
+        "ref": "D4"
+      },
+      "expected_value": 0.2,
+      "format": "0.0%"
+    },
+    {
+      "id": "b-risk",
+      "slide_index": 7,
+      "object_id": "t-risks",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/10k"
+      }
+    },
+    {
+      "id": "b-chart",
+      "slide_index": 8,
+      "object_id": "c-rev",
+      "target": {
+        "kind": "cell",
+        "workbook_path": "deck-model.xlsx",
+        "sheet": "Deck Data",
+        "ref": "B4"
+      },
+      "expected_value": 540.0
+    },
+    {
+      "id": "b-exec",
+      "slide_index": 10,
+      "object_id": "t-exec",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/plan"
+      }
+    }
+  ],
+  "charts": [
+    {
+      "id": "c-rev",
+      "chart_type": "line",
+      "data_ref": "'Deck Data'!$B$1:$B$4",
+      "title": "Revenue compounds 8% through FY2026E",
+      "x_axis_label": "Fiscal year",
+      "y_axis_label": "USD millions",
+      "series": [
+        {
+          "name": "Revenue",
+          "ref": "'Deck Data'!$B$1:$B$4"
+        }
+      ],
+      "native": true,
+      "position": {
+        "x": 0.6,
+        "y": 2.35,
+        "w": 12.1,
+        "h": 4.2
+      }
+    }
+  ],
+  "tables": [
+    {
+      "id": "t-rev",
+      "columns": [
+        "Metric",
+        "FY2025",
+        "FY2026E"
+      ],
+      "rows": [
+        [
+          "Revenue",
+          500.0,
+          540.0
+        ],
+        [
+          "Growth",
+          0.08,
+          0.08
+        ],
+        [
+          "EBITDA",
+          100.0,
+          108.0
+        ]
+      ],
+      "totals_row_index": 3,
+      "number_formats": [
+        "",
+        "#,##0.0",
+        "#,##0.0"
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      },
+      "row_number_formats": [
+        "#,##0.0",
+        "0.0%",
+        "#,##0.0"
+      ]
+    },
+    {
+      "id": "t-margin",
+      "columns": [
+        "Metric",
+        "FY2025",
+        "FY2026E"
+      ],
+      "rows": [
+        [
+          "Gross margin",
+          0.4,
+          0.41
+        ],
+        [
+          "EBITDA margin",
+          0.2,
+          0.2
+        ],
+        [
+          "FCF conversion",
+          0.18,
+          0.185
+        ]
+      ],
+      "number_formats": [
+        "",
+        "0.0%",
+        "0.0%"
+      ],
+      "highlight_rows": [
+        1
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.0
+      }
+    },
+    {
+      "id": "t-risks",
+      "columns": [
+        "Risk",
+        "Likelihood",
+        "Mitigant"
+      ],
+      "rows": [
+        [
+          "Customer concentration",
+          "Medium",
+          "Contract extensions"
+        ],
+        [
+          "Input costs",
+          "High",
+          "Pass-through clauses"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 1.8
+      }
+    },
+    {
+      "id": "t-exec",
+      "columns": [
+        "Milestone",
+        "Owner",
+        "Date"
+      ],
+      "rows": [
+        [
+          "Close top-10 renewals",
+          "CRO",
+          "Q3 2026"
+        ],
+        [
+          "Automate pricing",
+          "COO",
+          "Q4 2026"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 1.8
+      }
+    }
+  ],
+  "source_footers": [
+    {
+      "slide_index": 4,
+      "citation": "SMPL 10-K FY2025; Agentii model"
+    },
+    {
+      "slide_index": 5,
+      "citation": "SMPL 10-K FY2025; Agentii model"
+    },
+    {
+      "slide_index": 7,
+      "citation": "SMPL 10-K FY2025 risk factors"
+    },
+    {
+      "slide_index": 8,
+      "citation": "Deck Data; Agentii model"
+    },
+    {
+      "slide_index": 10,
+      "citation": "Management plan; Agentii analysis"
+    }
+  ],
+  "speaker_notes": [
+    {
+      "slide_index": 4,
+      "text": "Talk track for slide 4. Lead with the conclusion, then the exhibit.",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 5,
+      "text": "Talk track for slide 5. Lead with the conclusion, then the exhibit.",
+      "trace_refs": [
+        "Deck Data!D4"
+      ]
+    },
+    {
+      "slide_index": 7,
+      "text": "Talk track for slide 7. Lead with the conclusion, then the exhibit.",
+      "trace_refs": [
+        "10-K FY2025, Item 1A"
+      ]
+    },
+    {
+      "slide_index": 8,
+      "text": "Talk track for slide 8. Lead with the conclusion, then the exhibit.",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 10,
+      "text": "Talk track for slide 10. Lead with the conclusion, then the exhibit.",
+      "trace_refs": [
+        "Management plan p.4"
+      ]
+    },
+    {
+      "slide_index": 2,
+      "text": "Open with the three pillars and the recommendation.",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 11,
+      "text": "Appendix holds the model map and construction notes.",
+      "trace_refs": []
+    }
+  ],
+  "design_conformance": {
+    "token_version": "1.2.0",
+    "scale": 1.333333,
+    "zones": [
+      "nav_band",
+      "title",
+      "takeaway",
+      "exhibit",
+      "source_footer",
+      "page_number"
+    ],
+    "result": "pass"
+  },
+  "companion_summary": {
+    "path": "SMPL-pitch-summary.md",
+    "required_sections": [
+      "what_was_built",
+      "checks_run",
+      "assumptions",
+      "source_coverage",
+      "unresolved_warnings",
+      "file_paths"
+    ]
+  }
+}

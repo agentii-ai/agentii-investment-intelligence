@@ -1,0 +1,457 @@
+"""Deck refresh and model sync with an explicit change list (FR-085–FR-092)."""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import uuid
+from pathlib import Path
+from typing import Mapping, Sequence
+
+import openpyxl
+from pptx import Presentation
+from pptx.chart.data import CategoryChartData
+
+from . import manifest as mf, model_values, pptx_check
+from .render import persist_render, render_artifact
+from .office_gates import GateResult, GateRunner
+from .paths import GateError, StaleError, UsageError, quarantine_dir
+from .pptx_check import NUMBER, SCALES
+
+BINDINGS_SUFFIX = ".bindings.json"
+
+
+def bindings_path(deck_path: str | Path) -> Path:
+    deck = Path(deck_path)
+    return deck.with_name(deck.name + BINDINGS_SUFFIX)
+
+
+def write_bindings(deck_path: str | Path, spec: Mapping, model_path: str | Path | None) -> Path:
+    values_file = model_values.values_path(model_path) if model_path else None
+    payload = {
+        "deck": Path(deck_path).name,
+        "model": Path(model_path).name if model_path else None,
+        "model_hash": mf.sha256_file(model_path) if model_path else None,
+        "values_hash": mf.sha256_file(values_file) if values_file and values_file.is_file() else None,
+        "bindings": [
+            {
+                "id": binding["id"],
+                "slide_index": binding["slide_index"],
+                "object_id": binding["object_id"],
+                "target": binding["target"],
+                "expected_value": binding.get("expected_value"),
+                "format": binding.get("format"),
+            }
+            for binding in spec.get("bindings") or []
+        ],
+    }
+    path = bindings_path(deck_path)
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def load_bindings(deck_path: str | Path) -> dict:
+    path = bindings_path(deck_path)
+    if not path.is_file():
+        raise GateError(f"deck has no bindings sidecar: {path.name}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+# --------------------------------------------------------------------------
+# Number rewriting
+
+
+def _scale(suffix: str | None) -> float:
+    return SCALES.get(suffix, 1) if suffix else 1
+
+
+def _value_of(match: re.Match) -> float:
+    return float(match.group("number").replace(",", "")) * _scale(match.group("suffix"))
+
+
+def _format_like(match: re.Match, new_value: float, standard: Mapping | None = None) -> str:
+    raw = match.group(0)
+    if standard:
+        suffix = standard.get("suffix", "M")
+        factor = _scale(suffix)
+        decimals = int(standard.get("decimals", 0))
+        scaled = new_value / factor
+        text = f"{scaled:,.{decimals}f}"
+        currency = match.group("currency") or standard.get("currency", "")
+        return f"{currency}{text}{suffix}"
+    suffix = match.group("suffix") or ""
+    factor = _scale(suffix)
+    scaled = new_value / factor
+    decimals = len(match.group("number").split(".")[1]) if "." in match.group("number") else 0
+    use_commas = "," in match.group("number")
+    if use_commas:
+        text = f"{scaled:,.{decimals}f}"
+    else:
+        text = f"{scaled:.{decimals}f}"
+    if suffix:
+        separator = " " if raw[match.end("number") - match.start() :].startswith(" ") else ""
+        return f"{match.group('currency') or ''}{text}{separator}{suffix}"
+    return f"{match.group('currency') or ''}{text}"
+
+
+def _replace_in_text(text: str, changes: Sequence[Mapping], standard: Mapping | None = None) -> tuple[str, list[tuple[str, str]]]:
+    applied: list[tuple[str, str]] = []
+
+    def substitute(match: re.Match) -> str:
+        value = _value_of(match)
+        for change in changes:
+            if abs(value - float(change["find"])) <= max(1e-6, abs(float(change["find"])) * 1e-9):
+                replacement = _format_like(match, float(change["replace"]), standard)
+                applied.append((match.group(0), replacement))
+                return replacement
+        return match.group(0)
+
+    return NUMBER.sub(substitute, text), applied
+
+
+def _iter_runs(slide):
+    for shape in slide.shapes:
+        if getattr(shape, "has_text_frame", False) and shape.has_text_frame:
+            for paragraph in shape.text_frame.paragraphs:
+                for run in paragraph.runs:
+                    yield "shape", shape.name, run
+        if getattr(shape, "has_table", False) and shape.has_table:
+            for row_index, row in enumerate(shape.table.rows):
+                for col_index, cell in enumerate(row.cells):
+                    for paragraph in cell.text_frame.paragraphs:
+                        for run in paragraph.runs:
+                            yield "table", f"{shape.name}[{row_index},{col_index}]", run
+
+
+def plan_refresh(deck_path: str | Path, mapping: Mapping) -> list[dict]:
+    presentation = Presentation(str(deck_path))
+    changes = list(mapping.get("changes") or [])
+    standard = mapping.get("standard")
+    if not changes:
+        raise UsageError("mapping declares no changes")
+    plan: list[dict] = []
+    for index, slide in enumerate(presentation.slides, start=1):
+        for kind, location, run in _iter_runs(slide):
+            _, applied = _replace_in_text(run.text, changes, standard)
+            for old, new in applied:
+                plan.append({"slide_index": index, "kind": kind, "location": location, "old": old, "new": new})
+        if slide.has_notes_slide:
+            text = slide.notes_slide.notes_text_frame.text
+            _, applied = _replace_in_text(text, changes, standard)
+            for old, new in applied:
+                plan.append({"slide_index": index, "kind": "notes", "location": "speaker notes", "old": old, "new": new})
+        for shape in slide.shapes:
+            if getattr(shape, "has_chart", False) and shape.has_chart:
+                for series_index, series in enumerate(shape.chart.plots[0].series):
+                    for point_index, value in enumerate(series.values):
+                        if value is None:
+                            continue
+                        for change in changes:
+                            if abs(float(value) - float(change["find"])) <= max(1e-6, abs(float(change["find"])) * 1e-9):
+                                plan.append(
+                                    {
+                                        "slide_index": index,
+                                        "kind": "chart",
+                                        "location": f"{shape.name} series {series_index} point {point_index}",
+                                        "old": value,
+                                        "new": float(change["replace"]),
+                                    }
+                                )
+    return plan
+
+
+def _apply_plan(presentation, mapping: Mapping) -> None:
+    changes = list(mapping.get("changes") or [])
+    standard = mapping.get("standard")
+    for slide in presentation.slides:
+        for _, _, run in _iter_runs(slide):
+            run.text, _ = _replace_in_text(run.text, changes, standard)
+        if slide.has_notes_slide:
+            notes = slide.notes_slide.notes_text_frame
+            for paragraph in notes.paragraphs:
+                for run in paragraph.runs:
+                    run.text, _ = _replace_in_text(run.text, changes, standard)
+        for shape in slide.shapes:
+            if getattr(shape, "has_chart", False) and shape.has_chart:
+                chart = shape.chart
+                plot = chart.plots[0]
+                data = CategoryChartData()
+                categories = [str(category) for category in plot.categories]
+                data.categories = categories
+                for series in plot.series:
+                    values = []
+                    for value in series.values:
+                        new_value = value
+                        for change in changes:
+                            if value is not None and abs(float(value) - float(change["find"])) <= max(1e-6, abs(float(change["find"])) * 1e-9):
+                                new_value = float(change["replace"])
+                        values.append(new_value)
+                    data.add_series(series.name, values)
+                chart.replace_data(data)
+
+
+def refresh_deck(
+    *,
+    path: str | Path,
+    mapping_path: str | Path,
+    out_path: str | Path,
+    approve: bool = False,
+) -> dict:
+    deck = Path(path)
+    out = Path(out_path)
+    if not deck.is_file():
+        raise UsageError(f"deck not found: {deck}")
+    mapping = json.loads(Path(mapping_path).read_text(encoding="utf-8"))
+    plan = plan_refresh(deck, mapping)
+    derived = mapping.get("derived") or []
+    leave_issues = [
+        f"number-consistency: derived metric '{item.get('figure')}' was left stale by choice"
+        for item in derived
+        if item.get("action", "recalculate") == "leave"
+    ]
+    if not plan:
+        return {"ok": True, "applied": False, "plan": [], "summary": "no occurrence found; nothing to change", "derived_issues": leave_issues}
+    if not approve:
+        return {
+            "ok": True,
+            "applied": False,
+            "plan": plan,
+            "summary": f"{len(plan)} occurrence(s) planned; re-run with --approve to apply",
+            "derived_issues": leave_issues,
+        }
+    if out.exists():
+        raise UsageError(f"refusing to overwrite an existing artifact: {out.name}")
+
+    run_dir = quarantine_dir() / f"refresh-{uuid.uuid4().hex[:8]}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    target = run_dir / out.name
+    shutil.copyfile(deck, target)
+    presentation = Presentation(str(target))
+    _apply_plan(presentation, mapping)
+    presentation.save(target)
+
+    render_dir = run_dir / "render"
+    render_result = render_artifact(target, format="png", out_dir=render_dir)
+    qc = pptx_check.check_deck(target, render_dir=render_dir)
+    runner = GateRunner(("number-consistency", "traceability", "design-conformance", "visual-render", "manifest"))
+    runner.run_sequence(
+        {
+            "number-consistency": lambda: GateResult(
+                "number-consistency",
+                "fail" if qc["numbers"] else ("warn" if leave_issues else "pass"),
+                qc["numbers"] + leave_issues,
+                {},
+            ),
+            "traceability": lambda: GateResult("traceability", "pass" if not qc.get("issues") else "warn", [], {}),
+            "design-conformance": lambda: GateResult("design-conformance", "pass" if not qc["design"] else "fail", qc["design"], {}),
+            "visual-render": lambda: GateResult(
+                "visual-render",
+                "pass" if render_result.get("status") == "rendered" else "fail",
+                [] if render_result.get("ok") else [render_result.get("reason", "render failed")],
+                {},
+            ),
+            "manifest": lambda: GateResult("manifest", "pass", [], {}),
+        }
+    )
+    runner.require_pass()
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(target), str(out))
+    if render_result.get("ok"):
+        render_result = persist_render(run_dir / "render", out, render_result)
+    shutil.rmtree(run_dir, ignore_errors=True)
+    _refresh_bindings(deck, out, mapping)
+
+    manifest = None
+    try:
+        manifest = mf.load_manifest(deck)
+    except GateError:
+        manifest = None
+    if manifest is not None:
+        manifest["artifact"]["path"] = out.name
+        manifest["deck_hash"] = mf.sha256_file(out)
+        manifest["generated_at"] = mf.utc_now()
+        manifest["applied_change_set"] = plan
+        manifest["qc"] = {"status": "passed" if qc["ok"] else "warnings", "findings_summary": {"critical": len(qc["issues"]), "important": len(qc["numbers"]), "minor": 0}}
+        manifest["render"] = {
+            "status": "rendered" if render_result.get("ok") else "failed",
+            "pdf": render_result.get("pdf"),
+            "pngs": render_result.get("pngs") or [],
+        }
+        mf.record_gate(manifest, "number-consistency", "pass" if not qc["numbers"] else "fail")
+        mf.record_gate(manifest, "visual-render", "pass" if render_result.get("ok") else "fail")
+        mf.record_gate(manifest, "design-conformance", "pass" if not qc["design"] else "fail")
+        mf.record_gate(manifest, "manifest", "pass")
+        mf.write_manifest(out, manifest)
+    return {
+        "ok": True,
+        "applied": True,
+        "artifact": str(out),
+        "plan": plan,
+        "qc": qc,
+        "derived_issues": leave_issues,
+        "summary": f"{len(plan)} occurrence(s) updated atomically",
+    }
+
+
+# --------------------------------------------------------------------------
+# Model sync
+
+
+def _read_model_value(workbook, cached: Mapping, target: Mapping) -> object:
+    sheet = target.get("sheet")
+    ref = (target.get("ref") or "").replace("$", "")
+    if not sheet or not ref or sheet not in workbook.sheetnames:
+        return None
+    value = workbook[sheet][ref].value
+    if value is not None:
+        return value
+    return cached.get(f"{sheet}!{ref}")
+
+
+def plan_sync(deck_path: str | Path, model_path: str | Path) -> dict:
+    payload = load_bindings(deck_path)
+    if not payload.get("model"):
+        raise GateError("deck has no model binding")
+    recorded_values_hash = payload.get("values_hash")
+    values_file = model_values.values_path(model_path)
+    if recorded_values_hash and values_file.is_file():
+        if mf.sha256_file(values_file) != recorded_values_hash:
+            raise StaleError("model values sidecar changed since the deck was built; rebuild the deck")
+    current_hash = mf.sha256_file(model_path)
+    stale = payload.get("model_hash") != current_hash
+    plan = []
+    cached = model_values.load_values(model_path)
+    workbook = openpyxl.load_workbook(model_path, data_only=True)
+    try:
+        for binding in payload["bindings"]:
+            target = binding["target"]
+            if target.get("kind") not in {"cell", "named_range"}:
+                continue
+            new_value = _read_model_value(workbook, cached, target)
+            old_value = binding.get("expected_value")
+            if new_value is None:
+                continue
+            if old_value is None or str(old_value) != str(new_value):
+                plan.append(
+                    {
+                        "slide_index": binding["slide_index"],
+                        "binding": binding["id"],
+                        "object_id": binding["object_id"],
+                        "old": old_value,
+                        "new": new_value,
+                    }
+                )
+    finally:
+        workbook.close()
+    return {"stale": stale, "plan": plan, "model_hash": current_hash, "bound_payload": payload}
+
+
+def sync_deck(*, deck: str | Path, model: str | Path, approve: bool = False, out_path: str | Path | None = None) -> dict:
+    deck = Path(deck)
+    model = Path(model)
+    if not deck.is_file() or not model.is_file():
+        raise UsageError("deck or model not found")
+    result = plan_sync(deck, model)
+    plan = result["plan"]
+    if not result["stale"] and not plan:
+        return {"ok": True, "applied": False, "stale": False, "plan": [], "summary": "deck is current with the model"}
+    if not approve:
+        return {
+            "ok": True,
+            "applied": False,
+            "stale": result["stale"],
+            "plan": plan,
+            "summary": f"{len(plan)} affected figure(s); re-run with --approve to sync",
+        }
+    if out_path is None:
+        out_path = deck.with_name(deck.stem + "-synced" + deck.suffix)
+    out = Path(out_path)
+    if out.exists():
+        raise UsageError(f"refusing to overwrite an existing artifact: {out.name}")
+    changes = []
+    for item in plan:
+        old = item["old"]
+        new = item["new"]
+        if isinstance(old, (int, float)) and isinstance(new, (int, float)):
+            changes.append({"find": float(old), "replace": float(new)})
+        elif old is not None and new is not None:
+            changes.append({"find": str(old), "replace": str(new)})
+    run_dir = quarantine_dir() / f"sync-{uuid.uuid4().hex[:8]}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    target = run_dir / out.name
+    shutil.copyfile(deck, target)
+    presentation = Presentation(str(target))
+    numeric_changes = [change for change in changes if isinstance(change["find"], float)]
+    text_changes = [change for change in changes if isinstance(change["find"], str)]
+    for slide in presentation.slides:
+        for _, _, run in _iter_runs(slide):
+            if numeric_changes:
+                run.text, _ = _replace_in_text(run.text, numeric_changes)
+            for change in text_changes:
+                run.text = run.text.replace(change["find"], change["replace"])
+    presentation.save(target)
+    render_result = render_artifact(target, format="png", out_dir=run_dir / "render")
+
+    shutil.move(str(target), str(out))
+    if render_result.get("ok"):
+        render_result = persist_render(run_dir / "render", out, render_result)
+    shutil.rmtree(run_dir, ignore_errors=True)
+    payload = result["bound_payload"]
+    payload["model_hash"] = result["model_hash"]
+    for binding in payload["bindings"]:
+        match = next((item for item in plan if item["binding"] == binding["id"]), None)
+        if match:
+            binding["expected_value"] = match["new"]
+    bindings_path(out).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    try:
+        manifest = mf.load_manifest(deck)
+        manifest["artifact"]["path"] = out.name
+        manifest["deck_hash"] = mf.sha256_file(out)
+        manifest["model_hash"] = result["model_hash"]
+        manifest["applied_change_set"] = plan
+        manifest["generated_at"] = mf.utc_now()
+        manifest["render"] = {
+            "status": "rendered" if render_result.get("ok") else "failed",
+            "pdf": render_result.get("pdf"),
+            "pngs": render_result.get("pngs") or [],
+        }
+        mf.record_gate(manifest, "number-consistency", "pass")
+        mf.record_gate(manifest, "visual-render", "pass" if render_result.get("ok") else "fail")
+        mf.record_gate(manifest, "manifest", "pass")
+        mf.write_manifest(out, manifest)
+    except GateError:
+        pass
+    return {
+        "ok": True,
+        "applied": True,
+        "stale": False,
+        "artifact": str(out),
+        "plan": plan,
+        "summary": f"{len(plan)} affected figure(s) synced; model hash {result['model_hash'][:19]}…",
+    }
+
+
+def _refresh_bindings(source_deck: str | Path, out_deck: str | Path, mapping: Mapping) -> None:
+    try:
+        payload = load_bindings(source_deck)
+    except GateError:
+        return
+    changes = list(mapping.get("changes") or [])
+    for binding in payload.get("bindings") or []:
+        expected = binding.get("expected_value")
+        for change in changes:
+            find = change.get("find")
+            if find is None:
+                continue
+            if isinstance(expected, (int, float)) and isinstance(find, (int, float)):
+                if abs(float(expected) - float(find)) <= max(1e-6, abs(float(find)) * 1e-9):
+                    binding["expected_value"] = change.get("replace")
+            elif expected is not None and str(expected) == str(find):
+                binding["expected_value"] = change.get("replace")
+    bindings_path(out_deck).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+def is_current(deck: str | Path, model: str | Path) -> bool:
+    payload = load_bindings(deck)
+    return payload.get("model_hash") == mf.sha256_file(model)

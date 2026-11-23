@@ -1,0 +1,22 @@
+{
+  "gate": "D",
+  "slides": 12,
+  "content_slides": 5,
+  "tables": 4,
+  "charts": 1,
+  "notes": 12,
+  "gates": {
+    "structure": "pass",
+    "deck-argument": "pass",
+    "source": "pass",
+    "template": "pass",
+    "design-conformance": "pass",
+    "visual-render": "pass",
+    "number-consistency": "pass",
+    "traceability": "pass",
+    "manifest": "pass",
+    "office-compat": "pass"
+  },
+  "design_conformance": "pass",
+  "manifest_ok": true
+}

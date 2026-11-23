@@ -1,0 +1,69 @@
+id: equity-research-core
+display_name: Equity Research Core
+profile_version: 1.0.0
+tier: V1
+current_output: Markdown research note plus 072 HTML/PDF deck
+office_need: both
+use_scenarios:
+- Build a quarterly P&L build with consensus comparison
+- Produce an earnings-preview deck with native charts
+- Hand an editable valuation workbook to a PM
+output_profile:
+  formats:
+  - xlsx
+  - pptx
+  model_kinds:
+  - 3-statement
+  - dcf
+  - comps
+  - statement-export
+  deck_kinds:
+  - earnings-preview
+  - valuation-deck
+  - ic-board-deck
+  data_surfaces:
+  - sec-filings
+  - xbrl-facts
+  - earnings-calendar
+  - market-data
+  - transcripts
+  templates:
+  - house-3statement
+  - house-dcf
+  - house-research-deck
+  gates:
+  - numeric-provenance
+  - formula-error
+  - hardcode
+  - checks-tie
+  - as-of
+  - office-compat
+  - structure
+  - source
+  - template
+  - manifest
+  - traceability
+  - deck-argument
+  - design-conformance
+  - visual-render
+  - number-consistency
+  companion_summary: equity-research-core-summary.md
+  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact install command'
+office_enabled: true
+migration_checklist:
+- item: 'Pilot: one real equity-research-core task passes its declared gates'
+  status: done
+  evidence: tests/fixtures/office/pilots/equity-research-core.xlsx; tests/fixtures/office/pilots/equity-research-core-deck.pptx
+- item: Template wired with construction notes and token conformance
+  status: done
+  evidence: templates/office/registry.yaml
+- item: Vertical skill contract updated to request Office output
+  status: done
+  evidence: plugins/vertical-plugins/equity-research-core/SKILL.md
+- item: Companion summary and degraded fallback exercised
+  status: done
+  evidence: tests/fixtures/office/pilots/equity-research-core.xlsx; tests/fixtures/office/pilots/equity-research-core-deck.pptx
+- item: "Benchmark coverage is kit-wide (spec 073 T167\u2013T181)"
+  status: not_applicable
+  evidence: benchmarks/073/suite.json
+updated_at: '2026-11-23T00:00:00Z'

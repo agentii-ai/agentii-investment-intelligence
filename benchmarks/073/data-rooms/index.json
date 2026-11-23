@@ -1,0 +1,70 @@
+{
+  "suite": "agentii-office-073",
+  "rooms": [
+    {
+      "room": "data-room-1",
+      "documents": 100,
+      "provenance": "synthetic reconstruction from public filings",
+      "licence": "CC0-1.0 (synthetic text)",
+      "as_of_cutoff": "2026-06-30",
+      "messy_elements": [
+        "mixed scales",
+        "renamed peers",
+        "scanned tables"
+      ]
+    },
+    {
+      "room": "data-room-2",
+      "documents": 100,
+      "provenance": "synthetic reconstruction from public filings",
+      "licence": "CC0-1.0 (synthetic text)",
+      "as_of_cutoff": "2026-06-30",
+      "messy_elements": [
+        "mixed scales",
+        "renamed peers",
+        "scanned tables"
+      ]
+    },
+    {
+      "room": "data-room-3",
+      "documents": 100,
+      "provenance": "synthetic reconstruction from public filings",
+      "licence": "CC0-1.0 (synthetic text)",
+      "as_of_cutoff": "2026-06-30",
+      "messy_elements": [
+        "mixed scales",
+        "renamed peers",
+        "scanned tables"
+      ]
+    },
+    {
+      "room": "data-room-4",
+      "documents": 100,
+      "provenance": "synthetic reconstruction from public filings",
+      "licence": "CC0-1.0 (synthetic text)",
+      "as_of_cutoff": "2026-06-30",
+      "messy_elements": [
+        "mixed scales",
+        "renamed peers",
+        "scanned tables"
+      ]
+    },
+    {
+      "room": "data-room-5",
+      "documents": 100,
+      "provenance": "synthetic reconstruction from public filings",
+      "licence": "CC0-1.0 (synthetic text)",
+      "as_of_cutoff": "2026-06-30",
+      "messy_elements": [
+        "mixed scales",
+        "renamed peers",
+        "scanned tables"
+      ]
+    }
+  ],
+  "documents": 500,
+  "provenance": "synthetic reconstructions from public filings and public deal documents",
+  "licence": "CC0-1.0 (synthetic text); no proprietary task or data-room content copied",
+  "as_of_cutoff": "2026-06-30",
+  "notes": "Each room is kit-owned and reproducible; per-room index.json records its messy elements."
+}

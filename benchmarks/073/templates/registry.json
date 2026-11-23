@@ -1,0 +1,47 @@
+{
+  "templates": [
+    {
+      "id": "firm-a",
+      "kind": "xlsx",
+      "version": "1.0.0",
+      "owner": "benchmark",
+      "tokens_version": "1.2.0",
+      "path": "firm-a.xlsx",
+      "profile": {
+        "layouts": [
+          "Cover",
+          "Inputs",
+          "Model",
+          "Checks",
+          "Sources",
+          "Audit"
+        ],
+        "theme_fonts": {},
+        "palette": []
+      }
+    },
+    {
+      "id": "firm-b",
+      "kind": "pptx",
+      "version": "1.0.0",
+      "owner": "benchmark",
+      "tokens_version": "1.2.0",
+      "path": "firm-b.pptx",
+      "profile": {
+        "layouts": [
+          "Title Slide",
+          "Title and Content",
+          "Section Header"
+        ],
+        "theme_fonts": {
+          "major": "Georgia",
+          "minor": "Courier New"
+        },
+        "palette": [
+          "#dcaf3e",
+          "#1e2a4a"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "spec_version": "2.0",
+  "model_kind": "lbo",
+  "title": "Sample Co \u2014 LBO",
+  "primary_ticker": "SMPL",
+  "as_of_date": "2026-06-30",
+  "as_of_cutoff": "2026-06-30",
+  "currency": "USD",
+  "units": "usd_millions",
+  "template": {
+    "id": "house-lbo",
+    "version": "1.0.0"
+  },
+  "sheets": [
+    {
+      "name": "Cover",
+      "role": "cover",
+      "rows": [
+        {
+          "label": "Model",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Inputs",
+      "role": "inputs",
+      "rows": [
+        {
+          "label": "Input",
+          "kind": "header"
+        },
+        {
+          "label": "Value",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "LBO",
+      "role": "calculation",
+      "rows": [
+        {
+          "label": "Sources",
+          "kind": "item"
+        },
+        {
+          "label": "Uses",
+          "kind": "item"
+        },
+        {
+          "label": "Debt paydown",
+          "kind": "item"
+        },
+        {
+          "label": "Equity value",
+          "kind": "total"
+        }
+      ]
+    },
+    {
+      "name": "Checks",
+      "role": "checks",
+      "rows": [
+        {
+          "label": "Check",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Sources",
+      "role": "sources",
+      "rows": [
+        {
+          "label": "Source",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Audit",
+      "role": "audit",
+      "rows": [
+        {
+          "label": "Audit",
+          "kind": "header"
+        }
+      ]
+    }
+  ],
+  "named_ranges": {
+    "equity": "Inputs!$B$2",
+    "debt": "Inputs!$B$3",
+    "fcf": "Inputs!$B$4"
+  },
+  "input_cells": [
+    {
+      "cell_ref": "Inputs!$B$2",
+      "label": "Sponsor equity",
+      "value": 400.0,
+      "unit": "usd_millions",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst base case"
+    },
+    {
+      "cell_ref": "Inputs!$B$3",
+      "label": "Acquisition debt",
+      "value": 600.0,
+      "unit": "usd_millions",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst base case"
+    },
+    {
+      "cell_ref": "Inputs!$B$4",
+      "label": "Annual FCF",
+      "value": 90.0,
+      "unit": "usd_millions",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst base case"
+    }
+  ],
+  "formula_cells": [
+    {
+      "cell_ref": "LBO!$B$2",
+      "formula": "=Inputs!$B$2+Inputs!$B$3",
+      "category": "subtotal"
+    },
+    {
+      "cell_ref": "LBO!$B$3",
+      "formula": "=Inputs!$B$2+Inputs!$B$3",
+      "category": "subtotal"
+    },
+    {
+      "cell_ref": "LBO!$B$4",
+      "formula": "=Inputs!$B$4*5",
+      "category": "projection"
+    },
+    {
+      "cell_ref": "LBO!$B$5",
+      "formula": "=LBO!$B$3+LBO!$B$4-Inputs!$B$3",
+      "category": "subtotal"
+    }
+  ],
+  "sensitivity_tables": [],
+  "checks": [
+    {
+      "id": "sources-uses",
+      "label": "Sources equal uses",
+      "formula": "=ABS(LBO!$B$2-LBO!$B$3)<0.001",
+      "severity": "critical"
+    }
+  ],
+  "formatting": {
+    "currency_format": "#,##0.0",
+    "percent_format": "0.0%",
+    "multiple_format": "0.0\"x\"",
+    "zero_format": "0.0",
+    "negative_style": "parentheses",
+    "font": "Arial",
+    "colors": {
+      "input": "#0000FF",
+      "formula": "#000000",
+      "cross_sheet": "#008000",
+      "external": "#FF0000",
+      "warning": "#FFC000"
+    },
+    "header_fill": "#1E2A4A",
+    "unit_in_header": true,
+    "year_as_text": true
+  },
+  "source_register": [
+    {
+      "id": "src-10k",
+      "source": "SMPL 10-K FY2025",
+      "citation_url": "https://example.com/smpl-10k",
+      "as_of": "2025-12-31",
+      "publication_date": "2026-02-20",
+      "classification": "filing"
+    }
+  ],
+  "companion_summary": {
+    "path": "SMPL-lbo-summary.md",
+    "required_sections": [
+      "what_was_built",
+      "checks_run",
+      "assumptions",
+      "source_coverage",
+      "unresolved_warnings",
+      "file_paths"
+    ]
+  },
+  "audit_attestation": {
+    "required": true,
+    "rules_version": "1.0"
+  },
+  "construction_notes": [
+    {
+      "schedule": "core",
+      "method": "driver-based projection",
+      "rationale": "auditable single-driver method"
+    }
+  ],
+  "construction_notes_status": "supplied"
+}

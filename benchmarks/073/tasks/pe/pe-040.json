@@ -1,0 +1,103 @@
+{
+  "id": "pe-040",
+  "kind": "pe_workflow",
+  "title": "PE model 40: Extract the income statement and spread it to the template",
+  "workflow_source": "data-room extraction and spreading financials",
+  "messy_element": "A scanned 10-K table is split across two pages with a repeated header; a duplicated tab with stale numbers",
+  "inputs": [
+    "data-room 1: data-room extraction and spreading financials source set",
+    "firm template",
+    "prior deliverable where available"
+  ],
+  "deliverables": [
+    "xlsx",
+    "memo_md"
+  ],
+  "reference_answer": "answers/pe-040.md",
+  "rubric": {
+    "version": "1.0.0",
+    "dimensions": [
+      {
+        "name": "substance",
+        "description": "Analytical depth and correct conclusions",
+        "levels": [
+          "0 thin/incoherent",
+          "1 partial",
+          "2 adequate",
+          "3 strong",
+          "4 institutional"
+        ]
+      },
+      {
+        "name": "model_ties",
+        "description": "Every figure traces to the model or a citation",
+        "levels": [
+          "0 orphan numbers",
+          "1 partial ties",
+          "2 most ties",
+          "3 all ties",
+          "4 all ties with reconciliation"
+        ]
+      },
+      {
+        "name": "language",
+        "description": "Register and precision of a professional finance deliverable",
+        "levels": [
+          "0 unclear",
+          "1 inconsistent",
+          "2 acceptable",
+          "3 precise",
+          "4 crisp, decision-ready"
+        ]
+      },
+      {
+        "name": "layout",
+        "description": "One message per slide/section, readable exhibits",
+        "levels": [
+          "0 cluttered",
+          "1 uneven",
+          "2 acceptable",
+          "3 clean",
+          "4 publication quality"
+        ]
+      },
+      {
+        "name": "template_compliance",
+        "description": "Firm template used without undeclared styles",
+        "levels": [
+          "0 unregistered template",
+          "1 major drift",
+          "2 minor drift",
+          "3 conformant",
+          "4 conformant and clearly branded"
+        ]
+      },
+      {
+        "name": "deterministic_checks",
+        "description": "Objective checks pass",
+        "levels": [
+          "0 fail",
+          "1 partial",
+          "3 pass"
+        ]
+      }
+    ]
+  },
+  "scoring_dimensions": [
+    "substance",
+    "model_ties",
+    "language",
+    "layout",
+    "template_compliance",
+    "deterministic_checks"
+  ],
+  "time_limit_min": 90,
+  "cost_budget": 1.5,
+  "data_room": "data-room-1",
+  "template_id": "firm-a",
+  "fixtures": [
+    "benchmarks/073/data-rooms/data-room-1/index.json"
+  ],
+  "as_of_cutoff": "2026-06-30",
+  "native_chart": true
+}

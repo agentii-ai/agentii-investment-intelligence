@@ -1,0 +1,194 @@
+{
+  "gate": "X",
+  "models": {
+    "3-statement": {
+      "ok": true,
+      "gates": {
+        "as-of": "pass",
+        "structure": "pass",
+        "numeric-provenance": "pass",
+        "formula-error": "pass",
+        "hardcode": "pass",
+        "checks-tie": "pass",
+        "chart": "pass",
+        "source": "pass",
+        "template": "pass",
+        "manifest": "pass",
+        "office-compat": "pass"
+      },
+      "recalc": {
+        "status": "success",
+        "total_formulas": 7,
+        "total_errors": 0
+      },
+      "audit": {
+        "critical": 0,
+        "important": 0,
+        "minor": 0
+      },
+      "manifest": true
+    },
+    "dcf": {
+      "ok": true,
+      "gates": {
+        "as-of": "pass",
+        "structure": "pass",
+        "numeric-provenance": "pass",
+        "formula-error": "pass",
+        "hardcode": "pass",
+        "checks-tie": "pass",
+        "chart": "pass",
+        "source": "pass",
+        "template": "pass",
+        "manifest": "pass",
+        "office-compat": "pass"
+      },
+      "recalc": {
+        "status": "success",
+        "total_formulas": 22,
+        "total_errors": 0
+      },
+      "audit": {
+        "critical": 0,
+        "important": 0,
+        "minor": 0
+      },
+      "manifest": true
+    },
+    "comps": {
+      "ok": true,
+      "gates": {
+        "as-of": "pass",
+        "structure": "pass",
+        "numeric-provenance": "pass",
+        "formula-error": "pass",
+        "hardcode": "pass",
+        "checks-tie": "pass",
+        "chart": "pass",
+        "source": "pass",
+        "template": "pass",
+        "manifest": "pass",
+        "office-compat": "pass"
+      },
+      "recalc": {
+        "status": "success",
+        "total_formulas": 8,
+        "total_errors": 0
+      },
+      "audit": {
+        "critical": 0,
+        "important": 0,
+        "minor": 0
+      },
+      "manifest": true
+    },
+    "lbo": {
+      "ok": true,
+      "gates": {
+        "as-of": "pass",
+        "structure": "pass",
+        "numeric-provenance": "pass",
+        "formula-error": "pass",
+        "hardcode": "pass",
+        "checks-tie": "pass",
+        "chart": "pass",
+        "source": "pass",
+        "template": "pass",
+        "manifest": "pass",
+        "office-compat": "pass"
+      },
+      "recalc": {
+        "status": "success",
+        "total_formulas": 8,
+        "total_errors": 0
+      },
+      "audit": {
+        "critical": 0,
+        "important": 0,
+        "minor": 0
+      },
+      "manifest": true
+    },
+    "sotp": {
+      "ok": true,
+      "gates": {
+        "as-of": "pass",
+        "structure": "pass",
+        "numeric-provenance": "pass",
+        "formula-error": "pass",
+        "hardcode": "pass",
+        "checks-tie": "pass",
+        "chart": "pass",
+        "source": "pass",
+        "template": "pass",
+        "manifest": "pass",
+        "office-compat": "pass"
+      },
+      "recalc": {
+        "status": "success",
+        "total_formulas": 9,
+        "total_errors": 0
+      },
+      "audit": {
+        "critical": 0,
+        "important": 0,
+        "minor": 0
+      },
+      "manifest": true
+    },
+    "statement-export": {
+      "ok": true,
+      "gates": {
+        "as-of": "pass",
+        "structure": "pass",
+        "numeric-provenance": "pass",
+        "formula-error": "pass",
+        "hardcode": "pass",
+        "checks-tie": "pass",
+        "chart": "pass",
+        "source": "pass",
+        "template": "pass",
+        "manifest": "pass",
+        "office-compat": "pass"
+      },
+      "recalc": {
+        "status": "success",
+        "total_formulas": 7,
+        "total_errors": 0
+      },
+      "audit": {
+        "critical": 0,
+        "important": 0,
+        "minor": 0
+      },
+      "manifest": true
+    },
+    "scenario-sensitivity": {
+      "ok": true,
+      "gates": {
+        "as-of": "pass",
+        "structure": "pass",
+        "numeric-provenance": "pass",
+        "formula-error": "pass",
+        "hardcode": "pass",
+        "checks-tie": "pass",
+        "chart": "pass",
+        "source": "pass",
+        "template": "pass",
+        "manifest": "pass",
+        "office-compat": "pass"
+      },
+      "recalc": {
+        "status": "success",
+        "total_formulas": 17,
+        "total_errors": 0
+      },
+      "audit": {
+        "critical": 0,
+        "important": 0,
+        "minor": 0
+      },
+      "manifest": true
+    }
+  }
+}

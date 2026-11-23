@@ -1,0 +1,51 @@
+id: idea-generation
+display_name: Idea Generation
+profile_version: 1.0.0
+tier: V2
+current_output: Markdown idea lists and screens
+office_need: xlsx
+use_scenarios:
+- Screen a universe and hand over a candidate comparison book
+- Score candidates against a rubric with editable weights
+- Model trade construction across a basket
+output_profile:
+  formats:
+  - xlsx
+  model_kinds:
+  - comps
+  - scenario-sensitivity
+  deck_kinds: []
+  data_surfaces:
+  - market-data
+  - sec-filings
+  - screening-data
+  templates:
+  - house-comps
+  - house-scenario
+  gates:
+  - numeric-provenance
+  - formula-error
+  - hardcode
+  - checks-tie
+  - as-of
+  - office-compat
+  - structure
+  - source
+  - template
+  - manifest
+  - traceability
+  companion_summary: idea-generation-summary.md
+  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact install command'
+office_enabled: false
+migration_checklist:
+- item: 'Pilot: one real idea-generation task passes its declared gates'
+  status: pending
+- item: Template wired with construction notes and token conformance
+  status: pending
+- item: Vertical skill contract updated to request Office output
+  status: pending
+- item: Companion summary and degraded fallback exercised
+  status: pending
+- item: Benchmark tasks derived from the vertical workflow pass reference checks
+  status: pending
+updated_at: '2026-11-23T00:00:00Z'

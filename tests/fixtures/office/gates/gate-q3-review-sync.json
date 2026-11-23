@@ -1,0 +1,11 @@
+{
+  "gate": "Q3",
+  "comments": 1,
+  "shape_markups": 1,
+  "markups_advisory_only": true,
+  "trace_bindings": 5,
+  "trace_resolved": 5,
+  "sync_applied": true,
+  "sync_plan": 2,
+  "synced_is_current": true
+}

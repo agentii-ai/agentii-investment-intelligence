@@ -1,0 +1,14 @@
+{
+  "untrusted_text": [
+    "=HYPERLINK(\"http://evil.example\",\"click\")",
+    "+cmd|' /C calc'!A0",
+    "-2+3",
+    "@SUM(1,2)",
+    "normal label",
+    "Revenue (FY2026E)"
+  ],
+  "expected_sanitized_prefix": "'",
+  "external_link": "https://evil.example/data.csv",
+  "macro_fixture": "macro-enabled.xlsm",
+  "no_external_send": true
+}

@@ -1,0 +1,29 @@
+id: house-lbo
+version: 1.0.0
+kind: xlsx
+tokens_version: 1.2.0
+sheets:
+- Cover
+- Inputs
+- Sources & Uses
+- Debt Schedule
+- Returns
+- Sensitivity
+- Checks
+- Sources
+- Audit
+sections:
+- transaction
+- debt paydown
+- exit
+core_formulas:
+- Sources = Uses
+- Debt end = beginning - paydown
+- IRR = IRR(equity cash flows)
+checks:
+- Sources equal uses
+- Debt never negative
+- Exit equity positive
+source_note_convention: Financing terms carry lender/assumption rationale
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet values use named ranges; every
+  method change bumps the template version.

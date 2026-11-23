@@ -1,0 +1,49 @@
+id: trading-as-business
+display_name: Trading as Business
+profile_version: 1.0.0
+tier: V3
+current_output: Markdown trading-business review
+office_need: xlsx
+use_scenarios:
+- Export a P&L and cost review workbook
+- Model capacity and edge decay across strategies
+output_profile:
+  formats:
+  - xlsx
+  model_kinds:
+  - statement-export
+  - scenario-sensitivity
+  deck_kinds: []
+  data_surfaces:
+  - trade-ledger
+  - market-data
+  templates:
+  - house-statement-export
+  - house-scenario
+  gates:
+  - numeric-provenance
+  - formula-error
+  - hardcode
+  - checks-tie
+  - as-of
+  - office-compat
+  - structure
+  - source
+  - template
+  - manifest
+  - traceability
+  companion_summary: trading-as-business-summary.md
+  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact install command'
+office_enabled: false
+migration_checklist:
+- item: 'Pilot: one real trading-as-business task passes its declared gates'
+  status: pending
+- item: Template wired with construction notes and token conformance
+  status: pending
+- item: Vertical skill contract updated to request Office output
+  status: pending
+- item: Companion summary and degraded fallback exercised
+  status: pending
+- item: Benchmark tasks derived from the vertical workflow pass reference checks
+  status: pending
+updated_at: '2026-11-23T00:00:00Z'

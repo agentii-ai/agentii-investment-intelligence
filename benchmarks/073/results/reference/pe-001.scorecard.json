@@ -1,0 +1,45 @@
+{
+  "task_id": "pe-001",
+  "deterministic_checks": [
+    {
+      "id": "opens-without-repair",
+      "status": "pass",
+      "evidence": "openpyxl and ZIP both open the package"
+    },
+    {
+      "id": "zero-formula-errors",
+      "status": "pass",
+      "evidence": "0 errors"
+    },
+    {
+      "id": "checks-tie",
+      "status": "pass",
+      "evidence": "Checks sheet overall PASS"
+    },
+    {
+      "id": "no-pasted-model-values",
+      "status": "pass",
+      "evidence": "audit"
+    },
+    {
+      "id": "as-of-respected",
+      "status": "pass",
+      "evidence": "manifest as_of_gate"
+    },
+    {
+      "id": "native-charts",
+      "status": "pass",
+      "evidence": "not required for this task"
+    }
+  ],
+  "reviewer_scores": [],
+  "total": 100.0,
+  "cost": 0.0,
+  "time": 0.0,
+  "status": "pass",
+  "caveats": [
+    "Reference-only run; the full agent run is recorded separately."
+  ],
+  "cache_hit_rate": 0.0,
+  "turns": 0
+}

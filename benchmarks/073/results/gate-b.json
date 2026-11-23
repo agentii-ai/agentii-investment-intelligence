@@ -1,0 +1,17 @@
+{
+  "gate": "B",
+  "suite_valid": true,
+  "tasks": 119,
+  "pe": 58,
+  "ic": 61,
+  "native_chart_tasks": 103,
+  "data_rooms": 5,
+  "data_room_documents": 500,
+  "templates": 2,
+  "reference_checks": 6,
+  "reference_all_pass": true,
+  "cost_regression_status": "no_baseline",
+  "caveats": [
+    "Only the reference task was executed; the full agent run is recorded separately."
+  ]
+}

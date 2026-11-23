@@ -1,0 +1,195 @@
+{
+  "models-and-pitches-3-statement": {
+    "artifact": "models-and-pitches-3-statement.xlsx",
+    "ok": true,
+    "gates": {
+      "as-of": "pass",
+      "structure": "pass",
+      "numeric-provenance": "pass",
+      "formula-error": "pass",
+      "hardcode": "pass",
+      "checks-tie": "pass",
+      "chart": "pass",
+      "source": "pass",
+      "template": "pass",
+      "manifest": "pass",
+      "office-compat": "pass"
+    },
+    "manifest_ok": true
+  },
+  "quantitative-analysis": {
+    "artifact": "quantitative-analysis.xlsx",
+    "ok": true,
+    "gates": {
+      "as-of": "pass",
+      "structure": "pass",
+      "numeric-provenance": "pass",
+      "formula-error": "pass",
+      "hardcode": "pass",
+      "checks-tie": "pass",
+      "chart": "pass",
+      "source": "pass",
+      "template": "pass",
+      "manifest": "pass",
+      "office-compat": "pass"
+    },
+    "manifest_ok": true
+  },
+  "industry-analysis": {
+    "artifact": "industry-analysis.xlsx",
+    "ok": true,
+    "gates": {
+      "as-of": "pass",
+      "structure": "pass",
+      "numeric-provenance": "pass",
+      "formula-error": "pass",
+      "hardcode": "pass",
+      "checks-tie": "pass",
+      "chart": "pass",
+      "source": "pass",
+      "template": "pass",
+      "manifest": "pass",
+      "office-compat": "pass"
+    },
+    "manifest_ok": true
+  },
+  "business-intelligence": {
+    "artifact": "business-intelligence.xlsx",
+    "ok": true,
+    "gates": {
+      "as-of": "pass",
+      "structure": "pass",
+      "numeric-provenance": "pass",
+      "formula-error": "pass",
+      "hardcode": "pass",
+      "checks-tie": "pass",
+      "chart": "pass",
+      "source": "pass",
+      "template": "pass",
+      "manifest": "pass",
+      "office-compat": "pass"
+    },
+    "manifest_ok": true
+  },
+  "equity-research-core": {
+    "artifact": "equity-research-core.xlsx",
+    "ok": true,
+    "gates": {
+      "as-of": "pass",
+      "structure": "pass",
+      "numeric-provenance": "pass",
+      "formula-error": "pass",
+      "hardcode": "pass",
+      "checks-tie": "pass",
+      "chart": "pass",
+      "source": "pass",
+      "template": "pass",
+      "manifest": "pass",
+      "office-compat": "pass"
+    },
+    "manifest_ok": true
+  },
+  "bio-pharm": {
+    "artifact": "bio-pharm.xlsx",
+    "ok": true,
+    "gates": {
+      "as-of": "pass",
+      "structure": "pass",
+      "numeric-provenance": "pass",
+      "formula-error": "pass",
+      "hardcode": "pass",
+      "checks-tie": "pass",
+      "chart": "pass",
+      "source": "pass",
+      "template": "pass",
+      "manifest": "pass",
+      "office-compat": "pass"
+    },
+    "manifest_ok": true
+  },
+  "models-and-pitches-pitch-deck": {
+    "artifact": "models-and-pitches-pitch-deck.pptx",
+    "ok": true,
+    "gates": {
+      "structure": "pass",
+      "deck-argument": "pass",
+      "source": "pass",
+      "template": "pass",
+      "design-conformance": "pass",
+      "visual-render": "pass",
+      "number-consistency": "pass",
+      "traceability": "pass",
+      "manifest": "pass",
+      "office-compat": "pass"
+    },
+    "manifest_ok": true
+  },
+  "industry-analysis-deck": {
+    "artifact": "industry-analysis-deck.pptx",
+    "ok": true,
+    "gates": {
+      "structure": "pass",
+      "deck-argument": "pass",
+      "source": "pass",
+      "template": "pass",
+      "design-conformance": "pass",
+      "visual-render": "pass",
+      "number-consistency": "pass",
+      "traceability": "pass",
+      "manifest": "pass",
+      "office-compat": "pass"
+    },
+    "manifest_ok": true
+  },
+  "business-intelligence-deck": {
+    "artifact": "business-intelligence-deck.pptx",
+    "ok": true,
+    "gates": {
+      "structure": "pass",
+      "deck-argument": "pass",
+      "source": "pass",
+      "template": "pass",
+      "design-conformance": "pass",
+      "visual-render": "pass",
+      "number-consistency": "pass",
+      "traceability": "pass",
+      "manifest": "pass",
+      "office-compat": "pass"
+    },
+    "manifest_ok": true
+  },
+  "equity-research-core-deck": {
+    "artifact": "equity-research-core-deck.pptx",
+    "ok": true,
+    "gates": {
+      "structure": "pass",
+      "deck-argument": "pass",
+      "source": "pass",
+      "template": "pass",
+      "design-conformance": "pass",
+      "visual-render": "pass",
+      "number-consistency": "pass",
+      "traceability": "pass",
+      "manifest": "pass",
+      "office-compat": "pass"
+    },
+    "manifest_ok": true
+  },
+  "bio-pharm-deck": {
+    "artifact": "bio-pharm-deck.pptx",
+    "ok": true,
+    "gates": {
+      "structure": "pass",
+      "deck-argument": "pass",
+      "source": "pass",
+      "template": "pass",
+      "design-conformance": "pass",
+      "visual-render": "pass",
+      "number-consistency": "pass",
+      "traceability": "pass",
+      "manifest": "pass",
+      "office-compat": "pass"
+    },
+    "manifest_ok": true
+  }
+}

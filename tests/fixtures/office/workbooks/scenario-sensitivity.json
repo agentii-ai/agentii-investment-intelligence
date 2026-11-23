@@ -1,0 +1,236 @@
+{
+  "spec_version": "2.0",
+  "model_kind": "scenario-sensitivity",
+  "title": "Sample Co \u2014 Scenario and Sensitivity",
+  "primary_ticker": "SMPL",
+  "as_of_date": "2026-06-30",
+  "as_of_cutoff": "2026-06-30",
+  "currency": "USD",
+  "units": "usd_millions",
+  "template": {
+    "id": "house-scenario",
+    "version": "1.0.0"
+  },
+  "sheets": [
+    {
+      "name": "Cover",
+      "role": "cover",
+      "rows": [
+        {
+          "label": "Model",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Inputs",
+      "role": "inputs",
+      "rows": [
+        {
+          "label": "Input",
+          "kind": "header"
+        },
+        {
+          "label": "Value",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Scenarios",
+      "role": "calculation",
+      "rows": [
+        {
+          "label": "Base revenue",
+          "kind": "item"
+        },
+        {
+          "label": "Base EBITDA",
+          "kind": "item"
+        },
+        {
+          "label": "Bull EBITDA",
+          "kind": "item"
+        },
+        {
+          "label": "Bear EBITDA",
+          "kind": "item"
+        }
+      ]
+    },
+    {
+      "name": "Checks",
+      "role": "checks",
+      "rows": [
+        {
+          "label": "Check",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Sources",
+      "role": "sources",
+      "rows": [
+        {
+          "label": "Source",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Audit",
+      "role": "audit",
+      "rows": [
+        {
+          "label": "Audit",
+          "kind": "header"
+        }
+      ]
+    }
+  ],
+  "named_ranges": {
+    "rev": "Inputs!$B$2",
+    "margin": "Inputs!$B$3",
+    "bull": "Inputs!$B$4",
+    "bear": "Inputs!$B$5"
+  },
+  "input_cells": [
+    {
+      "cell_ref": "Inputs!$B$2",
+      "label": "Base revenue",
+      "value": 500.0,
+      "unit": "usd_millions",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst base case"
+    },
+    {
+      "cell_ref": "Inputs!$B$3",
+      "label": "EBITDA margin",
+      "value": 0.2,
+      "unit": "percentage",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst base case"
+    },
+    {
+      "cell_ref": "Inputs!$B$4",
+      "label": "Bull delta",
+      "value": 0.1,
+      "unit": "percentage",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst base case"
+    },
+    {
+      "cell_ref": "Inputs!$B$5",
+      "label": "Bear delta",
+      "value": -0.1,
+      "unit": "percentage",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst base case"
+    }
+  ],
+  "formula_cells": [
+    {
+      "cell_ref": "Scenarios!$B$2",
+      "formula": "=Inputs!$B$2",
+      "category": "projection"
+    },
+    {
+      "cell_ref": "Scenarios!$B$3",
+      "formula": "=Scenarios!$B$2*Inputs!$B$3",
+      "category": "margin"
+    },
+    {
+      "cell_ref": "Scenarios!$B$4",
+      "formula": "=Scenarios!$B$3*(1+Inputs!$B$4)",
+      "category": "sensitivity"
+    },
+    {
+      "cell_ref": "Scenarios!$B$5",
+      "formula": "=Scenarios!$B$3*(1+Inputs!$B$5)",
+      "category": "sensitivity"
+    }
+  ],
+  "sensitivity_tables": [
+    {
+      "sheet": "Scenarios",
+      "anchor_cell": "D10",
+      "row_input": "Revenue",
+      "column_input": "Margin",
+      "row_values": [
+        450.0,
+        500.0,
+        550.0
+      ],
+      "column_values": [
+        0.18,
+        0.2,
+        0.22
+      ],
+      "target_formula": "={row}*{col}"
+    }
+  ],
+  "checks": [
+    {
+      "id": "order",
+      "label": "Bull above bear",
+      "formula": "=Scenarios!$B$4>Scenarios!$B$5",
+      "severity": "critical"
+    }
+  ],
+  "formatting": {
+    "currency_format": "#,##0.0",
+    "percent_format": "0.0%",
+    "multiple_format": "0.0\"x\"",
+    "zero_format": "0.0",
+    "negative_style": "parentheses",
+    "font": "Arial",
+    "colors": {
+      "input": "#0000FF",
+      "formula": "#000000",
+      "cross_sheet": "#008000",
+      "external": "#FF0000",
+      "warning": "#FFC000"
+    },
+    "header_fill": "#1E2A4A",
+    "unit_in_header": true,
+    "year_as_text": true
+  },
+  "source_register": [
+    {
+      "id": "src-10k",
+      "source": "SMPL 10-K FY2025",
+      "citation_url": "https://example.com/smpl-10k",
+      "as_of": "2025-12-31",
+      "publication_date": "2026-02-20",
+      "classification": "filing"
+    }
+  ],
+  "companion_summary": {
+    "path": "SMPL-scenario-sensitivity-summary.md",
+    "required_sections": [
+      "what_was_built",
+      "checks_run",
+      "assumptions",
+      "source_coverage",
+      "unresolved_warnings",
+      "file_paths"
+    ]
+  },
+  "audit_attestation": {
+    "required": true,
+    "rules_version": "1.0"
+  },
+  "construction_notes": [
+    {
+      "schedule": "core",
+      "method": "driver-based projection",
+      "rationale": "auditable single-driver method"
+    }
+  ],
+  "construction_notes_status": "supplied"
+}

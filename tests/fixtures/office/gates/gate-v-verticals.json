@@ -1,0 +1,14 @@
+{
+  "gate": "V",
+  "pilots": 11,
+  "all_pilots_pass": true,
+  "enabled_verticals": [
+    "bio-pharm",
+    "business-intelligence",
+    "equity-research-core",
+    "industry-analysis",
+    "models-and-pitches",
+    "quantitative-analysis"
+  ],
+  "profiles": 14
+}

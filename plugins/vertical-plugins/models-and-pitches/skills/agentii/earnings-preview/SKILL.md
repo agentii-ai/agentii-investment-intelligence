@@ -31,16 +31,16 @@ Run canonical pre-flight per `contracts/preflight.md`.
 Run the canonical pre-flight sequence — MCP health probe, ticker resolution, workspace
 `style.md` override, memory load, and coverage check. See `contracts/preflight.md`.
 
-**Office dependency probe (FR-043)** — this skill produces `.pptx` via `Bash` + `python-pptx`:
+**Office dependency probe (FR-043)** — this skill produces `.pptx` via the shared Office kernel (`scripts/office_cli.py build-pptx`):
 
 1. **Live Office session?** If `mcp__office__*` tools are present (Cowork), drive the live
    document instead of headless Python.
-2. **Python library**: `Bash: python3 -c "import pptx"` — if exit ≠ 0, fall back to `.md`
+2. **Python library**: `Bash: python scripts/office_cli.py deps --json` — if `python-pptx` is missing, fall back to `.md`
    slide spec with `data_availability: degraded` + `python_pptx_missing: true`.
 3. **LibreOffice**: `Bash: which soffice` for structural validation and PDF export.
 
 If the Python library is absent, report the exact remediation (install the
-python-pptx package) and produce the `.md` degraded fallback per
+shared Office kernel) and produce the `.md` degraded fallback per
 `contracts/office-tooling.md`.
 
 Include the `X-Agentii-Trace` header on every tool call per `contracts/x-agentii-trace-header.md` — carry the `_run_id` from your first tool result and name yourself (and your parent, if you were spawned).
@@ -101,7 +101,7 @@ period_role='guidance')`, projected `target_period_id`, leading. Narrow large se
 **Inputs** → **Build** → **Validate** → **Output** → **Next**
 
 1. **Inputs**: resolved ticker + earnings calendar, consensus estimates, and trailing XBRL facts (`search_earnings_calendar`, `search_xbrl_facts`, `search_companies`, `get_company_profile`).
-2. **Build**: write a self-contained Python script using `python-pptx` that creates the 4–6 slide `.pptx` deck per `## Output Structure`. Execute via `Bash: python3 script.py`. Verify the `.pptx` file exists. If `python-pptx` is absent, fall back to `.md` slide spec per `contracts/office-tooling.md`.
+2. **Build**: resolve the slide plan and run `Bash: python scripts/office_cli.py build-pptx --spec {ticker}/deck.json --out {ticker}/{YYYY-MM-DD_HHMM}_{kind}_{affix}.pptx --model {ticker}/model.xlsx`. The shared kernel owns the theme, native objects, notes traces, render QC and the manifest; do not write python-pptx formatting code in this skill. Exit 2 or 4 returns the exact remediation; fall back to the `.md` slide spec only when the kernel cannot run.
 3. **Validate**: run the `## Validation Gates` below.
 4. **Output**: write the artifact path per `## Output File`.
 5. **Next**: append to `agentii.md`; hand off to a downstream pitch/review skill if requested.
@@ -126,7 +126,7 @@ rule for price targets are in `references/disclaimer.md`.**
 
 ## Output File
 
-Primary deliverable: `{ticker}/{YYYY-MM-DD_HHMM}_earnings-preview_{affix}.pptx` — real PowerPoint binary via `Bash` + `python-pptx` per `contracts/office-tooling.md`. Degraded fallback: `{ticker}/{YYYY-MM-DD_HHMM}_earnings-preview_{affix}.md` when `python-pptx` is absent (FR-044).
+Primary deliverable: `{ticker}/{YYYY-MM-DD_HHMM}_earnings-preview_{affix}.pptx` — native PowerPoint binary via the shared Office kernel (`scripts/office_cli.py build-pptx`) per `contracts/office-tooling.md`. Degraded fallback: `{ticker}/{YYYY-MM-DD_HHMM}_earnings-preview_{affix}.md` when `python-pptx` is absent (FR-044).
 
 ## Output Structure
 

@@ -50,3 +50,6 @@ Thumbs.db
 # paths are ignored — .claude/settings.json and agents/ stay committable.
 .claude/skills/
 .claude/commands/
+
+# Spec 073 Office kernel runtime quarantine
+.office/

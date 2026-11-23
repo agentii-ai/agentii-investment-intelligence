@@ -1,0 +1,107 @@
+registry_version: '1.0'
+generated_at: '2026-11-23T00:00:00Z'
+profiles:
+- id: models-and-pitches
+  display_name: Models and Pitches
+  tier: V0
+  office_need: both
+  formats:
+  - xlsx
+  - pptx
+  office_enabled: true
+- id: quantitative-analysis
+  display_name: Quantitative Analysis
+  tier: V1
+  office_need: xlsx
+  formats:
+  - xlsx
+  office_enabled: true
+- id: industry-analysis
+  display_name: Industry Analysis
+  tier: V1
+  office_need: both
+  formats:
+  - xlsx
+  - pptx
+  office_enabled: true
+- id: business-intelligence
+  display_name: Business Intelligence
+  tier: V1
+  office_need: both
+  formats:
+  - xlsx
+  - pptx
+  office_enabled: true
+- id: equity-research-core
+  display_name: Equity Research Core
+  tier: V1
+  office_need: both
+  formats:
+  - xlsx
+  - pptx
+  office_enabled: true
+- id: bio-pharm
+  display_name: Bio-Pharma
+  tier: V1
+  office_need: both
+  formats:
+  - xlsx
+  - pptx
+  office_enabled: true
+- id: portfolio-strategy
+  display_name: Portfolio Strategy
+  tier: V2
+  office_need: xlsx
+  formats:
+  - xlsx
+  office_enabled: false
+- id: options-derivatives
+  display_name: Options and Derivatives
+  tier: V2
+  office_need: xlsx
+  formats:
+  - xlsx
+  office_enabled: false
+- id: macro-strategy
+  display_name: Macro Strategy
+  tier: V2
+  office_need: xlsx
+  formats:
+  - xlsx
+  office_enabled: false
+- id: idea-generation
+  display_name: Idea Generation
+  tier: V2
+  office_need: xlsx
+  formats:
+  - xlsx
+  office_enabled: false
+- id: technical-analysis
+  display_name: Technical Analysis
+  tier: V3
+  office_need: xlsx
+  formats:
+  - xlsx
+  office_enabled: false
+- id: risk-and-psychology
+  display_name: Risk and Psychology
+  tier: V3
+  office_need: xlsx
+  formats:
+  - xlsx
+  office_enabled: false
+- id: trading-as-business
+  display_name: Trading as Business
+  tier: V3
+  office_need: xlsx
+  formats:
+  - xlsx
+  office_enabled: false
+- id: scenarios
+  display_name: Scenarios (Orchestration)
+  tier: meta
+  office_need: none
+  formats:
+  - xlsx
+  - pptx
+  office_enabled: false

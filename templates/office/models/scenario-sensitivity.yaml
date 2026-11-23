@@ -1,0 +1,24 @@
+id: house-scenario-sensitivity
+version: 1.0.0
+kind: xlsx
+tokens_version: 1.2.0
+sheets:
+- Cover
+- Inputs
+- Scenario Cases
+- Sensitivity
+- Checks
+- Sources
+- Audit
+sections:
+- case selector
+- sensitivity grid
+core_formulas:
+- Case value = base*(1+delta)
+- Center = base case
+checks:
+- Center ties to base
+- Ordering bull > base > bear
+source_note_convention: Each delta carries an assumption rationale
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet values use named ranges; every
+  method change bumps the template version.

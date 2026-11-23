@@ -1,0 +1,10 @@
+{
+  "gate": "Q",
+  "occurrences_planned": 11,
+  "applied": true,
+  "number_consistency": "pass",
+  "visual_render": "pass",
+  "design_conformance": "pass",
+  "structure_ok": true,
+  "derived_issues": []
+}

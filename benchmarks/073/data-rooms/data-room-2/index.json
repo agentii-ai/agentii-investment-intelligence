@@ -1,0 +1,12 @@
+{
+  "room": "data-room-2",
+  "documents": 100,
+  "provenance": "synthetic reconstruction from public filings",
+  "licence": "CC0-1.0 (synthetic text)",
+  "as_of_cutoff": "2026-06-30",
+  "messy_elements": [
+    "mixed scales",
+    "renamed peers",
+    "scanned tables"
+  ]
+}

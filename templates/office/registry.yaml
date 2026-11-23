@@ -1,0 +1,285 @@
+registry_version: '1.0'
+tokens_version: 1.2.0
+updated_at: '2026-11-23T00:00:00Z'
+templates:
+- id: house-3statement
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: models-and-pitches
+  tokens_version: 1.2.0
+  path: templates/office/models/house-3statement.xlsx
+  gates: &id001
+  - as-of
+  - structure
+  - numeric-provenance
+  - formula-error
+  - hardcode
+  - checks-tie
+  - chart
+  - source
+  - template
+  - manifest
+  - office-compat
+  status: active
+  description: Three-statement house model
+- id: house-dcf
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: models-and-pitches
+  tokens_version: 1.2.0
+  path: templates/office/models/house-dcf.xlsx
+  gates: *id001
+  status: active
+  description: DCF house model
+- id: house-comps
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: models-and-pitches
+  tokens_version: 1.2.0
+  path: templates/office/models/house-comps.xlsx
+  gates: *id001
+  status: active
+  description: Comparable companies house model
+- id: house-lbo
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: models-and-pitches
+  tokens_version: 1.2.0
+  path: templates/office/models/house-lbo.xlsx
+  gates: *id001
+  status: active
+  description: LBO house model
+- id: house-sotp
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: models-and-pitches
+  tokens_version: 1.2.0
+  path: templates/office/models/house-sotp.xlsx
+  gates: *id001
+  status: active
+  description: Sum-of-the-parts house model
+- id: house-statement-export
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: quantitative-analysis
+  tokens_version: 1.2.0
+  path: templates/office/models/house-statement-export.xlsx
+  gates: *id001
+  status: active
+  description: Statement export house model
+- id: house-scenario
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: quantitative-analysis
+  tokens_version: 1.2.0
+  path: templates/office/models/house-scenario.xlsx
+  gates: *id001
+  status: active
+  description: Scenario and sensitivity house model
+- id: house-research-deck
+  version: 1.0.0
+  kind: pptx
+  owner: agentii
+  vertical: equity-research-core
+  tokens_version: 1.2.0
+  path: templates/office/decks/house-research-deck.pptx
+  gates: &id002
+  - structure
+  - deck-argument
+  - source
+  - template
+  - design-conformance
+  - visual-render
+  - number-consistency
+  - traceability
+  - manifest
+  - office-compat
+  status: active
+  description: Research deck house template
+- id: house-pitch-deck
+  version: 1.0.0
+  kind: pptx
+  owner: agentii
+  vertical: models-and-pitches
+  tokens_version: 1.2.0
+  path: templates/office/decks/house-pitch-deck.pptx
+  gates: *id002
+  status: active
+  description: Pitch deck house template
+- id: house-ic-deck
+  version: 1.0.0
+  kind: pptx
+  owner: agentii
+  vertical: equity-research-core
+  tokens_version: 1.2.0
+  path: templates/office/decks/house-ic-deck.pptx
+  gates: *id002
+  status: active
+  description: IC/board deck house template
+- id: house-sector-deck
+  version: 1.0.0
+  kind: pptx
+  owner: agentii
+  vertical: industry-analysis
+  tokens_version: 1.2.0
+  path: templates/office/decks/house-sector-deck.pptx
+  gates: *id002
+  status: active
+  description: Sector overview deck house template
+- id: house-valuation-deck
+  version: 1.0.0
+  kind: pptx
+  owner: agentii
+  vertical: models-and-pitches
+  tokens_version: 1.2.0
+  path: templates/office/decks/house-valuation-deck.pptx
+  gates: *id002
+  status: active
+  description: Valuation deck house template
+- id: vertical-bio-pharm-catalyst
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/models/vertical-bio-pharm-catalyst.xlsx
+  gates: *id001
+  status: planned
+  description: Planned bespoke vertical workbook template
+- id: vertical-bi-kpi
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/models/vertical-bi-kpi.xlsx
+  gates: *id001
+  status: planned
+  description: Planned bespoke vertical workbook template
+- id: vertical-industry-peer
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/models/vertical-industry-peer.xlsx
+  gates: *id001
+  status: planned
+  description: Planned bespoke vertical workbook template
+- id: vertical-equity-pl
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/models/vertical-equity-pl.xlsx
+  gates: *id001
+  status: planned
+  description: Planned bespoke vertical workbook template
+- id: vertical-portfolio-exposure
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/models/vertical-portfolio-exposure.xlsx
+  gates: *id001
+  status: planned
+  description: Planned bespoke vertical workbook template
+- id: vertical-options-payoff
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/models/vertical-options-payoff.xlsx
+  gates: *id001
+  status: planned
+  description: Planned bespoke vertical workbook template
+- id: vertical-macro-scenario
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/models/vertical-macro-scenario.xlsx
+  gates: *id001
+  status: planned
+  description: Planned bespoke vertical workbook template
+- id: vertical-idea-screen
+  version: 1.0.0
+  kind: xlsx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/models/vertical-idea-screen.xlsx
+  gates: *id001
+  status: planned
+  description: Planned bespoke vertical workbook template
+- id: vertical-bio-pharm-deck
+  version: 1.0.0
+  kind: pptx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/decks/vertical-bio-pharm-deck.pptx
+  gates: *id002
+  status: planned
+  description: Planned bespoke vertical deck template
+- id: vertical-bi-deck
+  version: 1.0.0
+  kind: pptx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/decks/vertical-bi-deck.pptx
+  gates: *id002
+  status: planned
+  description: Planned bespoke vertical deck template
+- id: vertical-industry-deck
+  version: 1.0.0
+  kind: pptx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/decks/vertical-industry-deck.pptx
+  gates: *id002
+  status: planned
+  description: Planned bespoke vertical deck template
+- id: vertical-earnings-deck
+  version: 1.0.0
+  kind: pptx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/decks/vertical-earnings-deck.pptx
+  gates: *id002
+  status: planned
+  description: Planned bespoke vertical deck template
+- id: house-deck
+  version: 1.0.0
+  kind: pptx
+  owner: agentii
+  vertical: multi
+  tokens_version: 1.2.0
+  path: templates/office/deck-house.pptx
+  gates:
+  - structure
+  - deck-argument
+  - source
+  - template
+  - design-conformance
+  - visual-render
+  - number-consistency
+  - traceability
+  - manifest
+  - office-compat
+  status: active
+  description: Token-generated house deck (theme/master from design-tokens v1.2.0)

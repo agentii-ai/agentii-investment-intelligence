@@ -472,3 +472,43 @@ See [`LICENSE`](./LICENSE) for the software licence and [`NOTICE`](./NOTICE) for
 Apache License 2.0 © agentii-ai. See [`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE).
 
 This package includes skills ported and optimized from [`anthropics/financial-services`](https://github.com/anthropics/financial-services) (Apache 2.0). Methodology bodies stay byte-stable from upstream; data-source blocks and tool calls are replaced with agentii-native equivalents.
+
+---
+
+## Office kernel (spec 073)
+
+Editable, auditable `.xlsx` and native `.pptx` are produced by a deterministic kernel,
+not by per-skill formatting code. Skills resolve a declarative spec; the kernel owns
+formatting, charts, recalculation, audit, render QC and the provenance manifest.
+
+```bash
+python scripts/office_cli.py deps --json
+python scripts/office_cli.py build-xlsx --spec model.json --out model.xlsx
+python scripts/office_cli.py audit-xlsx --path model.xlsx --json
+python scripts/office_cli.py update-xlsx --path model.xlsx --patch patch.json --out v2.xlsx --approve
+python scripts/office_cli.py build-pptx --spec deck.json --out deck.pptx --model model.xlsx
+python scripts/office_cli.py refresh-pptx --path deck.pptx --mapping mapping.json --out v2.pptx --approve
+python scripts/office_cli.py sync-pptx --deck deck.pptx --model model.xlsx --approve
+python scripts/office_cli.py check-pptx --path deck.pptx --comments --render-dir render/
+python scripts/office_cli.py profiles validate --json
+python scripts/office_cli.py benchmark validate --suite suite.json --json
+```
+
+- **Contracts**: `contracts/workbook-spec.schema.json`, `deck-spec.schema.json`,
+  `office-manifest.schema.json`, `design-tokens.schema.json`,
+  `vertical-profile.schema.json`, `benchmark.schema.json` (byte-identical to
+  `specs/073-financial-xlsx-pptx/contracts/`).
+- **Design**: one token source with 072. PPTX uses the 4/3 mapping on a 13.333 × 7.5 in
+  canvas; firm-brand mode reads `templates/design-tokens.firm.json`.
+- **Vertical readiness**: 14 profiles under `plugins/vertical-plugins/office-profiles/`;
+  V0/V1 verticals are enabled only after their declared-format pilots pass.
+- **Benchmark**: 119 workflow-derived tasks (58 PE, 61 IC), 5 synthetic data rooms,
+  2 firm templates, deterministic checks + blind rubric. `benchmarks/073/results/`.
+- **Manifests**: every delivered artifact has `<artifact>.manifest.json` with hashes,
+  as-of gate, recalc, render, QC and gate history. A stale hash blocks delivery.
+- **Model→deck handoff**: the delivered workbook carries the recalculated cached values
+  injected at the XML level (`fullCalcOnLoad`), and a bounded `<model>.values.json` is the
+  fallback for readers that still see `None`. A deck chart or `sync-pptx` therefore reads a
+  just-built model directly. Deck render evidence persists in `<deck>.render/`.
+
+Degraded modes fail loudly: exit 2 prints the exact install command and claims no file.

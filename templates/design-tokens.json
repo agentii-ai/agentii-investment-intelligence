@@ -1,0 +1,127 @@
+{
+  "version": "1.2.0",
+  "font": {
+    "body": "Georgia, 'Times New Roman', serif",
+    "mono": "'Courier New', 'Courier', monospace",
+    "base_pt": 11,
+    "major": "Georgia",
+    "minor": "Courier New"
+  },
+  "color": {
+    "primary": "#dcaf3e",
+    "accent": "#1e2a4a",
+    "primary_foreground": "#080b14",
+    "accent_foreground": "#f0ede3",
+    "rule": "#3D5080",
+    "muted": "#6B6880",
+    "muted_on_dark": "#B5B0A5",
+    "paper": "#FAF8F4",
+    "paper_tint": "#F4F1EA",
+    "body_text": "#4A4760",
+    "table_rule": "#D8D4C8",
+    "positive": "#2E7D5B",
+    "negative": "#B03A2E",
+    "nav": "#1e2a4a",
+    "canvas": "#FFFFFF"
+  },
+  "spacing": {
+    "page_pad_top_mm": 16,
+    "page_pad_side_mm": 15,
+    "column_gutter_mm": 6,
+    "section_gap_mm": 4
+  },
+  "type_scale": {
+    "cover_title_pt": 26,
+    "cover_lede_pt": 12,
+    "h1_pt": 20,
+    "h2_pt": 14,
+    "h3_pt": 12,
+    "body_pt": 11,
+    "table_pt": 9.5,
+    "caption_pt": 8.5,
+    "label_pt": 7
+  },
+  "deck": {
+    "slide_width_pt": 720,
+    "slide_height_pt": 405,
+    "title_pt": 22,
+    "body_pt": 11,
+    "label_pt": 7.5,
+    "margin_pt": 28,
+    "roles": {
+      "nav_label_pt": 9,
+      "cover_title_pt": 44,
+      "cover_subtitle_pt": 18,
+      "cover_kicker_pt": 10,
+      "cover_badge_pt": 9,
+      "cover_wordmark_pt": 12,
+      "cover_company_pt": 10,
+      "cover_tickers_pt": 9,
+      "cover_dateline_pt": 9,
+      "cover_compliance_pt": 7.5,
+      "cover_contact_pt": 8.5,
+      "exec_governing_pt": 22,
+      "pillar_title_pt": 14,
+      "pillar_body_pt": 10,
+      "pillar_ref_pt": 8,
+      "divider_number_pt": 100,
+      "divider_title_pt": 30,
+      "table_body_pt": 9.5,
+      "table_header_pt": 9.5,
+      "caption_pt": 8.5,
+      "footer_pt": 7.5,
+      "appendix_h2_pt": 14,
+      "appendix_body_pt": 10,
+      "disclaimer_body_pt": 8.5,
+      "disclaimer_h2_pt": 12,
+      "takeaway_pt": 22
+    },
+    "spacing": {
+      "slide_pad_top_pt": 30,
+      "slide_pad_side_pt": 48,
+      "slide_pad_bottom_pt": 24,
+      "nav_gap_pt": 12,
+      "nav_rule_gap_pt": 4,
+      "title_gap_pt": 14,
+      "takeaway_gap_pt": 10,
+      "figure_gap_pt": 12,
+      "footer_gap_pt": 8,
+      "cover_pad_top_pt": 60,
+      "cover_pad_side_pt": 64
+    }
+  },
+  "pptx": {
+    "scale": 1.333333,
+    "slide_width_in": 13.333,
+    "slide_height_in": 7.5,
+    "width_pt": 960,
+    "height_pt": 540,
+    "emu_per_pt": 12700,
+    "theme_color_slots": {
+      "accent1": "#dcaf3e",
+      "accent2": "#1e2a4a",
+      "dk1": "#080b14",
+      "dk2": "#4A4760",
+      "lt1": "#FFFFFF",
+      "lt2": "#F4F1EA",
+      "hyperlink": "#3D5080",
+      "followed_hyperlink": "#6B6880"
+    },
+    "font_substitutions": {
+      "Georgia": "Times New Roman",
+      "'Times New Roman'": "Times New Roman",
+      "'Courier New'": "Courier New",
+      "Courier New": "Courier New"
+    },
+    "chart_palette": [
+      "#dcaf3e",
+      "#1e2a4a",
+      "#7A8CA8",
+      "#8C6D31",
+      "#4A5A7A",
+      "#B08D57",
+      "#2F3E5C",
+      "#6B6880"
+    ]
+  }
+}

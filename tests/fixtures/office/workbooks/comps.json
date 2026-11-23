@@ -1,0 +1,220 @@
+{
+  "spec_version": "2.0",
+  "model_kind": "comps",
+  "title": "Sample Co \u2014 Trading Comps",
+  "primary_ticker": "SMPL",
+  "as_of_date": "2026-06-30",
+  "as_of_cutoff": "2026-06-30",
+  "currency": "USD",
+  "units": "usd_millions",
+  "template": {
+    "id": "house-comps",
+    "version": "1.0.0"
+  },
+  "sheets": [
+    {
+      "name": "Cover",
+      "role": "cover",
+      "rows": [
+        {
+          "label": "Model",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Inputs",
+      "role": "inputs",
+      "rows": [
+        {
+          "label": "Input",
+          "kind": "header"
+        },
+        {
+          "label": "Value",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Comps",
+      "role": "calculation",
+      "rows": [
+        {
+          "label": "Peer A EV/EBITDA",
+          "kind": "item"
+        },
+        {
+          "label": "Peer B EV/EBITDA",
+          "kind": "item"
+        },
+        {
+          "label": "Median multiple",
+          "kind": "subtotal"
+        },
+        {
+          "label": "Implied EV",
+          "kind": "total"
+        }
+      ]
+    },
+    {
+      "name": "Checks",
+      "role": "checks",
+      "rows": [
+        {
+          "label": "Check",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Sources",
+      "role": "sources",
+      "rows": [
+        {
+          "label": "Source",
+          "kind": "header"
+        }
+      ]
+    },
+    {
+      "name": "Audit",
+      "role": "audit",
+      "rows": [
+        {
+          "label": "Audit",
+          "kind": "header"
+        }
+      ]
+    }
+  ],
+  "named_ranges": {
+    "ebitda": "Inputs!$B$2",
+    "pa": "Inputs!$B$3",
+    "pb": "Inputs!$B$4"
+  },
+  "input_cells": [
+    {
+      "cell_ref": "Inputs!$B$2",
+      "label": "EBITDA FY2026E",
+      "value": 250.0,
+      "unit": "usd_millions",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst base case"
+    },
+    {
+      "cell_ref": "Inputs!$B$3",
+      "label": "Peer A EV/EBITDA",
+      "value": 9.0,
+      "unit": "multiple",
+      "classification": "market_data",
+      "origin": "extraction",
+      "source_id": "src-10k",
+      "verification": {
+        "source": "SMPL 10-K FY2025",
+        "page_or_cell": "p.42",
+        "extractor": "pipeline:sec-xbrl",
+        "verified_at": "2026-06-28T10:00:00Z"
+      }
+    },
+    {
+      "cell_ref": "Inputs!$B$4",
+      "label": "Peer B EV/EBITDA",
+      "value": 11.0,
+      "unit": "multiple",
+      "classification": "market_data",
+      "origin": "extraction",
+      "source_id": "src-10k",
+      "verification": {
+        "source": "SMPL 10-K FY2025",
+        "page_or_cell": "p.42",
+        "extractor": "pipeline:sec-xbrl",
+        "verified_at": "2026-06-28T10:00:00Z"
+      }
+    }
+  ],
+  "formula_cells": [
+    {
+      "cell_ref": "Comps!$B$2",
+      "formula": "=Inputs!$B$3",
+      "category": "comp_multiple"
+    },
+    {
+      "cell_ref": "Comps!$B$3",
+      "formula": "=Inputs!$B$4",
+      "category": "comp_multiple"
+    },
+    {
+      "cell_ref": "Comps!$B$4",
+      "formula": "=MEDIAN(Comps!$B$2:Comps!$B$3)",
+      "category": "ratio"
+    },
+    {
+      "cell_ref": "Comps!$B$5",
+      "formula": "=Comps!$B$4*Inputs!$B$2",
+      "category": "subtotal"
+    }
+  ],
+  "sensitivity_tables": [],
+  "checks": [
+    {
+      "id": "range",
+      "label": "Median inside peer range",
+      "formula": "=AND(Comps!$B$4>=Comps!$B$2,Comps!$B$4<=Comps!$B$3)",
+      "severity": "critical"
+    }
+  ],
+  "formatting": {
+    "currency_format": "#,##0.0",
+    "percent_format": "0.0%",
+    "multiple_format": "0.0\"x\"",
+    "zero_format": "0.0",
+    "negative_style": "parentheses",
+    "font": "Arial",
+    "colors": {
+      "input": "#0000FF",
+      "formula": "#000000",
+      "cross_sheet": "#008000",
+      "external": "#FF0000",
+      "warning": "#FFC000"
+    },
+    "header_fill": "#1E2A4A",
+    "unit_in_header": true,
+    "year_as_text": true
+  },
+  "source_register": [
+    {
+      "id": "src-10k",
+      "source": "SMPL 10-K FY2025",
+      "citation_url": "https://example.com/smpl-10k",
+      "as_of": "2025-12-31",
+      "publication_date": "2026-02-20",
+      "classification": "filing"
+    }
+  ],
+  "companion_summary": {
+    "path": "SMPL-comps-summary.md",
+    "required_sections": [
+      "what_was_built",
+      "checks_run",
+      "assumptions",
+      "source_coverage",
+      "unresolved_warnings",
+      "file_paths"
+    ]
+  },
+  "audit_attestation": {
+    "required": true,
+    "rules_version": "1.0"
+  },
+  "construction_notes": [
+    {
+      "schedule": "core",
+      "method": "driver-based projection",
+      "rationale": "auditable single-driver method"
+    }
+  ],
+  "construction_notes_status": "supplied"
+}

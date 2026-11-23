@@ -1,7 +1,7 @@
 ---
 name: xlsx-financials
 multi_ticker_semantics: single_target
-description: Produce formatted .xlsx financial statement workbooks from XBRL statement data. Uses Bash + openpyxl (Python) following Anthropic FSI xlsx-author conventions for professional Excel output with calculation arc cross-validation.
+description: Produce formatted .xlsx financial statement workbooks from XBRL statement data. Uses the shared Office kernel (`scripts/office_cli.py build-xlsx`) for professional, auditable Excel output with live formulas, checks and a manifest.
 temporal_scope:
  default_quarters: 4
  max_quarters: 12
@@ -62,7 +62,7 @@ Default: latest fiscal year (max 12). Users can request specific fiscal years fo
 - `get_statement_structure`: fetches hierarchical concept tree with `order_in_parent`
 - `search_xbrl_facts`: fallback for individual concept values
 - `list_xbrl_concepts`: concept discovery when structure tree is unavailable
-- **Excel generation**: uses `Bash` to execute a Python script with `openpyxl` (following Anthropic FSI xlsx-author conventions)
+- **Excel generation**: uses the shared Office kernel (`scripts/office_cli.py build-xlsx`); formatting, charts, audit and recalc are kernel-owned
 
 ### Protocol
 
@@ -73,7 +73,7 @@ Step-by-step execution detail is in `references/methodology.md`.
 **Inputs** → **Build** → **Validate** → **Output** → **Next**
 
 1. **Inputs**: resolved ticker + structured facts (`search_xbrl_facts`, `get_company_financials`) and any filing pages from the three-layer protocol.
-2. **Build**: write a self-contained Python script using `openpyxl` that creates the workbook per `## Output Structure`; execute via `Bash: python3 script.py`; verify the `.xlsx` exists at the output path. If `import openpyxl` fails, fall back to the `.md` summary with `data_availability: degraded` (see `contracts/office-tooling.md`).
+2. **Build**: resolve the workbook spec (sheets, inputs with provenance, live formulas, checks, sources) and run `Bash: python scripts/office_cli.py build-xlsx --spec {ticker}/spec.json --out {ticker}/{YYYY-MM-DD_HHMM}_{kind}_{affix}.xlsx`. The shared kernel owns openpyxl formatting, charts, recalculation, audit and the manifest; do not write formatting code in this skill. Exit 2 (missing dependency) or 4 (blocking gate) returns the exact remediation; fall back to the `.md` summary with `data_availability: degraded` only when the kernel cannot run.
 3. **Validate**: run the calculation-arc cross-check in the workbook Checks tab and the `## Validation Gates` below.
 4. **Output**: write the artifact path per `## Output File`.
 5. **Next**: append to `agentii.md`; hand off to a downstream pitch/review skill if requested.

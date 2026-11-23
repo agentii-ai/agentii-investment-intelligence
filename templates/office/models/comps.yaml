@@ -1,0 +1,28 @@
+id: house-comps
+version: 1.0.0
+kind: xlsx
+tokens_version: 1.2.0
+sheets:
+- Cover
+- Inputs
+- Peer Set
+- Multiples
+- Valuation
+- Checks
+- Sources
+- Audit
+sections:
+- peer selection
+- multiple calculation
+- valuation application
+core_formulas:
+- EV = market cap + net debt
+- Multiple = EV/EBITDA
+- Implied EV = multiple*metric
+checks:
+- Median inside peer range
+- Peer count >= 3
+- Currency and date aligned
+source_note_convention: Each peer row carries ticker, as-of date and market-data source
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet values use named ranges; every
+  method change bumps the template version.

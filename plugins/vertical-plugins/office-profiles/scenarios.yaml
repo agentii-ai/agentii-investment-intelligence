@@ -1,0 +1,65 @@
+id: scenarios
+display_name: Scenarios (Orchestration)
+profile_version: 1.0.0
+tier: meta
+current_output: Orchestration workflow across verticals
+office_need: none
+use_scenarios:
+- Route an Office deliverable request to the owning vertical
+- Coordinate a model + deck + memo package
+output_profile:
+  formats:
+  - xlsx
+  - pptx
+  model_kinds:
+  - 3-statement
+  - dcf
+  - comps
+  - lbo
+  - sotp
+  - statement-export
+  - scenario-sensitivity
+  deck_kinds:
+  - pitch-deck
+  - earnings-preview
+  - ic-board-deck
+  - sector-overview
+  - valuation-deck
+  data_surfaces:
+  - workflow-context
+  templates:
+  - house-3statement
+  - house-research-deck
+  gates:
+  - numeric-provenance
+  - formula-error
+  - hardcode
+  - checks-tie
+  - as-of
+  - office-compat
+  - structure
+  - source
+  - template
+  - manifest
+  - traceability
+  - deck-argument
+  - design-conformance
+  - visual-render
+  - number-consistency
+  companion_summary: scenarios-summary.md
+  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact install command'
+office_enabled: false
+migration_checklist:
+- item: 'Pilot: one real scenarios task passes its declared gates'
+  status: pending
+- item: Template wired with construction notes and token conformance
+  status: pending
+- item: Vertical skill contract updated to request Office output
+  status: pending
+- item: Companion summary and degraded fallback exercised
+  status: pending
+- item: Benchmark tasks derived from the vertical workflow pass reference checks
+  status: pending
+- item: No direct Office artifact; orchestration only
+  status: not_applicable
+updated_at: '2026-11-23T00:00:00Z'

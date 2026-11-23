@@ -4,3 +4,10 @@ jsonschema>=4.21       # envelope / registry / workflow schema validation
 pytest>=8.0
 responses>=0.25        # HTTP fixture recording/mocking for data-tools tests
 vcrpy>=6.0             # cassette-based recording for live-source adapters
+# Spec 073 — Office kernel (XLSX/PPTX generation, OOXML, render QC)
+openpyxl>=3.1          # XLSX build/read/audit
+python-pptx>=1.0       # native PPTX build/refresh
+lxml>=5.0              # OOXML theme/master/comments and package XML
+Pillow>=10.0           # chart/render image checks
+PyMuPDF>=1.24          # PDF page inspection for visual QC
+pytest-timeout>=2.3    # bounded benchmark/task runs

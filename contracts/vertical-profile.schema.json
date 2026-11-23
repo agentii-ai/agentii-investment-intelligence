@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentii.ai/contracts/073/vertical-profile.schema.json",
+  "title": "Vertical office profile (v1.0)",
+  "description": "Per-vertical Office posture: tier V0-V3, current output, Office need, use scenarios, output profile, migration checklist and the office-enabled flag. A vertical is office-enabled only after its declared-format pilots pass.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "display_name",
+    "profile_version",
+    "tier",
+    "current_output",
+    "office_need",
+    "use_scenarios",
+    "output_profile",
+    "office_enabled",
+    "migration_checklist",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "V0",
+        "V1",
+        "V2",
+        "V3",
+        "meta"
+      ]
+    },
+    "current_output": {
+      "type": "string",
+      "minLength": 1
+    },
+    "office_need": {
+      "type": "string",
+      "enum": [
+        "xlsx",
+        "pptx",
+        "both",
+        "none"
+      ]
+    },
+    "use_scenarios": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 3
+      },
+      "minItems": 1
+    },
+    "output_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formats",
+        "model_kinds",
+        "deck_kinds",
+        "data_surfaces",
+        "templates",
+        "gates",
+        "companion_summary",
+        "degraded_fallback"
+      ],
+      "properties": {
+        "formats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "xlsx",
+              "pptx"
+            ]
+          },
+          "minItems": 1
+        },
+        "model_kinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "3-statement",
+              "dcf",
+              "comps",
+              "lbo",
+              "sotp",
+              "statement-export",
+              "scenario-sensitivity"
+            ]
+          }
+        },
+        "deck_kinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "pitch-deck",
+              "earnings-preview",
+              "ic-board-deck",
+              "sector-overview",
+              "valuation-deck"
+            ]
+          }
+        },
+        "data_surfaces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "gates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "companion_summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "degraded_fallback": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "office_enabled": {
+      "type": "boolean"
+    },
+    "migration_checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item",
+          "status"
+        ],
+        "properties": {
+          "item": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "done",
+              "not_applicable"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "tier": {
+            "enum": [
+              "V0",
+              "V1"
+            ]
+          }
+        },
+        "required": [
+          "tier"
+        ]
+      },
+      "then": {
+        "properties": {
+          "output_profile": {
+            "properties": {
+              "formats": {
+                "minItems": 1
+              },
+              "templates": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

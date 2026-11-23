@@ -1,0 +1,780 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentii.ai/contracts/073/deck-spec.schema.json",
+  "title": "Deck spec (v2.0)",
+  "description": "Native PPTX deck contract. Extends 072's slide-plan with model bindings, layouts, native charts/tables, source footers, per-slide traces in speaker notes and design-conformance metadata. One message per slide; every content slide carries an exhibit, a source and a trace for every figure.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec_version",
+    "deck_type",
+    "title",
+    "template",
+    "theme_mode",
+    "design_token_version",
+    "slide_size",
+    "slide_layouts",
+    "sections",
+    "slides",
+    "bindings",
+    "source_footers",
+    "speaker_notes"
+  ],
+  "properties": {
+    "spec_version": {
+      "type": "string",
+      "const": "2.0"
+    },
+    "deck_type": {
+      "type": "string",
+      "enum": [
+        "pitch-deck",
+        "earnings-preview",
+        "ic-board-deck",
+        "sector-overview",
+        "valuation-deck"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "primary_ticker": {
+      "type": "string",
+      "pattern": "^[A-Z0-9.-]{1,10}$"
+    },
+    "as_of_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "author": {
+      "type": "string"
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        }
+      }
+    },
+    "theme_mode": {
+      "type": "string",
+      "enum": [
+        "default",
+        "firm-brand"
+      ]
+    },
+    "design_token_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "slide_size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width_in",
+        "height_in",
+        "width_pt",
+        "height_pt",
+        "scale"
+      ],
+      "properties": {
+        "width_in": {
+          "type": "number",
+          "const": 13.333
+        },
+        "height_in": {
+          "type": "number",
+          "const": 7.5
+        },
+        "width_pt": {
+          "type": "number",
+          "const": 960
+        },
+        "height_pt": {
+          "type": "number",
+          "const": 540
+        },
+        "scale": {
+          "type": "number",
+          "const": 1.333333
+        }
+      }
+    },
+    "slide_layouts": {
+      "type": "object",
+      "minProperties": 5,
+      "patternProperties": {
+        "^[a-z][a-z0-9-]+$": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "master"
+          ],
+          "properties": {
+            "master": {
+              "type": "string"
+            },
+            "placeholders": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "w": {
+                    "type": "number"
+                  },
+                  "h": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "name",
+                  "type"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "conclusion"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "conclusion": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 240
+          },
+          "pillar_ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slide_index",
+          "kind",
+          "layout_name",
+          "title",
+          "message"
+        ],
+        "properties": {
+          "slide_index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cover",
+              "executive_summary",
+              "divider",
+              "content",
+              "appendix",
+              "disclaimer"
+            ]
+          },
+          "layout_name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "message": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 240
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "section": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exhibit_ref": {
+            "type": "string"
+          },
+          "exemption": {
+            "type": "string",
+            "enum": [
+              "cover",
+              "executive_summary",
+              "divider",
+              "appendix",
+              "disclaimer"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": []
+          },
+          "binding_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "chart_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "table_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "source_footer": {
+            "type": "string"
+          },
+          "speaker_notes": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "nav_band",
+                "title",
+                "takeaway",
+                "exhibit",
+                "source_footer",
+                "page_number"
+              ]
+            }
+          },
+          "trace_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": [],
+            "description": "One model cell/named range or citation per figure; rendered in native speaker notes, never on the slide canvas."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "content"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "section",
+                "exhibit_ref",
+                "binding_refs",
+                "source_footer",
+                "trace_refs"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "divider"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "section"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "cover",
+                    "executive_summary",
+                    "appendix",
+                    "disclaimer"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "exemption"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slide_index",
+          "object_id",
+          "target"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slide_index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "object_id": {
+            "type": "string"
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "named_range",
+                  "cell",
+                  "citation"
+                ]
+              },
+              "workbook_path": {
+                "type": "string"
+              },
+              "sheet": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              },
+              "citation_url": {
+                "type": "string"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "named_range",
+                        "cell"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "workbook_path",
+                    "sheet",
+                    "ref"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "citation"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "citation_url"
+                  ]
+                }
+              }
+            ]
+          },
+          "expected_value": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ]
+          },
+          "format": {
+            "type": "string"
+          },
+          "last_synced_model_hash": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "charts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "chart_type",
+          "data_ref",
+          "title",
+          "native"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "chart_type": {
+            "type": "string",
+            "enum": [
+              "bar",
+              "stacked-bar",
+              "line",
+              "area",
+              "scatter",
+              "pie",
+              "doughnut",
+              "combo"
+            ]
+          },
+          "data_ref": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "x_axis_label": {
+            "type": "string"
+          },
+          "y_axis_label": {
+            "type": "string"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "ref": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "ref"
+              ]
+            }
+          },
+          "color_palette": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          },
+          "position": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number"
+              },
+              "h": {
+                "type": "number"
+              }
+            }
+          },
+          "native": {
+            "type": "boolean",
+            "const": true
+          },
+          "image_exception": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "columns",
+          "rows"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "highlight_rows": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "totals_row_index": {
+            "type": "integer"
+          },
+          "number_formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "row_number_formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional per-row format overrides; a finance table often mixes currency rows and percent rows."
+          },
+          "position": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number"
+              },
+              "h": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "source_footers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slide_index",
+          "citation"
+        ],
+        "properties": {
+          "slide_index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "citation": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "speaker_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slide_index",
+          "text"
+        ],
+        "properties": {
+          "slide_index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "trace_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": [],
+            "description": "Required for content slides; the notes carry the model/citation trace behind each figure."
+          }
+        }
+      }
+    },
+    "design_conformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token_version",
+        "scale",
+        "zones",
+        "result"
+      ],
+      "properties": {
+        "token_version": {
+          "type": "string"
+        },
+        "scale": {
+          "type": "number",
+          "const": 1.333333
+        },
+        "zones": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "nav_band",
+              "title",
+              "takeaway",
+              "exhibit",
+              "source_footer",
+              "page_number",
+              "cover_identity",
+              "pillar_tiles",
+              "divider",
+              "appendix",
+              "disclaimer"
+            ]
+          }
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "not_run"
+          ]
+        }
+      }
+    },
+    "companion_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "required_sections"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "required_sections": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "as_of_cutoff": {
+      "type": "string",
+      "format": "date",
+      "description": "Inherited from the source model for a historical deck."
+    }
+  }
+}

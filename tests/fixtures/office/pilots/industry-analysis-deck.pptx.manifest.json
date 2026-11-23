@@ -1,0 +1,129 @@
+{
+  "manifest_version": "1.0",
+  "artifact": {
+    "type": "pptx",
+    "path": "industry-analysis-deck.pptx",
+    "artifact_version": "v1",
+    "status": "built"
+  },
+  "producer": {
+    "name": "agentii-office-kernel",
+    "version": "1.0.0"
+  },
+  "spec": {
+    "version": "2.0",
+    "hash": "sha256:4adf35548e14c027336426590ceeccc410960e4d20e14e8512b7e3faa1d7d14f",
+    "deck_type": "pitch-deck"
+  },
+  "template": {
+    "id": "house-pitch-deck",
+    "version": "1.0.0",
+    "profile_version": "1.0.0",
+    "source_hash": "sha256:90ad897904a68a5af6212fa060004135939cddb6b73eb3bdefa1ddb56d6e347b",
+    "ingested": false
+  },
+  "tokens": {
+    "version": "1.2.0",
+    "hash": "sha256:7a8689b05870583079ef629f40d891a6d9977741a5d83fbe3cdbeb74e51e62cd"
+  },
+  "profile": {
+    "id": "models-and-pitches",
+    "version": "1.0.0"
+  },
+  "source_hashes": [
+    "sha256:4adf35548e14c027336426590ceeccc410960e4d20e14e8512b7e3faa1d7d14f",
+    "sha256:83ff4a8fd8f466d8162a12356b43adf9c3587e8643cd6f574e395ba6a27168b2",
+    "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd"
+  ],
+  "as_of_date": "2026-06-30",
+  "generated_at": "2026-11-23T15:19:36Z",
+  "recalc": {
+    "status": "not_run",
+    "total_formulas": 0,
+    "total_errors": 0,
+    "not_computed": []
+  },
+  "render": {
+    "status": "rendered",
+    "pdf": "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck.pdf",
+    "pngs": [
+      "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck-01.png",
+      "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck-02.png",
+      "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck-03.png",
+      "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck-04.png",
+      "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck-05.png",
+      "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck-06.png",
+      "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck-07.png",
+      "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck-08.png",
+      "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck-09.png",
+      "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck-10.png",
+      "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck-11.png",
+      "tests/fixtures/office/pilots/industry-analysis-deck-render/industry-analysis-deck-12.png"
+    ]
+  },
+  "qc": {
+    "status": "passed",
+    "findings_summary": {
+      "critical": 0,
+      "important": 0,
+      "minor": 0
+    }
+  },
+  "gates": [
+    {
+      "id": "structure",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "deck-argument",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "source",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "template",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "design-conformance",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "visual-render",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "number-consistency",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "traceability",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "manifest",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "office-compat",
+      "status": "pass",
+      "findings": []
+    }
+  ],
+  "warnings": [],
+  "manifest_hash": "sha256:054eb27e88b9615357e922f403d4d77cb969cdbf739c0b7090f32c2bcb5c96db",
+  "model_hash": "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd",
+  "deck_hash": "sha256:c8f95f603b67d601a1f04fd80c662a3e5666ba8e8a9ad3754140b1642a6157cc",
+  "as_of_cutoff": "2026-06-30"
+}

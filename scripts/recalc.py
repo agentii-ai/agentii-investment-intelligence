@@ -63,15 +63,19 @@ def recalc(xlsx_path: str, timeout: int = 60) -> bool:
 
     work_dir = str(Path(abs_path).parent.resolve())
 
-    with tempfile.TemporaryDirectory(prefix="soffice_profile_") as profile_dir:
+    with tempfile.TemporaryDirectory(prefix="soffice_profile_") as profile_dir, \
+            tempfile.TemporaryDirectory(prefix="soffice_out_") as out_dir:
+        # `--convert-to` forces a full load + recalc + save; LibreOffice writes the
+        # recalculated workbook into out_dir with the same basename.
         cmd = [
             soffice,
             "--headless",
             "--norestore",
             f"-env:UserInstallation=file://{profile_dir}",
-            "--calc",
-            "--infilter=Calc Office Open XML",
-            f"--outdir={work_dir}",
+            "--convert-to",
+            "xlsx",
+            "--outdir",
+            out_dir,
             abs_path,
         ]
 
@@ -90,6 +94,12 @@ def recalc(xlsx_path: str, timeout: int = 60) -> bool:
         except subprocess.TimeoutExpired:
             print(f"ERROR: LibreOffice recalc timed out after {timeout}s")
             return False
+
+        recalculated = Path(out_dir) / Path(abs_path).name
+        if not recalculated.is_file():
+            print("ERROR: LibreOffice produced no recalculated workbook")
+            return False
+        shutil.move(str(recalculated), abs_path)
 
     # LibreOffice may produce a lock file; clean it up
     lock_file = Path(work_dir) / f".~lock.{Path(abs_path).name}#"

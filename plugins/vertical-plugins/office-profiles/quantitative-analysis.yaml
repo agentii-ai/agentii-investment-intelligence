@@ -1,0 +1,58 @@
+id: quantitative-analysis
+display_name: Quantitative Analysis
+profile_version: 1.0.0
+tier: V1
+current_output: Markdown valuation and ratio reports
+office_need: xlsx
+use_scenarios:
+- Screen a peer set on ratios and hand over a comparable workbook
+- Reverse-DCF a price-implied growth rate with live formulas
+- Run a scenario table for DDM and residual income side by side
+output_profile:
+  formats:
+  - xlsx
+  model_kinds:
+  - comps
+  - dcf
+  - scenario-sensitivity
+  - statement-export
+  deck_kinds: []
+  data_surfaces:
+  - sec-filings
+  - xbrl-facts
+  - market-data
+  templates:
+  - house-comps
+  - house-scenario
+  gates:
+  - numeric-provenance
+  - formula-error
+  - hardcode
+  - checks-tie
+  - as-of
+  - office-compat
+  - structure
+  - source
+  - template
+  - manifest
+  - traceability
+  companion_summary: quantitative-analysis-summary.md
+  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact install command'
+office_enabled: true
+migration_checklist:
+- item: 'Pilot: one real quantitative-analysis task passes its declared gates'
+  status: done
+  evidence: tests/fixtures/office/pilots/quantitative-analysis.xlsx
+- item: Template wired with construction notes and token conformance
+  status: done
+  evidence: templates/office/registry.yaml
+- item: Vertical skill contract updated to request Office output
+  status: done
+  evidence: plugins/vertical-plugins/quantitative-analysis/SKILL.md
+- item: Companion summary and degraded fallback exercised
+  status: done
+  evidence: tests/fixtures/office/pilots/quantitative-analysis.xlsx
+- item: "Benchmark coverage is kit-wide (spec 073 T167\u2013T181)"
+  status: not_applicable
+  evidence: benchmarks/073/suite.json
+updated_at: '2026-11-23T00:00:00Z'

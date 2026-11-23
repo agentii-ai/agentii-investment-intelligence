@@ -1,0 +1,50 @@
+id: portfolio-strategy
+display_name: Portfolio Strategy
+profile_version: 1.0.0
+tier: V2
+current_output: Markdown portfolio construction notes
+office_need: xlsx
+use_scenarios:
+- Size positions against a risk budget in an editable workbook
+- Model net/gross exposure and factor tilts
+- Compare hedge overlays across scenarios
+output_profile:
+  formats:
+  - xlsx
+  model_kinds:
+  - scenario-sensitivity
+  - statement-export
+  deck_kinds: []
+  data_surfaces:
+  - market-data
+  - portfolio-holdings
+  - risk-factors
+  templates:
+  - house-scenario
+  gates:
+  - numeric-provenance
+  - formula-error
+  - hardcode
+  - checks-tie
+  - as-of
+  - office-compat
+  - structure
+  - source
+  - template
+  - manifest
+  - traceability
+  companion_summary: portfolio-strategy-summary.md
+  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact install command'
+office_enabled: false
+migration_checklist:
+- item: 'Pilot: one real portfolio-strategy task passes its declared gates'
+  status: pending
+- item: Template wired with construction notes and token conformance
+  status: pending
+- item: Vertical skill contract updated to request Office output
+  status: pending
+- item: Companion summary and degraded fallback exercised
+  status: pending
+- item: Benchmark tasks derived from the vertical workflow pass reference checks
+  status: pending
+updated_at: '2026-11-23T00:00:00Z'

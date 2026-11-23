@@ -1,0 +1,26 @@
+id: house-sotp
+version: 1.0.0
+kind: xlsx
+tokens_version: 1.2.0
+sheets:
+- Cover
+- Inputs
+- Segments
+- Valuation
+- Checks
+- Sources
+- Audit
+sections:
+- segment metrics
+- segment multiples
+- allocation
+core_formulas:
+- Segment EV = segment metric*multiple
+- Total = sum segments
+- Per-share = (EV-net debt)/shares
+checks:
+- Total equals segment sum
+- All segments covered
+source_note_convention: Segment data carries filing segment note reference
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet values use named ranges; every
+  method change bumps the template version.
