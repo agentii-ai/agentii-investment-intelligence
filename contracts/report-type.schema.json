@@ -351,6 +351,10 @@
     "share_definition_required": {
       "type": "boolean",
       "description": "market_share: every share table states its definition (FR-008)."
+    },
+    "text_only_allowed": {
+      "type": "boolean",
+      "description": "The type may ship without exhibits when the report states why (FR-040)."
     }
   }
 }

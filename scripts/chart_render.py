@@ -9,8 +9,42 @@ offline at any DPI. (Dashboard interactivity is a SEPARATE template family.)
 from __future__ import annotations
 
 import base64
+import json
 import sys
 from pathlib import Path
+
+
+def _brand_colors() -> dict:
+    """FR-077: charts read the same token file as the report and deck.
+
+    Fallbacks keep the module usable from a bare checkout; the token file is the
+    source when present, so a palette change cannot leave charts on old colours.
+    """
+    colors = {
+        "primary": "#dcaf3e",
+        "accent": "#1e2a4a",
+        "accent_foreground": "#f0ede3",
+        "rule": "#3D5080",
+        "muted": "#6B6880",
+    }
+    token_file = (Path(__file__).resolve().parents[1] / "plugins" / "vertical-plugins"
+                  / "scenarios" / "templates" / "design-tokens.json")
+    try:
+        values = json.loads(token_file.read_text(encoding="utf-8"))["color"]
+    except (OSError, ValueError, KeyError):
+        return colors
+    for key in colors:
+        if isinstance(values.get(key), str):
+            colors[key] = values[key]
+    return colors
+
+
+_BRAND = _brand_colors()
+GOLD = _BRAND["primary"]
+NAVY = _BRAND["accent"]
+CREAM = _BRAND["accent_foreground"]
+RULE = _BRAND["rule"]
+MUTED = _BRAND["muted"]
 
 try:
     import matplotlib
@@ -57,20 +91,20 @@ def _mpl(kind: str, data: dict, *, viewport: str = "portrait") -> str:
     if kind == "football_field":
         labels, lows, highs = data["labels"], data["lows"], data["highs"]
         for i, (lo, hi) in enumerate(zip(lows, highs)):
-            ax.barh(i, hi - lo, left=lo, height=0.5, color="#dcaf3e")
+            ax.barh(i, hi - lo, left=lo, height=0.5, color=GOLD)
         ax.set_yticks(range(len(labels)))
         ax.set_yticklabels(labels, fontsize=8)
     elif kind == "peer_bars":
-        ax.bar(data["labels"], data["values"], color="#1e2a4a")
+        ax.bar(data["labels"], data["values"], color=NAVY)
         ax.tick_params(axis="x", rotation=45, labelsize=7)
     elif kind == "kpi_trend":
-        ax.plot(data["x"], data["y"], color="#1e2a4a")
+        ax.plot(data["x"], data["y"], color=NAVY)
     elif kind == "scatter":
-        ax.scatter(data["x"], data["y"], s=18, color="#dcaf3e")
+        ax.scatter(data["x"], data["y"], s=18, color=GOLD)
     elif kind == "scenario_tree":
         for parent, child in data.get("edges", []):
             ax.annotate("", xy=child, xytext=parent,
-                        arrowprops={"arrowstyle": "->", "color": "#1e2a4a"})
+                        arrowprops={"arrowstyle": "->", "color": NAVY})
     else:
         raise ValueError(f"unknown chart kind: {kind}")
     ax.spines[["top", "right"]].set_visible(False)
@@ -85,7 +119,7 @@ def _mpl(kind: str, data: dict, *, viewport: str = "portrait") -> str:
         f"Units: {data['units']}" if data.get("units") else "",
         f"Source: {data['source']}" if data.get("source") else "") if x)
     if provenance:
-        fig.text(0.01, 0.01, provenance, fontsize=7, color="#555555")
+        fig.text(0.01, 0.01, provenance, fontsize=7, color=MUTED)
     fig.tight_layout(rect=(0, 0.04, 1, 1) if provenance else None)
     import io
 
@@ -129,9 +163,9 @@ def _fallback_svg(kind: str, data: dict, *, viewport: str = "portrait") -> str:
             bh = abs(v) / vmax * plot_h
             x = left + i * step + step * 0.15
             parts.append(f'<rect x="{x:.1f}" y="{bottom - bh:.1f}" '
-                         f'width="{step * 0.7:.1f}" height="{bh:.1f}" fill="#1e2a4a"/>')
+                         f'width="{step * 0.7:.1f}" height="{bh:.1f}" fill="{NAVY}"/>')
             parts.append(f'<text x="{x + step * 0.35:.1f}" y="{bottom + 14}" '
-                         f'text-anchor="middle" font-size="9" fill="#1e2a4a">'
+                         f'text-anchor="middle" font-size="9" fill="{NAVY}">'
                          f'{esc(label)}</text>')
     elif kind in ("kpi_trend", "scatter"):
         xs = [float(v) for v in (data.get("x") or [])]
@@ -146,10 +180,10 @@ def _fallback_svg(kind: str, data: dict, *, viewport: str = "portrait") -> str:
             if kind == "kpi_trend":
                 poly = " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
                 parts.append(f'<polyline points="{poly}" fill="none" '
-                             f'stroke="#1e2a4a" stroke-width="2.5"/>')
+                             f'stroke="{NAVY}" stroke-width="2.5"/>')
             for px, py in pts:
                 parts.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5" '
-                             f'fill="#dcaf3e"/>')
+                             f'fill="{GOLD}"/>')
     elif kind == "football_field":
         labels = [str(x) for x in data.get("labels", [])]
         lows = [float(v) for v in data.get("lows", [])]
@@ -163,9 +197,9 @@ def _fallback_svg(kind: str, data: dict, *, viewport: str = "portrait") -> str:
                 y = top + row * (i + 0.5)
                 parts.append(f'<rect x="{x1:.1f}" y="{y - row * 0.2:.1f}" '
                              f'width="{max(x2 - x1, 1):.1f}" height="{row * 0.4:.1f}" '
-                             f'fill="#dcaf3e"/>')
+                             f'fill="{GOLD}"/>')
                 parts.append(f'<text x="{left - 4}" y="{y + 3:.1f}" '
-                             f'text-anchor="end" font-size="8" fill="#1e2a4a">'
+                             f'text-anchor="end" font-size="8" fill="{NAVY}">'
                              f'{esc(label)}</text>')
     elif kind == "scenario_tree":
         edges = data.get("edges") or []
@@ -183,12 +217,12 @@ def _fallback_svg(kind: str, data: dict, *, viewport: str = "portrait") -> str:
                 px, py = pt(parent)
                 cx, cy = pt(child)
                 parts.append(f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{cx:.1f}" '
-                             f'y2="{cy:.1f}" stroke="#4a5670" stroke-width="1.5"/>')
+                             f'y2="{cy:.1f}" stroke="{RULE}" stroke-width="1.5"/>')
                 parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="4" '
-                             f'fill="#1e2a4a"/>')
+                             f'fill="{NAVY}"/>')
 
     def label(text: object, x: float, y: float, *, anchor: str = "start",
-              size: int = 9, fill: str = "#1e2a4a", weight: str = "normal") -> None:
+              size: int = 9, fill: str = NAVY, weight: str = "normal") -> None:
         parts.append(f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" '
                      f'font-size="{size}" fill="{fill}" font-weight="{weight}">'
                      f'{esc(text)}</text>')
@@ -203,9 +237,9 @@ def _fallback_svg(kind: str, data: dict, *, viewport: str = "portrait") -> str:
         f"Units: {data['units']}" if data.get("units") else "",
         f"Source: {data['source']}" if data.get("source") else "") if x)
     if provenance:
-        label(provenance, left, h - 2, size=7, fill="#555555")
+        label(provenance, left, h - 2, size=7, fill="{MUTED}")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
-            f'viewBox="0 0 {w} {h}"><rect width="{w}" height="{h}" fill="#f0ede3"/>'
+            f'viewBox="0 0 {w} {h}"><rect width="{w}" height="{h}" fill="{CREAM}"/>'
             + "".join(parts) + "</svg>")
 
 

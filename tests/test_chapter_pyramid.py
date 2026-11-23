@@ -161,6 +161,27 @@ def test_tracker_categories_are_required_in_order():
     assert any("suspended" in p for p in problems)
 
 
+def test_tracker_category_needs_an_exhibit_or_a_placeholder():
+    tracker = rt.get_type(rt.load_registry(), "tracker")
+    cats = tracker["change_categories"]
+    body = ('<section class="page" data-chapter="exhibits_by_category">'
+            f'<h3>{cats[0]}</h3><figure data-exhibit></figure>'
+            + "".join(f"<h3>{c}</h3><p>No changes this period.</p>"
+                      for c in cats[1:])
+            + "</section>")
+    assert rv.gate_type_specific(body, tracker) == []
+
+
+def test_tracker_category_without_exhibit_or_placeholder_is_refused():
+    tracker = rt.get_type(rt.load_registry(), "tracker")
+    cats = tracker["change_categories"]
+    body = ('<section class="page" data-chapter="exhibits_by_category">'
+            + "".join(f"<h3>{c}</h3><p>Nothing to report.</p>" for c in cats)
+            + "</section>")
+    problems = rv.gate_type_specific(body, tracker)
+    assert any("neither an exhibit nor" in p for p in problems)
+
+
 def test_market_share_exhibit_must_state_its_definition():
     ms = rt.get_type(rt.load_registry(), "market_share")
     body = ('<section class="page" data-chapter="share_tables">'

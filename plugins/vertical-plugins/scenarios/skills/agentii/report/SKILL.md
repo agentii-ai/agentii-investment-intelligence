@@ -69,6 +69,19 @@ python3 "$KIT/scripts/report_cli.py" pack --thesis <thesis-dir> --format <format
 #    source, units and period. Every exhibit value must appear in the pack or
 #    metrics.json; a derived delta/share says "Derived from ..." in the source
 #    attribute. No process metadata in reader-facing prose.
+#
+#    Deck body: one message per content slide. The action title is a one-sentence
+#    claim ≤20 words; one <figure class="slide-exhibit" data-exhibit
+#    data-exhibit-ref="Exhibit N"> carries the exhibit; the figcaption starts
+#    with "Source:" and states units. Use a chart token when the data is a series
+#    or a comparison — <div data-chart="kpi_trend" data-spec='{"x":[...],
+#    "y":[...],"title":"...","units":"...","source":"..."}'
+#    data-height="240"></div> — or a table when the exhibit is a table. Chart
+#    kinds: football_field, peer_bars, kpi_trend, scatter, scenario_tree,
+#    filing_figure; a trend needs at least three points. The data-spec attribute
+#    is single-quoted, so write an apostrophe in a title as &#39;. Read order is
+#    title → takeaway → exhibit → source, and every content slide carries the nav
+#    band and "N of M" footer.
 
 # 4. FRONT MATTER (LLM, LAST) — report/front-matter.json and/or deck/front-matter.json
 #    Lede ≤90 words; 3–5 Key Takeaways ≤30 words each, each anchored to a stable

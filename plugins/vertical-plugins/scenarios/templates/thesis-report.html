@@ -20,15 +20,23 @@
 <meta charset="utf-8">
 <title>Thesis Report</title>
 <style>
-/* @design-tokens */
-
+  /* Fallbacks only: the assembler injects design-tokens.json at the marker
+     below, and that later :root block must win (FR-077 single source). */
   :root {
     --primary: #dcaf3e;
     --accent: #1e2a4a;
     --primary-foreground: #080b14;
     --accent-foreground: #f0ede3;
+    --rule: #3D5080;
+    --muted: #6B6880;
+    --muted-on-dark: #B5B0A5;
+    --paper: #FAF8F4;
+    --paper-tint: #F4F1EA;
+    --body-text: #4A4760;
+    --table-rule: #D8D4C8;
     --font-base: 11pt;
   }
+/* @design-tokens */
   @page { size: letter; margin: 0; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #fff; color: var(--primary-foreground);
@@ -44,24 +52,24 @@
      lands the template's Georgia 11 pt at ~77 characters. */
   .page p { max-width: 165mm; }
   .cover p, .toc-page p, .disclaimer p { max-width: none; }
-  h1 { font-size: 20pt; color: var(--accent); border-bottom: 2px solid var(--primary); }
-  h2 { font-size: 14pt; color: var(--accent); }
-  h3 { font-size: 12pt; color: var(--accent); }
+  h1 { font-size: var(--h1-pt, 20pt); color: var(--accent); border-bottom: 2px solid var(--primary); }
+  h2 { font-size: var(--h2-pt, 14pt); color: var(--accent); }
+  h3 { font-size: var(--h3-pt, 12pt); color: var(--accent); }
   .report-header { display: flex; justify-content: space-between; align-items: center;
                    border-bottom: 1px solid var(--primary); padding-bottom: 4mm;
                    margin-bottom: 8mm; }
   .report-header .brand { font-weight: bold; color: var(--accent); }
   .report-header .brand a { color: var(--accent); text-decoration: none; }
-  .report-header .contact { font-size: 9pt; color: #444; }
-  table { border-collapse: collapse; width: 100%; font-size: 9.5pt;
+  .report-header .contact { font-size: 9pt; color: var(--body-text, #4A4760); }
+  table { border-collapse: collapse; width: 100%; font-size: var(--table-pt, 9.5pt);
           table-layout: fixed; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   th, td { border: 1px solid #999; padding: 2mm 3mm; text-align: left;
            overflow-wrap: break-word; word-break: normal; }
   th { background: var(--accent); color: var(--accent-foreground); }
-  .citation, a { color: #1a3a8a; }
+  .citation, a { color: var(--rule, #3D5080); }
   .pillar { margin-bottom: 6mm; }
-  .claim { font-style: italic; font-size: 11.5pt; color: #222; margin: 4mm 0; }
+  .claim { font-style: italic; font-size: 11.5pt; color: var(--body-text, #4A4760); margin: 4mm 0; }
   .toc h2 { margin-top: 0; }
   .toc ol { padding-left: 6mm; }
   .toc a { text-decoration: none; }
@@ -78,7 +86,7 @@
                           right: 2mm; color: #c00; font-size: 9pt; }
 
   /* ── component systems (AI-Sci-Vi layout language + style.md) ── */
-  .sec-kicker { font-family: 'Courier New', monospace; font-size: 7pt; font-weight: 600;
+  .sec-kicker { font-family: 'Courier New', monospace; font-size: var(--label-pt, 7pt); font-weight: 600;
                 letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
                 margin-bottom: 2mm; }
   .stat-row { display: flex; gap: 3mm; margin: 3mm 0; }
@@ -89,7 +97,7 @@
   .stat .lbl { font-family: 'Courier New', monospace; font-size: 8.5pt;
                text-transform: uppercase; letter-spacing: 0.08em; margin-top: 1mm;
                color: #222; }
-  .stat .sub { font-size: 7.5pt; color: #555; margin-top: 0.5mm; }
+  .stat .sub { font-size: 7.5pt; color: var(--muted, #6B6880); margin-top: 0.5mm; }
   .badge { display: inline-block; font-family: 'Courier New', monospace; font-size: 7pt;
            font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
            padding: 0.4mm 1.6mm; border-radius: 999px; }
@@ -111,7 +119,7 @@
   .sheet-head, .sheet-foot { position: absolute; left: 15mm; right: 15mm; display: flex;
                              justify-content: space-between;
                              font-family: 'Courier New', monospace; font-size: 7pt;
-                             letter-spacing: 0.08em; text-transform: uppercase; color: #555; }
+                             letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted, #6B6880); }
   .sheet-head { top: 7mm; border-bottom: 0.3mm solid var(--primary); padding-bottom: 1mm; }
   .sheet-foot { bottom: 7mm; border-top: 0.3mm solid #999; padding-top: 1mm; }
   .page-mark { font-weight: 700; color: var(--accent); }
@@ -128,7 +136,7 @@
                   display: flex; align-items: center; gap: 2mm; }
   .print-hint { font-family: 'Courier New', monospace; font-size: 6.5pt;
                 letter-spacing: 0.08em; text-transform: uppercase; color: #888; }
-  .cover .print-hint { color: #b8b08a; }
+  .cover .print-hint { color: var(--muted-on-dark, #B5B0A5); }
   .reg { position: absolute; width: 3mm; height: 3mm; }
   .reg-tl { top: 5mm; left: 5mm; border-top: 0.5mm solid var(--primary); border-left: 0.5mm solid var(--primary); }
   .reg-tr { top: 5mm; right: 5mm; border-top: 0.5mm solid var(--primary); border-right: 0.5mm solid var(--primary); }
@@ -145,14 +153,14 @@
   .cover-left { min-width: 0; }
   .cover-right { min-width: 0; border-left: 0.3mm solid var(--primary);
                  padding-left: 5mm; display: flex; flex-direction: column; }
-  .cover h1 { color: #fff; font-size: 26pt; border-bottom: 0.4mm solid var(--primary);
+   .cover h1 { color: #fff; font-size: var(--cover-title-pt, 26pt); border-bottom: 0.4mm solid var(--primary);
               padding-bottom: 3mm; margin: 2mm 0 4mm; }
   .cover .cover-dateline { font-family: 'Courier New', monospace; font-size: 8pt;
                            letter-spacing: 0.1em; text-transform: uppercase;
                            color: var(--primary); margin-bottom: 2mm; }
   .cover .cover-sector { font-size: 11pt; color: var(--accent-foreground);
                          letter-spacing: 0.02em; margin-bottom: 2mm; }
-  .cover .claim { color: var(--accent-foreground); font-size: 12pt; line-height: 1.5; }
+  .cover .claim { color: var(--accent-foreground); font-size: var(--cover-lede-pt, 12pt); line-height: 1.5; }
   .cover .cover-takeaways { margin-top: 4mm; }
   .cover .cover-takeaways h2 { color: var(--primary); font-size: 11pt;
                                text-transform: uppercase; letter-spacing: 0.1em; }
@@ -171,9 +179,9 @@
                  padding: 0.8mm 2.4mm; border-radius: 999px; margin-bottom: 3mm; }
   .cover-meta { width: 100%; font-size: 7.5pt; table-layout: fixed; margin-bottom: 3mm; }
   .cover-meta th { background: transparent; color: var(--primary);
-                   border: 0.3mm solid #4a5670; width: 38%;
+                   border: 0.3mm solid var(--rule, #3D5080); width: 38%;
                    padding: 1.2mm 1.5mm; }
-  .cover-meta td { border: 0.3mm solid #4a5670; color: var(--accent-foreground);
+  .cover-meta td { border: 0.3mm solid var(--rule, #3D5080); color: var(--accent-foreground);
                    padding: 1.2mm 1.5mm; }
   .cover-changed { margin-top: 4mm; font-size: 8pt; line-height: 1.4; }
   .cover-changed:empty { display: none; }
@@ -182,9 +190,9 @@
   .cover-universe { columns: 3; column-gap: 3mm; font-size: 7pt; line-height: 1.5; }
   .cover-universe div { break-inside: avoid; }
   .cover-compliance { margin-top: auto; font-size: 6.8pt; line-height: 1.45;
-                      color: #b8b08a; border-top: 0.3mm solid #4a5670; padding-top: 2mm; }
+                      color: var(--muted-on-dark, #B5B0A5); border-top: 0.3mm solid var(--rule, #3D5080); padding-top: 2mm; }
   .cover .sec-kicker { color: var(--primary); }
-  .cover .sheet-head, .cover .sheet-foot { color: #b8b08a; }
+  .cover .sheet-head, .cover .sheet-foot { color: var(--muted-on-dark, #B5B0A5); }
   .cover .sheet-foot { border-top-color: var(--primary); }
   .cover .reg { border-color: var(--primary); }
 
@@ -194,10 +202,10 @@
   .toc-page .toc li { margin-bottom: 1.2mm; break-inside: avoid;
                       page-break-inside: avoid; }
   .toc-page .toc a { display: flex; justify-content: space-between;
-                     gap: 4mm; border-bottom: 0.2mm dotted #6a7488; }
+                     gap: 4mm; border-bottom: 0.2mm dotted var(--rule, #3D5080); }
   .toc-page .toc-title { flex: 1; }
   .toc-page .toc-pageno { font-variant-numeric: tabular-nums; color: var(--accent); }
-  .toc-universe { margin-top: 6mm; border-top: 0.3mm solid #4a5670; padding-top: 3mm; }
+  .toc-universe { margin-top: 6mm; border-top: 0.3mm solid var(--rule, #3D5080); padding-top: 3mm; }
   .toc-universe h2 { font-size: 10pt; margin: 0 0 2mm; }
   .toc-universe-grid { columns: 5; column-gap: 4mm; font-size: 6.5pt; line-height: 1.45; }
   .toc-universe-grid div { break-inside: avoid; }
@@ -211,7 +219,7 @@
   .pillars li { border-left: 0.6mm solid var(--primary); padding: 1mm 0 1mm 3mm;
                 margin-bottom: 2mm; font-size: 10pt; }
   .pillars .evidence { font-family: 'Courier New', monospace; font-size: 7.5pt;
-                       color: #555; }
+                       color: var(--muted, #6B6880); }
   .chapter-implication { background: var(--accent-foreground); border-left: 1mm solid var(--primary);
                          padding: 2mm 3mm; font-size: 10pt; margin-top: 3mm; }
 
@@ -223,7 +231,7 @@
                                    color: var(--accent); margin-right: 2mm; }
   figure.exhibit .exhibit-takeaway { display: block; font-weight: bold; margin-top: 0.6mm; }
   figure.exhibit img { max-width: 100%; }
-  figure.exhibit .exhibit-source { font-size: 7.5pt; color: #555; margin-top: 1mm; }
+  figure.exhibit .exhibit-source { font-size: var(--caption-pt, 8.5pt); color: var(--muted, #6B6880); margin-top: 1mm; }
 
   /* Q139 — the legal tail page. */
   .disclaimer { padding-bottom: 24mm; font-size: 8.6pt; line-height: 1.55; color: #333; }
@@ -263,7 +271,7 @@
   <div class="report-header">
     <span class="brand"><a href="https://www.agentii.ai">www.agentii.ai</a><br>
       Agent-Use-Ready Financial Data and Skills Platform</span>
-    <span class="contact">hello@agentii.xyz</span>
+    <span class="contact">publisher@agentii.ai</span>
   </div>
   <div class="cover-grid">
     <div class="cover-left">

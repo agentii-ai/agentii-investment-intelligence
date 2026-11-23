@@ -110,11 +110,46 @@ def test_two_point_chart_is_refused():
         chart_render.render_svg("kpi_trend", {"x": [1, 2], "y": [1, 2]})
 
 
+def test_report_validation_refuses_a_two_point_chart_token():
+    body = ('<section class="page" data-chapter="evidence">'
+            '<figure data-exhibit><div data-chart="peer_bars" '
+            'data-spec=\'{"labels":["A","B"],"values":[1,2]}\' '
+            'data-height="200"></div></figure></section>')
+    problems = sr._validate_content(body, "")
+    assert any("needs >= 3" in p for p in problems)
+
+
+def test_chart_spec_apostrophe_is_html_escaped():
+    token = ('<div data-chart="peer_bars" data-spec=\'{"title":"Lilly&#39;s revenue",'
+             '"labels":["A","B","C"],"values":[1,2,3],"units":"USD","source":"10-K"}\' '
+             'data-height="200"></div>')
+    body = f'<section class="page" data-chapter="evidence"><figure data-exhibit>{token}</figure></section>'
+    problems = sr._validate_content(body, "")
+    assert not any("data-spec" in p or "chart" in p for p in problems)
+    assert "data:image/svg+xml;base64," in sr.render_chart_tokens(token)
+
+
 def test_chart_without_units_in_caption_is_refused():
     chart = """<figure><img src="data:image/png;base64,AA" alt="A chart of revenue">
     <figcaption>Exhibit 1 — Revenue over time for the segment</figcaption></figure>"""
     problems = sr._gate_charts(chart)
     assert any("UNIT" in p for p in problems)
+
+
+def test_text_only_takeaways_must_state_why():
+    takeaways = rt.get_type(rt.load_registry(), "takeaways")
+    body = ('<section class="page" data-chapter="company_takeaways">'
+            '<p>The event changed nothing this period.</p></section>')
+    problems = rv.gate_exhibits(body, takeaways)
+    assert any("text-only" in p and "state why" in p for p in problems)
+
+
+def test_text_only_takeaways_with_a_reason_pass():
+    takeaways = rt.get_type(rt.load_registry(), "takeaways")
+    body = ('<section class="page" data-chapter="company_takeaways">'
+            '<p>This is a text-only debrief because the event carried no '
+            'quantitative disclosure.</p></section>')
+    assert not any("text-only" in p for p in rv.gate_exhibits(body, takeaways))
 
 
 def _pages(fills):

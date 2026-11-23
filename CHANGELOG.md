@@ -25,6 +25,12 @@ All notable changes to `agentii-investment-intelligence`.
   mechanical contents page now prints page numbers. The `Constitution` metadata
   row is omitted when the report has no thesis pin.
 
+- **Report/deck brand alignment (spec 072).** `design-tokens.json` v1.1.0 now
+  carries the exact www.agentii.ai palette (gold `#DCAF3E`, navy `#1E2A4A`, ink
+  `#080B14`, warm `#F0EDE3`, navy-600 rules, warm-500 secondary text, light
+  paper/table rules). Both templates consume it; off-palette greys and the old
+  `hello@agentii.xyz` contact are gone. The report masthead and the deck cover
+  now carry **`publisher@agentii.ai`**. Charts use the same rule/muted colours.
 - **Check 21b — the retrieval capability matrix** (spec 062 `T159`, `FR-061(iii)`). Nine skills × eight
   capabilities, each cell carrying `should` (derived from the body) beside `actual` (from `allowed_tools`);
   the difference is the defect list and an empty difference is the pass condition. Its first run found **28

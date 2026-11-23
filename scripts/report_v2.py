@@ -263,25 +263,41 @@ def gate_type_specific(content: str, type_def: dict) -> list[str]:
     problems: list[str] = []
     categories = type_def.get("change_categories") or []
     if categories:
-        text = " ".join(_text(body) for cid, _a, body in _chapter_pages(content)
-                        if cid == "exhibits_by_category").lower()
-        if not text:
+        chapter_html = " ".join(body for cid, _a, body in _chapter_pages(content)
+                                if cid == "exhibits_by_category")
+        if not chapter_html.strip():
             problems.append("tracker has no 'exhibits_by_category' chapter — the 11 "
                             "fixed change categories are the type's structure "
                             "(FR-008)")
         else:
-            positions: list[int] = []
+            found: list[tuple[str, re.Match]] = []
             for cat in categories:
-                m = re.search(re.escape(str(cat).lower()), text)
+                m = re.search(rf"\b{re.escape(str(cat))}\b", chapter_html, re.I)
                 if not m:
                     problems.append(f"tracker change category '{cat}' is missing "
                                     f"from the category exhibits (FR-008)")
                 else:
-                    positions.append(m.start())
+                    found.append((str(cat), m))
+            positions = [m.start() for _c, m in found]
             if positions != sorted(positions):
                 problems.append("tracker change categories are out of order; they "
                                 "follow the fixed sequence new → … → downsized "
                                 "(FR-008)")
+            # FR-040: one exhibit per non-empty category; an empty category
+            # carries the playbook's explicit placeholder instead.
+            for i, (cat, m) in enumerate(found):
+                end = found[i + 1][1].start() if i + 1 < len(found) else len(chapter_html)
+                segment = chapter_html[m.start():end]
+                has_exhibit = bool(re.search(
+                    r"<(?:figure|table)\b[^>]*\bdata-exhibit(?:\s|=|>)",
+                    segment, re.I))
+                has_placeholder = bool(re.search(
+                    r"no changes? this period|no change this period",
+                    segment, re.I))
+                if not has_exhibit and not has_placeholder:
+                    problems.append(
+                        f"tracker category '{cat}' has neither an exhibit nor the "
+                        f"explicit placeholder 'No changes this period.' (FR-040)")
     if type_def.get("share_definition_required"):
         share_pages = [(cid, body) for cid, _a, body in _chapter_pages(content)
                        if cid in ("share_tables", "segment_deep_dives")]
@@ -352,6 +368,12 @@ def gate_exhibits(content: str, type_def: dict) -> list[str]:
     if len(figures) < floor:
         problems.append(f"the report carries {len(figures)} exhibits; the type "
                         f"requires at least {floor} (FR-040)")
+    if (floor == 0 and not figures and type_def.get("text_only_allowed")
+            and not re.search(r"\btext[- ]only\b|\bno exhibits?\b|"
+                              r"\bwithout (?:a )?(?:chart|table|exhibit)",
+                              content, re.I)):
+        problems.append("this type may be text-only, but a report with no exhibit "
+                        "must state why (FR-040)")
     # Every quantitative chapter carries at least one numbered exhibit. A chapter
     # is quantitative when it presents a table or a chart; a table that is not an
     # exhibit has no takeaway/source/units/period and is exactly the raw dump
@@ -1009,7 +1031,8 @@ def assemble_v2(thesis: Path, out_path: Path | None = None, *,
     for advisory in sr._quality_advisories(body):
         print(f"advisory: {advisory}", file=sys.stderr)
 
-    content = _renumber_exhibits(sr.render_chart_tokens(body, thesis))
+    content = sr._auto_numeric_tables(
+        _renumber_exhibits(sr.render_chart_tokens(body, thesis)))
     # A report of 8+ pages carries contents (FR-017). The authored body excludes
     # the cover, TOC and disclaimer; include the TOC for a substantial report.
     authored = len(re.findall(r'<section\b[^>]*class="[^"]*\bpage\b', body, re.I))

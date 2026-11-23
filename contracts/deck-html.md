@@ -15,7 +15,7 @@ The author writes `deck/body.html` against `deck/slide-plan.yaml`; the assembler
 
 | Slide kind | Required content | Exemptions |
 |---|---|---|
-| `cover` | Title, one-line subtitle (governing thought/scope), type badge, date, primary ticker identity (logo/wordmark + ticker list), one-line compliance notice | No exhibit, no nav band |
+| `cover` | Title, one-line subtitle (governing thought/scope), type badge, date, primary ticker identity (logo/wordmark + ticker list), publisher contact `publisher@agentii.ai`, one-line compliance notice | No exhibit, no nav band |
 | `executive_summary` | Governing thought + 3–4 pillars, each traceable to a section | May be text/tiles; no exhibit required |
 | `divider` | Section conclusion (one sentence), section number/name | No exhibit |
 | `content` | One-sentence action title, one exhibit, source line, optional 1–2 line takeaway | Must have an exhibit |

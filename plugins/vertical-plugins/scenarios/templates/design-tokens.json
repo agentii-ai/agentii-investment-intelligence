@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "font": {
     "body": "Georgia, 'Times New Roman', serif",
     "mono": "'Courier New', 'Courier', monospace",
@@ -10,8 +10,13 @@
     "accent": "#1e2a4a",
     "primary_foreground": "#080b14",
     "accent_foreground": "#f0ede3",
-    "rule": "#4a5670",
-    "muted": "#555555"
+    "rule": "#3D5080",
+    "muted": "#6B6880",
+    "muted_on_dark": "#B5B0A5",
+    "paper": "#FAF8F4",
+    "paper_tint": "#F4F1EA",
+    "body_text": "#4A4760",
+    "table_rule": "#D8D4C8"
   },
   "spacing": {
     "page_pad_top_mm": 16,

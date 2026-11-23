@@ -77,6 +77,15 @@ def test_ticker_identity_is_logo_or_wordmark(assembled):
     assert has_logo or has_wordmark
 
 
+def test_cover_names_type_call_tickers_and_date(assembled):
+    html = assembled.read_text(encoding="utf-8")
+    page1 = html.split('data-report-page="2"', 1)[0]
+    assert "THESIS" in page1
+    assert "Fixture Thesis" in page1
+    assert "NVDA" in page1 and "ISRG" in page1
+    assert "2026-11-01" in page1  # as-of
+
+
 def test_contents_is_page_two(assembled):
     html = assembled.read_text(encoding="utf-8")
     page2 = html.split('data-report-page="2"', 1)[1][:3000]

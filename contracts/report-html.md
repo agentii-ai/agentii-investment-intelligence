@@ -18,7 +18,7 @@ The template renders two columns and the assembler fills the values from `report
 ```html
 <section class="page cover" data-report-page="1">
   <div class="cover-left">
-    <header class="masthead">… agentii brand, tagline, contact …</header>
+    <header class="masthead">… agentii brand, tagline, contact publisher@agentii.ai …</header>
     <div class="dateline">2026-11-10 12:00 UTC</div>
     <div class="sector-region">Biopharma | North America</div>
     <h1 class="cover-title">…</h1>
@@ -41,7 +41,7 @@ The template renders two columns and the assembler fills the values from `report
 |---|---|
 | Columns | Two visible columns; left/right content-box width ratio 1.618 ± 0.06 |
 | Left zone | Masthead, dateline, `Sector | Region`, title, lede ≤90 words, 3–5 Key Takeaways ≤30 words each, each with a body anchor, and the optional What's Changed block. Anchors are stable ids (`chapter:<id>`, `exhibit:<n>`, `heading:<id>`); the assembler resolves them to final page numbers — a raw page number is never authored |
-| Right zone | Logo or wordmark, company/ticker identity, type badge, report/template versions, generated timestamp, as-of, ticker list with weights, constitution pin, readability score, one-line compliance notice |
+| Right zone | Logo or wordmark, company/ticker identity, type badge, report/template versions, generated timestamp, as-of, ticker list with weights (top N + "and N more" on overflow; full list on page 2), constitution pin when the thesis declares one, readability score, one-line compliance notice |
 | Motif | No decorative pattern, spiral, watermark or ornamental artwork anywhere on page 1 |
 | Logo | Base64 data URI, aspect ratio preserved, ≤40 × 20 mm; `wordmark` fallback when no asset |
 | Contents | Not on page 1. Reports of 8+ pages carry two-column contents on page 2; shorter reports may omit |

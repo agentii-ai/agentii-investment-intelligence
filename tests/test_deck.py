@@ -46,7 +46,114 @@ def test_deck_generates_without_a_portrait_report(tmp_path):
         (thesis / "report" / name).unlink(missing_ok=True)
     assert check_deck.validate(thesis) == []
     path = check_deck.assemble_deck(thesis)
-    assert path.is_file() and "slide cover" in path.read_text(encoding="utf-8")
+    html = path.read_text(encoding="utf-8")
+    assert path.is_file() and "slide cover" in html
+    assert "publisher@agentii.ai" in html
+
+
+def test_chart_token_is_a_valid_deck_exhibit():
+    inner = ('<h2 class="slide-title">The gap narrows in every filed period</h2>'
+             '<figure class="slide-exhibit" data-exhibit data-exhibit-ref="Exhibit 1">'
+             '<div data-chart="peer_bars" data-spec=\'{"labels":["A","B","C"],'
+             '"values":[1,2,3]}\' data-height="220"></div>'
+             '<figcaption>Source: 10-K filings.</figcaption></figure>'
+             '<footer class="slide-foot"><span>2 of 5</span></footer>')
+    assert check_deck._gate_content_slide(2, inner, "Exhibit 1") == []
+
+
+def test_chart_token_without_spec_is_refused():
+    inner = ('<h2 class="slide-title">The gap narrows in every filed period</h2>'
+             '<figure class="slide-exhibit" data-exhibit data-exhibit-ref="Exhibit 1">'
+             '<div data-chart="peer_bars" data-height="220"></div>'
+             '<figcaption>Source: 10-K filings.</figcaption></figure>'
+             '<footer class="slide-foot"><span>2 of 5</span></footer>')
+    problems = check_deck._gate_content_slide(2, inner, "Exhibit 1")
+    assert any("no data-spec" in p for p in problems)
+
+
+def test_chart_token_without_height_is_refused():
+    inner = ('<h2 class="slide-title">The gap narrows in every filed period</h2>'
+             '<figure class="slide-exhibit" data-exhibit data-exhibit-ref="Exhibit 1">'
+             '<div data-chart="peer_bars" data-spec=\'{"labels":["A","B","C"],'
+             '"values":[1,2,3]}\'></div>'
+             '<figcaption>Source: 10-K filings.</figcaption></figure>'
+             '<footer class="slide-foot"><span>2 of 5</span></footer>')
+    problems = check_deck._gate_content_slide(2, inner, "Exhibit 1")
+    assert any("data-height" in p for p in problems)
+
+
+def test_chart_token_missing_required_data_is_refused():
+    inner = ('<h2 class="slide-title">The gap narrows in every filed period</h2>'
+             '<figure class="slide-exhibit" data-exhibit data-exhibit-ref="Exhibit 1">'
+             '<div data-chart="peer_bars" data-spec=\'{"labels":["A","B","C"]}\' '
+             'data-height="220"></div>'
+             '<figcaption>Source: 10-K filings.</figcaption></figure>'
+             '<footer class="slide-foot"><span>2 of 5</span></footer>')
+    problems = check_deck._gate_content_slide(2, inner, "Exhibit 1")
+    assert any("missing 'values'" in p for p in problems)
+
+
+def test_unknown_chart_kind_is_refused_at_validation():
+    inner = ('<h2 class="slide-title">The gap narrows in every filed period</h2>'
+             '<figure class="slide-exhibit" data-exhibit data-exhibit-ref="Exhibit 1">'
+             '<div data-chart="not_a_chart" data-spec=\'{}\' data-height="220"></div>'
+             '<figcaption>Source: 10-K filings.</figcaption></figure>'
+             '<footer class="slide-foot"><span>2 of 5</span></footer>')
+    problems = check_deck._gate_content_slide(2, inner, "Exhibit 1")
+    assert any("unknown kind" in p for p in problems)
+
+
+def test_degenerate_chart_token_is_refused_at_validation():
+    inner = ('<h2 class="slide-title">The gap narrows in every filed period</h2>'
+             '<figure class="slide-exhibit" data-exhibit data-exhibit-ref="Exhibit 1">'
+             '<div data-chart="peer_bars" data-spec=\'{"labels":["A","B"],'
+             '"values":[1,2]}\' data-height="220"></div>'
+             '<figcaption>Source: 10-K filings.</figcaption></figure>'
+             '<footer class="slide-foot"><span>2 of 5</span></footer>')
+    problems = check_deck._gate_content_slide(2, inner, "Exhibit 1")
+    assert any("degenerate" in p and ">= 3" in p for p in problems)
+
+
+def test_deck_assembly_renders_charts_at_slide_scale(tmp_path, monkeypatch):
+    thesis = tmp_path / "thesis"
+    shutil.copytree(FIXTURE, thesis)
+    seen = {}
+    original = check_deck.sr.render_chart_tokens
+
+    def spy(content, *args, **kwargs):
+        seen.update(kwargs)
+        return original(content, *args, **kwargs)
+
+    monkeypatch.setattr(check_deck.sr, "render_chart_tokens", spy)
+    check_deck.assemble_deck(thesis)
+    assert seen.get("viewport") == "slide"
+
+
+def test_chart_token_renderer_respects_the_viewport(monkeypatch):
+    import synthesize_report as sr
+    seen = []
+
+    def fake(kind, spec, *, viewport="portrait"):
+        seen.append((kind, viewport))
+        return "<svg/>"
+
+    monkeypatch.setattr(sr.chart_render, "render_svg", fake)
+    token = ('<div data-chart="peer_bars" '
+             'data-spec=\'{"labels":["A","B"],"values":[1,2]}\' '
+             'data-height="200"></div>')
+    out = sr.render_chart_tokens(token, None, viewport="slide")
+    assert seen == [("peer_bars", "slide")]
+    assert "data:image/svg+xml;base64," in out
+
+
+def test_deck_manifest_records_the_resolved_as_of(tmp_path, monkeypatch):
+    thesis = tmp_path / "thesis"
+    shutil.copytree(FIXTURE, thesis)
+    monkeypatch.setattr(check_deck.rv, "research_as_of",
+                        lambda *_a, **_k: "2026-09-09")
+    check_deck.assemble_deck(thesis)
+    manifest = json.loads((thesis / "deck" / "manifest.json").read_text())
+    assert manifest["as_of"] == "2026-09-09"
 
 
 def test_missing_plan_is_refused(tmp_path):

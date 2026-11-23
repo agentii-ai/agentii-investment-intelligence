@@ -171,7 +171,7 @@ def test_assemble_synthesizes_with_pins_and_passes_overflow_gate(tmp_path):
     path, shash, degraded = synthesize_report.assemble(thesis)
     assert path.is_file() and not degraded and len(shash) == 16
     html = path.read_text(encoding="utf-8")
-    assert "www.agentii.ai" in html and "hello@agentii.xyz" in html
+    assert "www.agentii.ai" in html and "publisher@agentii.ai" in html
     assert f'data-sources-hash="{shash}"' in html          # Q50 pins embedded
     # Q50: the version is DERIVED (`0.4.0+<sha7>`) so it moves when the template
     # does. Hand-maintained it did not, which made converge's template-staleness

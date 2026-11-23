@@ -86,8 +86,23 @@ def _design_token_css() -> str:
             f"--primary:{c['primary']};--accent:{c['accent']};"
             f"--primary-foreground:{c['primary_foreground']};"
             f"--accent-foreground:{c['accent_foreground']};"
+            f"--rule:{c.get('rule', '#3D5080')};"
+            f"--muted:{c.get('muted', '#6B6880')};"
+            f"--muted-on-dark:{c.get('muted_on_dark', '#B5B0A5')};"
+            f"--paper:{c.get('paper', '#FAF8F4')};"
+            f"--paper-tint:{c.get('paper_tint', '#F4F1EA')};"
+            f"--body-text:{c.get('body_text', '#4A4760')};"
+            f"--table-rule:{c.get('table_rule', '#D8D4C8')};"
             f"--font-body:{f['body']};--font-mono:{f['mono']};"
             f"--font-base:{f['base_pt']}pt;"
+            f"--cover-title-pt:{doc['type_scale']['cover_title_pt']}pt;"
+            f"--cover-lede-pt:{doc['type_scale']['cover_lede_pt']}pt;"
+            f"--h1-pt:{doc['type_scale']['h1_pt']}pt;"
+            f"--h2-pt:{doc['type_scale']['h2_pt']}pt;"
+            f"--h3-pt:{doc['type_scale']['h3_pt']}pt;"
+            f"--table-pt:{doc['type_scale']['table_pt']}pt;"
+            f"--caption-pt:{doc['type_scale']['caption_pt']}pt;"
+            f"--label-pt:{doc['type_scale']['label_pt']}pt;"
             f"--space-top:{doc['spacing']['page_pad_top_mm']}mm;"
             f"--space-side:{doc['spacing']['page_pad_side_mm']}mm;"
             f"--space-gutter:{doc['spacing']['column_gutter_mm']}mm;"
@@ -511,13 +526,17 @@ class _ContentParser(html.parser.HTMLParser):
                 self.problems.append(f"unknown chart kind '{kind}'")
             else:
                 try:
-                    spec = json.loads(a.get("data-spec") or "")
+                    spec = json.loads(_html.unescape(a.get("data-spec") or ""))
                 except ValueError:
                     self.problems.append(f"chart {kind}: data-spec is not valid JSON")
                 else:
                     for key in _CHART_REQUIRED[kind]:
                         if key not in spec:
                             self.problems.append(f"chart {kind}: data-spec missing '{key}'")
+                    try:
+                        chart_render._check_points(kind, spec)
+                    except ValueError as exc:
+                        self.problems.append(f"chart {kind}: {exc}")
                 h = a.get("data-height") or ""
                 if not (h.isdigit() and int(h) > 0):
                     self.problems.append(f"chart {kind}: data-height must be a positive integer")
@@ -973,7 +992,8 @@ _CHART_TOKEN_RE = re.compile(
     r'(?=[^>]*\bdata-height="(\d+)")[^>]*>\s*</div>')
 
 
-def render_chart_tokens(content: str, thesis: Path | None = None) -> str:
+def render_chart_tokens(content: str, thesis: Path | None = None, *,
+                        viewport: str = "portrait") -> str:
     """Replace data-chart token divs with base64 <img> (Q48). The img keeps
     an explicit height so the overflow estimator counts it honestly.
 
@@ -987,7 +1007,7 @@ def render_chart_tokens(content: str, thesis: Path | None = None) -> str:
 
     def _sub(m: re.Match) -> str:
         kind, spec_json, height = m.group(1), m.group(2), m.group(3)
-        spec = json.loads(spec_json)
+        spec = json.loads(_html.unescape(spec_json))
         if kind == "filing_figure":
             if thesis is None:
                 raise ValueError(
@@ -995,7 +1015,8 @@ def render_chart_tokens(content: str, thesis: Path | None = None) -> str:
             uri = chart_render.to_image_uri(thesis / spec["asset"])
             alt = spec.get("alt") or kind
         else:
-            uri = chart_render.to_data_uri(chart_render.render_svg(kind, spec))
+            uri = chart_render.to_data_uri(
+                chart_render.render_svg(kind, spec, viewport=viewport))
             alt = kind
         return (f'<img src="{uri}" alt="{alt}" height="{height}" '
                 f'style="width:100%;object-fit:contain">')
@@ -1059,6 +1080,86 @@ def _inject_page_chrome(pages_html: str, total: int, slug: str, thesis_num: str)
     return re.sub(r'(<section\b[^>]*data-report-page="(\d+)"[^>]*>)', _chrome, pages_html)
 
 
+_NUMERIC_CELL = re.compile(
+    r"^[\s(]*[-−–+]?\s*[$€£¥]?\s*\d[\d,]*(?:\.\d+)?\s*"
+    r"(?:%|x|bps|pp|pt|mn|bn|m|b|k|million|billion|thousand|trillion)?"
+    r"[\s)]*$", re.IGNORECASE)
+
+
+def _auto_numeric_tables(content: str) -> str:
+    """FR-046: right-align numeric columns even when the author omitted `td.num`.
+
+    The rule is mechanical: a data column is numeric when at least 60% of its
+    non-empty body cells are numeric (minimum two). Marking is automatic so a
+    report cannot pass with a left-aligned value column; an author can still
+    override by writing `class="num"` (or any other class) themselves.
+    """
+    def mark_table(match: re.Match) -> str:
+        table = match.group(0)
+        if re.search(r"\b(?:colspan|rowspan)\s*=", table, re.IGNORECASE):
+            # Merged cells make column indexes unreliable, but the individual
+            # numeric cell still must be right-aligned (FR-046).
+            def mark_individual(row_match: re.Match) -> str:
+                def mark_cell(cell_match: re.Match) -> str:
+                    tag, attrs, inner = cell_match.groups()
+                    text = _html.unescape(re.sub(r"<[^>]+>", "", inner)).strip()
+                    if (_NUMERIC_CELL.match(text)
+                            and re.search(r"\bclass\s*=", attrs, re.I) is None):
+                        attrs = f'{attrs} class="num"'
+                    return f"<t{tag}{attrs}>{inner}</t{tag}>"
+
+                return re.sub(r"<t([dh])\b([^>]*)>(.*?)</t\1>", mark_cell,
+                              row_match.group(0), flags=re.DOTALL | re.IGNORECASE)
+
+            return re.sub(r"<tr\b[^>]*>.*?</tr>", mark_individual, table,
+                          flags=re.DOTALL | re.IGNORECASE)
+        body_rows = re.findall(r"<tr\b[^>]*>(.*?)</tr>", table,
+                               re.DOTALL | re.IGNORECASE)
+        parsed = []
+        for row in body_rows:
+            cells = re.findall(r"<t([dh])\b([^>]*)>(.*?)</t\1>", row,
+                               re.DOTALL | re.IGNORECASE)
+            parsed.append(cells)
+        data_rows = [cells for cells in parsed
+                     if cells and all(tag.lower() == "d" for tag, _a, _c in cells)]
+        if len(data_rows) < 2:
+            return table
+        width = min(len(cells) for cells in data_rows)
+        numeric: set[int] = set()
+        for col in range(width):
+            values = []
+            for cells in data_rows:
+                text = re.sub(r"<[^>]+>", "", cells[col][2])
+                text = _html.unescape(text).strip()
+                if text:
+                    values.append(text)
+            hits = sum(1 for v in values if _NUMERIC_CELL.match(v))
+            if len(values) >= 2 and hits / len(values) >= 0.6:
+                numeric.add(col)
+        if not numeric:
+            return table
+
+        def mark_row(row_match: re.Match) -> str:
+            index = 0
+
+            def mark_cell(cell_match: re.Match) -> str:
+                nonlocal index
+                tag, attrs, inner = cell_match.groups()
+                col, index = index, index + 1
+                if col in numeric and re.search(r"\bclass\s*=", attrs, re.I) is None:
+                    attrs = f'{attrs} class="num"'
+                return f"<t{tag}{attrs}>{inner}</t{tag}>"
+
+            return re.sub(r"<t([dh])\b([^>]*)>(.*?)</t\1>", mark_cell,
+                          row_match.group(0), flags=re.DOTALL | re.IGNORECASE)
+
+        return re.sub(r"<tr\b[^>]*>.*?</tr>", mark_row, table,
+                      flags=re.DOTALL | re.IGNORECASE)
+
+    return re.sub(r"<table\b[^>]*>.*?</table>", mark_table, content,
+                  flags=re.DOTALL | re.IGNORECASE)
+
+
 def _quality_advisories(content: str) -> list[str]:
     """NON-blocking quality guidance (v0.3.0) — the SKILL.md checklist, echoed
     by the machine where it is mechanically detectable. Hard gates stay as-is;
@@ -1077,9 +1178,6 @@ def _quality_advisories(content: str) -> list[str]:
         advisories.append("capability timeline not styled (.timeline / .tl-item)")
     if 'class="sec-kicker"' not in content:
         advisories.append("no section kickers (.sec-kicker) — every page opens with one")
-    if "<table" in content and 'class="num"' not in content:
-        advisories.append("tables do not mark numeric columns (td.num/th.num) — "
-                          "FR-046 requires right-aligned numbers with units in headers")
     if re.search(r"\*\*[^*]+\*\*|````", content):
         advisories.append("raw markdown leakage (** or code fences) in content")
     return advisories
@@ -1216,6 +1314,7 @@ def build_html(thesis: Path, pages_html: str, shash: str, generated_at: str,
     # v0.3.0: running sheet head/foot + page marks on every content page.
     # Q139: total = cover + authored pages + the template-owned disclaimer tail,
     # so the tail is page-numbered and overflow-checked like any other page.
+    pages_html = _auto_numeric_tables(pages_html)
     authored = len(re.findall(r'data-report-page="(\d+)"', pages_html))
     total = 2 + authored
     pages_html = _inject_page_chrome(pages_html, total, slug, thesis_num)

@@ -372,8 +372,34 @@ def _gate_content_slide(n: int, inner: str, exhibit_ref: str | None = None) -> l
                     not re.search(r"agentii\.ai/v/", cap_text, re.I):
                 problems.append(f"slide {n} exhibit caption carries no source line "
                                 f"(FR-076)")
-        if not re.search(r"<(table|img|svg|canvas)\b", fig, re.I):
+        if not re.search(r"<(table|img|svg|canvas)\b|\bdata-chart\s*=", fig, re.I):
             problems.append(f"slide {n} exhibit carries no chart, table or diagram")
+        kind_m = re.search(r'data-chart="([^"]+)"', fig, re.I)
+        spec_m = re.search(r"data-spec='([^']*)'", fig, re.I)
+        height_m = re.search(r'data-height="(\d+)"', fig, re.I)
+        if kind_m and not spec_m:
+            problems.append(f"slide {n} chart token has no data-spec")
+        if kind_m and (not height_m or int(height_m.group(1)) <= 0):
+            problems.append(f"slide {n} chart token has no positive data-height")
+        if kind_m and spec_m:
+            try:
+                spec = json.loads(_html.unescape(spec_m.group(1)))
+            except ValueError:
+                problems.append(f"slide {n} chart token carries invalid JSON")
+            else:
+                kind = kind_m.group(1)
+                required = getattr(sr, "_CHART_REQUIRED", {}).get(kind)
+                if required is None:
+                    problems.append(f"slide {n} chart token has unknown kind {kind!r}")
+                else:
+                    for key in required:
+                        if key not in spec:
+                            problems.append(
+                                f"slide {n} chart {kind}: data-spec missing {key!r}")
+                    try:
+                        sr.chart_render._check_points(kind, spec)
+                    except ValueError as exc:
+                        problems.append(f"slide {n} chart token is degenerate: {exc}")
         if exhibit_ref:
             m_ref = re.search(r'data-exhibit-ref="([^"]+)"', fig, re.I)
             if not m_ref:
@@ -547,8 +573,16 @@ def _token_css() -> str:
             f"--color-accent:{c.get('accent', '#1e2a4a')};"
             f"--color-primary-foreground:{c.get('primary_foreground', '#080b14')};"
             f"--color-accent-foreground:{c.get('accent_foreground', '#f0ede3')};"
-            f"--color-rule:{c.get('rule', '#4a5670')};"
-            f"--color-muted:{c.get('muted', '#555')};"
+            f"--color-rule:{c.get('rule', '#3D5080')};"
+            f"--color-muted:{c.get('muted', '#6B6880')};"
+            f"--color-muted-on-dark:{c.get('muted_on_dark', '#B5B0A5')};"
+            f"--color-paper:{c.get('paper', '#FAF8F4')};"
+            f"--color-paper-tint:{c.get('paper_tint', '#F4F1EA')};"
+            f"--color-body-text:{c.get('body_text', '#4A4760')};"
+            f"--color-table-rule:{c.get('table_rule', '#D8D4C8')};"
+            f"--deck-title-pt:{tokens.get('deck', {}).get('title_pt', 22)}pt;"
+            f"--deck-body-pt:{tokens.get('deck', {}).get('body_pt', 11)}pt;"
+            f"--deck-label-pt:{tokens.get('deck', {}).get('label_pt', 7.5)}pt;"
             "}")
 
 
@@ -562,7 +596,7 @@ def _cover_slide(thesis: Path, front: dict, facts: dict, type_def: dict,
     universe = facts.get("universe") or []
     tickers = " · ".join(t for t, _w in universe[:20]) or "—"
     company = _name or facts.get("name") or thesis.name
-    as_of = str(facts.get("as_of") or "—")
+    as_of = rv.research_as_of(thesis, facts, front, generated_at[:10])
     compliance = str(cover.get("compliance") or
                      "Informational analysis only; see the final slide for the full "
                      "disclaimer.")
@@ -577,6 +611,7 @@ def _cover_slide(thesis: Path, front: dict, facts: dict, type_def: dict,
     <div class="cover-tickers">{_html.escape(tickers)}</div></div>
   </div>
   <div class="cover-dateline">As of {_html.escape(as_of)} · generated {_html.escape(generated_at)} · {total} slides</div>
+  <div class="cover-contact">publisher@agentii.ai · www.agentii.ai</div>
   <div class="cover-compliance">{_html.escape(compliance)}</div>
 </section>'''
 
@@ -604,7 +639,10 @@ def assemble_deck(thesis: Path, out_path: Path | None = None) -> Path:
     plan = load_plan(thesis)
     front = load_front_matter(thesis)
     _doc, type_def, registry = rv._load_declared(thesis)
-    body = (thesis / "deck" / "body.html").read_text(encoding="utf-8")
+    body = sr.render_chart_tokens(
+        (thesis / "deck" / "body.html").read_text(encoding="utf-8"),
+        thesis, viewport="slide")
+    body = sr._auto_numeric_tables(body)
     facts = sr._header_facts(thesis)
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     total = len(plan["slides"])
@@ -669,7 +707,7 @@ def assemble_deck(thesis: Path, out_path: Path | None = None) -> Path:
         "front_matter_hash": hashlib.sha256(
             (thesis / "deck" / "front-matter.json").read_bytes()).hexdigest(),
         "slide_plan_hash": plan_hash(thesis),
-        "as_of": str(facts.get("as_of") or "1970-01-01"),
+        "as_of": rv.research_as_of(thesis, facts, front, generated_at[:10]),
         "generated_at": generated_at,
         "logo_source": _logo_source,
         "exhibit_count": len(re.findall(

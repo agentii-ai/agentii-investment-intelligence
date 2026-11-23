@@ -34,6 +34,7 @@ required_data_surfaces:
     check: {kind: pack_citation, pattern: "agentii\\.ai/v/"}
 
 exhibit_floor: 0
+text_only_allowed: true
 page_budget: {min: 4, max: 10}
 
 deck_variant:
