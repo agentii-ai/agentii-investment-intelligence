@@ -220,9 +220,14 @@ def cmd_sync_pptx(args) -> dict:
 def cmd_check_pptx(args) -> dict:
     path = resolve_workspace_path(args.path, must_exist=True)
     render_dir = resolve_workspace_path(args.render_dir) if args.render_dir else None
+    reference_render_dir = (
+        resolve_workspace_path(args.reference_render_dir)
+        if getattr(args, "reference_render_dir", None)
+        else None
+    )
     from office.pptx_check import check_deck
 
-    result = check_deck(path, render_dir=render_dir)
+    result = check_deck(path, render_dir=render_dir, reference_render_dir=reference_render_dir)
     if getattr(args, "comments", False):
         from office.review import review_report
 
@@ -366,6 +371,7 @@ def build_parser() -> argparse.ArgumentParser:
     check = add("check-pptx", "structural and visual QC")
     check.add_argument("--path", required=True)
     check.add_argument("--render-dir")
+    check.add_argument("--reference-render-dir", help="PowerPoint reference renders for SC-012 similarity")
     check.add_argument("--comments", action="store_true", help="include native comments and shape markups")
     check.set_defaults(func=cmd_check_pptx)
 

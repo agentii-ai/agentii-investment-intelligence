@@ -315,6 +315,8 @@ python scripts/office_cli.py build-pptx --spec deck.json --out deck.pptx --model
 python scripts/office_cli.py audit-xlsx --path model.xlsx --json
 python scripts/office_cli.py manifest verify --path model.xlsx --json
 python scripts/office_cli.py check-pptx --path deck.pptx --comments --render-dir render/
+# SC-012 fidelity: compare the kit render with a PowerPoint reference render
+python scripts/office_cli.py check-pptx --path deck.pptx --render-dir render/ --reference-render-dir powerpoint-render/
 python scripts/office_cli.py route --request "build an editable xlsx model" --json
 python scripts/office_cli.py profiles validate --json
 python scripts/office_cli.py benchmark validate --suite benchmarks/073/suite.json --json

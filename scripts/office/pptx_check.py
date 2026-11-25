@@ -383,7 +383,13 @@ def tokens_for_deck(path: str | Path) -> dict:
     return default
 
 
-def check_deck(path: str | Path, render_dir: str | Path | None = None, as_of: str | None = None, tokens: Mapping | None = None) -> dict:
+def check_deck(
+    path: str | Path,
+    render_dir: str | Path | None = None,
+    as_of: str | None = None,
+    tokens: Mapping | None = None,
+    reference_render_dir: str | Path | None = None,
+) -> dict:
     path = Path(path)
     presentation = Presentation(path)
     slides = slide_texts(presentation)
@@ -395,6 +401,12 @@ def check_deck(path: str | Path, render_dir: str | Path | None = None, as_of: st
         from .render import render_artifact
 
         visual = visual_report(render_artifact(path, format="png", out_dir=render_dir), len(slides))
+        if reference_render_dir:
+            from .render_similarity import compare_directories
+
+            similarity = compare_directories(render_dir, reference_render_dir)
+            visual["similarity"] = similarity
+            visual["issues"] = list(visual.get("issues") or []) + list(similarity["issues"])
 
     numbers = number_issues(slides)
     design = design_issues(presentation, tokens)
