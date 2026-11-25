@@ -3,9 +3,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from PIL import Image, ImageDraw
 
 from office import render_similarity
+
+pytestmark = pytest.mark.office
+
 
 def _slide(path: Path, *, shade: int = 255) -> Path:
     image = Image.new("RGB", (320, 180), (shade, shade, shade))
