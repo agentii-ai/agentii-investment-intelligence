@@ -231,7 +231,7 @@ def test_review_comments_markups_and_sync(tmp_path):
     assert trace["ok"] is True, trace["issues"]
 
     workbook = openpyxl.load_workbook(model_copy)
-    workbook["Deck Data"]["B3"] = 520.0
+    workbook["Deck Data"]["B4"] = 520.0
     workbook.save(model_copy)
     workbook.close()
     synced = tmp_path / "synced.pptx"

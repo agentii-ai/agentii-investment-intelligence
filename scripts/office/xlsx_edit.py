@@ -362,6 +362,7 @@ def update_workbook(
 
     verify = run_dir / f"verify-{out.name}"
     shutil.copyfile(target, verify)
+    xlsx_cached.strip_formula_caches(verify)
     recalc = recalc_report(verify)
     audit = xlsx_audit.audit_workbook(verify)
     cached = xlsx_cached.inject_cached_values(target, verify)

@@ -98,6 +98,18 @@ def test_run_all_references_accepts_a_task_subset(tmp_path):
     assert result["summary"] == "2/2 references pass"
 
 
+def test_score_finds_scorecards_in_the_reference_subdirectory(tmp_path):
+    nested = tmp_path / "reference"
+    nested.mkdir()
+    (nested / "pe-001.scorecard.json").write_text(
+        json.dumps({"task_id": "pe-001", "kind": "pe_workflow", "total": 100.0, "status": "pass"}),
+        encoding="utf-8",
+    )
+    cards = score.load_scorecards(tmp_path)
+    assert len(cards) == 1
+    assert cards[0]["task_id"] == "pe-001"
+
+
 def test_gate_b_record(tmp_path):
     reference = runner.run_reference(SUITE, "pe-001", tmp_path / "results")
     tasks = _tasks()

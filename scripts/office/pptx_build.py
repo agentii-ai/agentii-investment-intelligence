@@ -147,7 +147,7 @@ def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, token
     total = len(spec["slides"])
     index = slide_spec["slide_index"]
     notes_text, note_traces = _notes_for(spec, index)
-    traces = list(slide_spec.get("trace_refs") or []) + note_traces
+    traces = list(dict.fromkeys(list(slide_spec.get("trace_refs") or []) + note_traces))
     if kind in {"cover", "executive_summary", "divider", "appendix", "disclaimer"}:
         _fill_title_placeholder(slide, tokens, slide_spec["title"])
     if kind == "cover":
@@ -339,6 +339,12 @@ def build_deck(
     numbers = pptx_check.number_issues(slide_texts)
     design = pptx_check.design_issues(Presentation(temp_path), tokens) + pptx_check.overflow_issues(Presentation(temp_path))
     traces = pptx_check.trace_issues(slide_texts)
+    trace_resolution = None
+    if model_path is not None:
+        from . import review
+
+        trace_resolution = review.trace_report(temp_path, model_path)
+        traces = list(traces) + list(trace_resolution["issues"])
     footers = pptx_check.footer_issues(slide_texts)
     visual = {"status": "not_run", "issues": ["visual-render: not rendered"]}
     render_result = None
@@ -375,7 +381,12 @@ def build_deck(
                 {},
             ),
             "number-consistency": lambda: GateResult("number-consistency", "pass" if not numbers else "fail", numbers, {}),
-            "traceability": lambda: GateResult("traceability", "pass" if not traces else "fail", traces, {}),
+            "traceability": lambda: GateResult(
+                "traceability",
+                "pass" if not traces else "fail",
+                traces,
+                {"resolved": (trace_resolution or {}).get("resolved", 0)},
+            ),
             "manifest": lambda: GateResult("manifest", "pass", [], {}),
             "office-compat": lambda: og.GateResult(
                 "office-compat",

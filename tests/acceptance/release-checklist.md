@@ -87,3 +87,26 @@ SC-001 remains **not verified**: no Microsoft Excel/PowerPoint on this machine; 
 | L1–L4 | Single ZIP read for drawings; audit tolerance honored; trace refs de-duplicated; render target collision handled | covered by the office suite |
 
 SC-001 remains **not verified**: no Microsoft Excel/PowerPoint on this machine; the explicit “not run” record stands.
+
+## Third deep-pass fixes (2026-11-25)
+
+| Finding | Fix | Test |
+|---|---|---|
+| Delivered workbooks lacked cached formula values (FR-029) | `xlsx_cached.py` injects LibreOffice results into the delivered openpyxl package and sets `fullCalcOnLoad` | `test_xlsx_build.py::test_delivered_workbook_carries_recalculated_values` |
+| Edits echoed stale dependent caches | formula caches are stripped from the verification copy before recalc, then fresh values are injected | `test_xlsx_edit.py::test_edit_recalculates_dependent_cached_values` |
+| Index did not match its contract | `file_hash`, `file_metadata`, sheet index/hidden/used_range/formulas/styles/comments/charts/tables/protection and `read_budget` added | `test_xlsx_index.py::test_index_matches_the_contract_shape` |
+| Structural QC counts | native tables counted from slide XML; notes exclude `_rels` | `test_pptx_build.py::test_structure_report_is_clean` |
+| Text overlap passed QC | `overlap_issues()` added; divider/appendix/disclaimer layouts fixed | `test_pptx_build.py::test_no_text_shape_overlap` |
+| Cover message dropped | rendered as the cover lede; titles left-aligned | `test_pptx_build.py::test_cover_renders_the_slide_message_as_the_lede` |
+| Finance tables could not mix currency and percent rows | optional `row_number_formats` in the deck schema and builder | `test_pptx_build.py::test_table_row_formats_override_column_formats` |
+| Unresolved model traces passed build | build-time trace resolution fails `traceability`; traces are deduplicated | `test_pptx_build.py::test_missing_model_trace_fails_the_build`, `test_notes_traces_are_deduplicated` |
+| Sync refused a rebuilt model | sidecar change on a changed model plans; tampering on an unchanged model is refused | `test_pptx_sync.py::test_plan_sync_accepts_a_rebuilt_model_with_a_new_sidecar`, `test_skill_office_integration.py::test_tampered_model_values_sidecar_is_rejected` |
+| int/float false positives | numeric equality by value | `test_pptx_sync.py::test_plan_sync_treats_int_and_float_as_equal` |
+| Native chart data not synced | chart shapes carry the chart id; sync replaces native chart series | `test_pptx_sync.py::test_sync_updates_native_chart_series` |
+| Binding pointed at the wrong year | `b-rev` targets `Deck Data!B4` (FY2026E), matching the displayed 540 | office suite |
+| SC-013 under-tested | 10 distinct scale/precision pairs, all detected | `test_pptx_check.py::test_sc013_detects_ten_seeded_inconsistencies` |
+| SC-012 had no fidelity metric | `render_similarity.py` + `check-pptx --reference-render-dir` (median ≥0.95) | `test_render_similarity.py` |
+| Benchmark aggregate could not find reference scorecards | score discovery is recursive | `test_benchmark.py::test_score_finds_scorecards_in_the_reference_subdirectory` |
+| Quickstart commands were not runnable | actual fixture paths, template ids and workspace-relative outputs; all commands executed end to end | quickstart run 2026-11-25 |
+
+PowerPoint-side SC-001/SC-011/SC-012 acceptance remains **not run**; the automated substitute is LibreOffice render + structural validation + programmatic reopen.

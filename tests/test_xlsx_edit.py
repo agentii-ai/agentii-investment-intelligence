@@ -44,6 +44,18 @@ def test_single_cell_edit_applies_directly(dcf, tmp_path):
     assert "charts" in result["receipt"]["preserved"]
 
 
+def test_edit_recalculates_dependent_cached_values(dcf, tmp_path):
+    patch = _patch(tmp_path, {"edits": [{"cell": "Inputs!B2", "value": 125.0}]})
+    out = tmp_path / "edited-values.xlsx"
+    result = xlsx_edit.update_workbook(path=dcf, patch_path=patch, out_path=out)
+    assert result["applied"] is True
+    values = openpyxl.load_workbook(out, data_only=True)
+    assert values["Inputs"]["B2"].value == 125.0
+    assert values["DCF"]["B2"].value == 125.0
+    assert values["DCF"]["B5"].value == pytest.approx(125.0 * values["DCF"]["B4"].value)
+    values.close()
+
+
 def test_multi_cell_requires_approval(dcf, tmp_path):
     patch = _patch(tmp_path, {"edits": [
         {"cell": "Inputs!B2", "value": 125.0},

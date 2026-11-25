@@ -118,6 +118,46 @@ def _inject_sheet(
     return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True), injected, missing
 
 
+def strip_formula_caches(artifact: str | Path) -> int:
+    """Remove cached results from formula cells so a recalculation must run.
+
+    LibreOffice honours ``fullCalcOnLoad`` less reliably when a formula already
+    carries a cached ``<v>``. The verification copy is stripped before recalc;
+    the delivered package is untouched until fresh values are injected.
+    """
+    artifact = Path(artifact)
+    if not artifact.is_file():
+        raise GateError(f"workbook not found: {artifact}")
+    temporary = artifact.with_name(artifact.name + ".strip.tmp")
+    stripped = 0
+    try:
+        with zipfile.ZipFile(artifact) as source, zipfile.ZipFile(
+            temporary, "w", zipfile.ZIP_DEFLATED
+        ) as target:
+            sheet_paths = set(_sheet_paths(source).values())
+            for item in source.infolist():
+                data = source.read(item.filename)
+                if item.filename in sheet_paths:
+                    root = etree.fromstring(data)
+                    for cell in root.iter(f"{SML}c"):
+                        if cell.find(f"{SML}f") is None:
+                            continue
+                        for child in list(cell):
+                            if child.tag in {f"{SML}v", f"{SML}is"}:
+                                cell.remove(child)
+                        cell.attrib.pop("t", None)
+                        stripped += 1
+                    data = etree.tostring(
+                        root, xml_declaration=True, encoding="UTF-8", standalone=True
+                    )
+                target.writestr(item, data)
+        temporary.replace(artifact)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+    return stripped
+
+
 def inject_cached_values(artifact: str | Path, recalculated: str | Path) -> dict:
     """Copy cached results from ``recalculated`` into ``artifact`` in place.
 

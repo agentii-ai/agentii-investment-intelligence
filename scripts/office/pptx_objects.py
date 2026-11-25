@@ -289,6 +289,8 @@ def add_chart(slide, definition: Mapping, data: CategoryChartData, tokens: Mappi
     h = float(position.get("h", 4.3))
     chart_type = _chart_type(definition.get("chart_type", "bar"))
     frame = slide.shapes.add_chart(chart_type, _emu(x), _emu(y), _emu(w), _emu(h), data)
+    if definition.get("id"):
+        frame.name = str(definition["id"])
     chart = frame.chart
     if definition.get("title"):
         chart.has_title = True

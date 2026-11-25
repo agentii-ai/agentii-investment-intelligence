@@ -12,7 +12,7 @@
         "kind": "cell",
         "workbook_path": "deck-model.xlsx",
         "sheet": "Deck Data",
-        "ref": "B3"
+        "ref": "B4"
       },
       "expected_value": 540.0,
       "format": "#,##0.0"

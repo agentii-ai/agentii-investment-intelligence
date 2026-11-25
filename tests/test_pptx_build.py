@@ -58,6 +58,19 @@ def pre_slide_type(presentation, index: int) -> str:
     return "disclaimer" if "important information" in title else title
 
 
+def test_missing_model_trace_fails_the_build(tmp_path):
+    spec = _spec()
+    spec["slides"][3]["trace_refs"] = ["Missing!B2"]
+    path = _write(tmp_path, spec)
+    with pytest.raises(GateError, match="traceability"):
+        pptx_build.build_deck(
+            spec_path=path,
+            out_path=tmp_path / "deck.pptx",
+            model_path=MODEL,
+        )
+    assert not (tmp_path / "deck.pptx").exists()
+
+
 def test_table_row_formats_override_column_formats(deck):
     presentation = Presentation(deck["artifact"])
     table = next(
@@ -94,6 +107,16 @@ def test_native_table_and_chart(deck):
     charts = sum(1 for slide in presentation.slides for shape in slide.shapes if getattr(shape, "has_chart", False) and shape.has_chart)
     assert tables >= 4
     assert charts == 1
+
+
+def test_notes_traces_are_deduplicated(deck):
+    presentation = Presentation(deck["artifact"])
+    for slide in presentation.slides:
+        if not slide.has_notes_slide or "Trace:" not in slide.notes_slide.notes_text_frame.text:
+            continue
+        block = slide.notes_slide.notes_text_frame.text.split("Trace:", 1)[1]
+        refs = [line.strip()[2:].strip() for line in block.splitlines() if line.strip().startswith("- ")]
+        assert len(refs) == len(set(refs)), refs
 
 
 def test_trace_lives_in_notes_not_on_canvas(deck):

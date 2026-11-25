@@ -112,7 +112,7 @@ def test_sync_plan_is_stale_when_model_changes(tmp_path):
     deck_path = Path(deck["artifact"])
 
     workbook = openpyxl.load_workbook(model)
-    workbook["Deck Data"]["B3"] = 520.0
+    workbook["Deck Data"]["B4"] = 520.0
     workbook.save(model)
     workbook.close()
 
@@ -129,7 +129,7 @@ def test_sync_requires_approval_and_updates_hash(tmp_path):
     deck = pptx_build.build_deck(spec_path=PLANS / "pitch-12.json", out_path=tmp_path / "deck.pptx", model_path=model)
     deck_path = Path(deck["artifact"])
     workbook = openpyxl.load_workbook(model)
-    workbook["Deck Data"]["B3"] = 520.0
+    workbook["Deck Data"]["B4"] = 520.0
     workbook.save(model)
     workbook.close()
 
@@ -206,7 +206,7 @@ def test_sync_persists_render_evidence(tmp_path):
     shutil.copyfile(MODEL, model)
     deck = pptx_build.build_deck(spec_path=PLANS / "pitch-12.json", out_path=tmp_path / "deck.pptx", model_path=model)
     workbook = openpyxl.load_workbook(model)
-    workbook["Deck Data"]["B3"] = 520.0
+    workbook["Deck Data"]["B4"] = 520.0
     workbook.save(model)
     workbook.close()
     out = tmp_path / "synced.pptx"

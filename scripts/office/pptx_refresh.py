@@ -12,7 +12,7 @@ import openpyxl
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 
-from . import manifest as mf, model_values, pptx_check
+from . import manifest as mf, model_values, pptx_check, pptx_objects
 from .render import persist_render, render_artifact
 from .office_gates import GateResult, GateRunner
 from .paths import GateError, StaleError, UsageError, quarantine_dir
@@ -28,6 +28,7 @@ def bindings_path(deck_path: str | Path) -> Path:
 
 def write_bindings(deck_path: str | Path, spec: Mapping, model_path: str | Path | None) -> Path:
     values_file = model_values.values_path(model_path) if model_path else None
+    charts = {chart["id"]: chart for chart in spec.get("charts") or []}
     payload = {
         "deck": Path(deck_path).name,
         "model": Path(model_path).name if model_path else None,
@@ -41,6 +42,12 @@ def write_bindings(deck_path: str | Path, spec: Mapping, model_path: str | Path 
                 "target": binding["target"],
                 "expected_value": binding.get("expected_value"),
                 "format": binding.get("format"),
+                "chart": {
+                    key: charts[binding["object_id"]].get(key)
+                    for key in ("chart_type", "title", "data_ref", "series")
+                }
+                if binding.get("object_id") in charts
+                else None,
             }
             for binding in spec.get("bindings") or []
         ],
@@ -298,6 +305,12 @@ def refresh_deck(
 # Model sync
 
 
+def _values_equal(old: object, new: object) -> bool:
+    if isinstance(old, (int, float)) and isinstance(new, (int, float)):
+        return abs(float(old) - float(new)) <= max(1e-9, abs(float(old)) * 1e-9)
+    return str(old) == str(new)
+
+
 def _read_model_value(workbook, cached: Mapping, target: Mapping) -> object:
     sheet = target.get("sheet")
     ref = (target.get("ref") or "").replace("$", "")
@@ -313,12 +326,20 @@ def plan_sync(deck_path: str | Path, model_path: str | Path) -> dict:
     payload = load_bindings(deck_path)
     if not payload.get("model"):
         raise GateError("deck has no model binding")
+    # A changed sidecar is expected when the model was rebuilt or edited, so it
+    # must not block sync. It is only suspicious when the model bytes are
+    # unchanged and the recorded sidecar hash no longer matches — that is
+    # tampering, not a model update.
+    current_hash = mf.sha256_file(model_path)
     recorded_values_hash = payload.get("values_hash")
     values_file = model_values.values_path(model_path)
-    if recorded_values_hash and values_file.is_file():
-        if mf.sha256_file(values_file) != recorded_values_hash:
-            raise StaleError("model values sidecar changed since the deck was built; rebuild the deck")
-    current_hash = mf.sha256_file(model_path)
+    if (
+        payload.get("model_hash") == current_hash
+        and recorded_values_hash
+        and values_file.is_file()
+        and mf.sha256_file(values_file) != recorded_values_hash
+    ):
+        raise StaleError("model values sidecar changed but the model did not; re-index the model")
     stale = payload.get("model_hash") != current_hash
     plan = []
     cached = model_values.load_values(model_path)
@@ -332,7 +353,7 @@ def plan_sync(deck_path: str | Path, model_path: str | Path) -> dict:
             old_value = binding.get("expected_value")
             if new_value is None:
                 continue
-            if old_value is None or str(old_value) != str(new_value):
+            if old_value is None or not _values_equal(old_value, new_value):
                 plan.append(
                     {
                         "slide_index": binding["slide_index"],
@@ -382,6 +403,26 @@ def sync_deck(*, deck: str | Path, model: str | Path, approve: bool = False, out
     target = run_dir / out.name
     shutil.copyfile(deck, target)
     presentation = Presentation(str(target))
+    bound_payload = result["bound_payload"]
+    for item in plan:
+        binding = next(
+            (candidate for candidate in bound_payload["bindings"] if candidate["id"] == item["binding"]),
+            None,
+        )
+        chart_definition = (binding or {}).get("chart")
+        if not chart_definition or not chart_definition.get("series"):
+            continue
+        frame = next(
+            (
+                shape
+                for slide in presentation.slides
+                for shape in slide.shapes
+                if shape.name == binding["object_id"] and getattr(shape, "has_chart", False)
+            ),
+            None,
+        )
+        if frame is not None:
+            frame.chart.replace_data(pptx_objects.read_chart_data(chart_definition, model))
     numeric_changes = [change for change in changes if isinstance(change["find"], float)]
     text_changes = [change for change in changes if isinstance(change["find"], str)]
     for slide in presentation.slides:

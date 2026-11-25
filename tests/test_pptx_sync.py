@@ -9,7 +9,7 @@ import openpyxl
 import pytest
 from pptx import Presentation
 
-from office import manifest as mf, pptx_build, pptx_refresh
+from office import manifest as mf, model_values, pptx_build, pptx_refresh
 
 pytestmark = pytest.mark.office
 
@@ -30,12 +30,22 @@ def test_build_writes_bindings_sidecar(tmp_path):
     assert payload["model"] == model.name
     assert payload["model_hash"] == mf.sha256_file(model)
     assert {binding["id"] for binding in payload["bindings"]} >= {"b-rev", "b-margin"}
+    chart_binding = next(binding for binding in payload["bindings"] if binding["id"] == "b-chart")
+    assert chart_binding["chart"]["series"]
+    presentation = Presentation(deck)
+    chart_names = {
+        shape.name
+        for slide in presentation.slides
+        for shape in slide.shapes
+        if getattr(shape, "has_chart", False) and shape.has_chart
+    }
+    assert "c-rev" in chart_names
 
 
 def test_affected_figures_are_complete(tmp_path):
     deck, model = _built(tmp_path)
     workbook = openpyxl.load_workbook(model)
-    workbook["Deck Data"]["B3"] = 520.0
+    workbook["Deck Data"]["B4"] = 520.0
     workbook.save(model)
     workbook.close()
     plan = pptx_refresh.plan_sync(deck, model)
@@ -47,7 +57,7 @@ def test_affected_figures_are_complete(tmp_path):
 def test_apply_is_atomic_and_stale_is_refused(tmp_path):
     deck, model = _built(tmp_path)
     workbook = openpyxl.load_workbook(model)
-    workbook["Deck Data"]["B3"] = 520.0
+    workbook["Deck Data"]["B4"] = 520.0
     workbook.save(model)
     workbook.close()
     assert pptx_refresh.is_current(deck, model) is False
@@ -63,6 +73,53 @@ def test_apply_is_atomic_and_stale_is_refused(tmp_path):
 
 def path_hash(path: Path) -> str:
     return mf.sha256_file(path)
+
+
+def test_plan_sync_treats_int_and_float_as_equal(tmp_path):
+    deck, model = _built(tmp_path)
+    plan = pptx_refresh.plan_sync(deck, model)
+    assert plan["plan"] == []
+
+
+def test_plan_sync_accepts_a_rebuilt_model_with_a_new_sidecar(tmp_path):
+    model = tmp_path / "deck-model.xlsx"
+    shutil.copyfile(MODEL, model)
+    model_values.write_values(model, model)
+    deck = Path(
+        pptx_build.build_deck(
+            spec_path=PLANS / "pitch-12.json",
+            out_path=tmp_path / "deck.pptx",
+            model_path=model,
+        )["artifact"]
+    )
+    workbook = openpyxl.load_workbook(model)
+    workbook["Deck Data"]["B4"] = 520.0
+    workbook.save(model)
+    workbook.close()
+    model_values.write_values(model, model)
+
+    plan = pptx_refresh.plan_sync(deck, model)
+    assert plan["stale"] is True
+    assert any(item["binding"] == "b-rev" and item["new"] == 520.0 for item in plan["plan"])
+
+
+def test_sync_updates_native_chart_series(tmp_path):
+    deck, model = _built(tmp_path)
+    workbook = openpyxl.load_workbook(model)
+    workbook["Deck Data"]["B4"] = 560.0
+    workbook.save(model)
+    workbook.close()
+    out = tmp_path / "synced-chart.pptx"
+    result = pptx_refresh.sync_deck(deck=deck, model=model, approve=True, out_path=out)
+    assert result["applied"] is True
+    presentation = Presentation(out)
+    chart = next(
+        shape.chart
+        for slide in presentation.slides
+        for shape in slide.shapes
+        if getattr(shape, "has_chart", False) and shape.has_chart
+    )
+    assert list(chart.series[0].values)[-1] == 560.0
 
 
 def test_sync_opens_the_model_once_for_all_bindings(tmp_path, monkeypatch):

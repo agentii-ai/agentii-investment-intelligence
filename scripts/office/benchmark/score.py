@@ -15,7 +15,7 @@ def load_scorecards(results_dir: str | Path) -> list[dict]:
     if not directory.is_dir():
         raise UsageError(f"results directory not found: {directory}")
     cards = []
-    for path in sorted(directory.glob("*.scorecard.json")):
+    for path in sorted(directory.rglob("*.scorecard.json")):
         try:
             cards.append(json.loads(path.read_text(encoding="utf-8")))
         except json.JSONDecodeError as exc:

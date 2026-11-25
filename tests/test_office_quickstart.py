@@ -95,7 +95,7 @@ def test_scenario_9_sync_deck_with_model(tmp_path):
     shutil.copyfile(DECK_MODEL, model)
     deck = pptx_build.build_deck(spec_path=PLANS, out_path=tmp_path / "deck.pptx", model_path=model)
     workbook = openpyxl.load_workbook(model)
-    workbook["Deck Data"]["B3"] = 520.0
+    workbook["Deck Data"]["B4"] = 520.0
     workbook.save(model)
     workbook.close()
     result = pptx_refresh.sync_deck(deck=Path(deck["artifact"]), model=model, approve=True, out_path=tmp_path / "synced.pptx")
