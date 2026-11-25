@@ -24,6 +24,28 @@ def test_number_variants_detected():
     assert any("485" in issue for issue in issues)
 
 
+def test_sc013_detects_ten_seeded_inconsistencies():
+    presentation = Presentation()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[6])
+    pairs = [
+        ("$100M", "$0.1B"),
+        ("$250M", "$250,000,000"),
+        ("$480M", "$480.0 million"),
+        ("$1.2B", "$1,200M"),
+        ("$3.4B", "3.4 billion"),
+        ("$15M", "$15,000K"),
+        ("$42.5M", "$42,500K"),
+        ("$750K", "$0.75M"),
+        ("$2.5B", "2,500M"),
+        ("$999M", "$0.999B"),
+    ]
+    for index, (first, second) in enumerate(pairs):
+        box = slide.shapes.add_textbox(Inches(0.5), Inches(0.2 + index * 0.4), Inches(6), Inches(0.3))
+        box.text_frame.text = f"{first} / {second}"
+    issues = pptx_check.number_issues(pptx_check.slide_texts(presentation))
+    assert len(issues) == 10, issues
+
+
 def test_language_register():
     slides = [
         {"index": 1, "title": "T", "texts": ["We believe the company can win."], "notes": "", "tables": 0, "charts": 0, "pictures": 0, "footer": ""},

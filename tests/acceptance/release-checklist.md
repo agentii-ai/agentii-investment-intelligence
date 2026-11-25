@@ -22,13 +22,13 @@
 ## Release gates
 
 - [x] `python scripts/check.py` — 0 issues (44 sections, non-trivial surface)
-- [x] Full `pytest` suite — `1187 passed, 16 skipped, 16 xfailed` (skips are environmental/large-fixture; xfails are pre-existing known defects outside spec 073)
+- [x] Full `pytest` suite — `1212 passed, 16 skipped, 16 xfailed`, with one environmental failure: spec 072's Chrome cover measurement timed out after a 24-minute run and passes alone (5.1 s). No spec 073 failure.
 - [x] Contract mirror: six schemas byte-identical to `specs/073-financial-xlsx-pptx/contracts/`
 - [x] Packaging mirrors: `3-statement`, `dcf`, `comps`, `lbo`, `xlsx-financials`, `pitch-deck`, `earnings-preview` → 0 stale
 - [x] No stale artifact delivered as current: `manifest verify` exits 7 on a changed model/template/token
 - [x] Degraded modes: exit 2 with exact remediation; no file claimed
 - [x] Licence boundary: no GPL/AGPL/EUPL/unlicensed code in the MIT core; PyMuPDF is test-only
-- [x] Branch is `main`; nothing committed or pushed by the implementation
+- [x] Branch is `main`; the implementation is committed locally (`ef4fe47`, `661d851`) and not pushed
 
 ## Skill registry note
 
