@@ -4,7 +4,7 @@
     {
       "id": "opens-without-repair",
       "status": "pass",
-      "evidence": "openpyxl and ZIP both open the package"
+      "evidence": "marker xl/workbook.xml"
     },
     {
       "id": "zero-formula-errors",
@@ -14,17 +14,17 @@
     {
       "id": "checks-tie",
       "status": "pass",
-      "evidence": "Checks sheet overall PASS"
+      "evidence": "pass"
     },
     {
       "id": "no-pasted-model-values",
       "status": "pass",
-      "evidence": "audit"
+      "evidence": "0 pasted"
     },
     {
       "id": "as-of-respected",
       "status": "pass",
-      "evidence": "manifest as_of_gate"
+      "evidence": "pass"
     },
     {
       "id": "native-charts",
@@ -38,7 +38,7 @@
   "time": 0.0,
   "status": "pass",
   "caveats": [
-    "Reference-only run; the full agent run is recorded separately."
+    "Reference-only run: the kit built the deliverable from 3-statement.json to prove the objective checks are satisfiable; agent reasoning is scored separately."
   ],
   "cache_hit_rate": 0.0,
   "turns": 0

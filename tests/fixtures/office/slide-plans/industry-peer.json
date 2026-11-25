@@ -1,0 +1,534 @@
+{
+  "spec_version": "2.0",
+  "deck_type": "sector-overview",
+  "title": "Industrials \u2014 Peer Positioning and Margin Outlook",
+  "subtitle": "Sector review | June 2026",
+  "primary_ticker": "SMPL",
+  "as_of_date": "2026-06-30",
+  "as_of_cutoff": "2026-06-30",
+  "author": "Agentii",
+  "template": {
+    "id": "house-sector-deck",
+    "version": "1.0.0"
+  },
+  "theme_mode": "default",
+  "design_token_version": "1.2.0",
+  "slide_size": {
+    "width_in": 13.333,
+    "height_in": 7.5,
+    "width_pt": 960,
+    "height_pt": 540,
+    "scale": 1.333333
+  },
+  "slide_layouts": {
+    "title": {
+      "master": "house"
+    },
+    "executive-summary": {
+      "master": "house"
+    },
+    "section": {
+      "master": "house"
+    },
+    "content": {
+      "master": "house"
+    },
+    "appendix": {
+      "master": "house"
+    },
+    "disclaimer": {
+      "master": "house"
+    }
+  },
+  "sections": [
+    {
+      "id": "peers",
+      "conclusion": "Peers cluster at a 10x median EV/EBITDA multiple",
+      "pillar_ref": "Valuation"
+    },
+    {
+      "id": "margins",
+      "conclusion": "Pass-through clauses support 200bp of margin expansion",
+      "pillar_ref": "Margins"
+    },
+    {
+      "id": "risks",
+      "conclusion": "Cyclical demand is the swing risk, not input costs",
+      "pillar_ref": "Risk"
+    }
+  ],
+  "slides": [
+    {
+      "slide_index": 1,
+      "kind": "cover",
+      "layout_name": "title",
+      "title": "Industrials \u2014 Peer Positioning and Margin Outlook",
+      "message": "Editable sector review built from the peer book",
+      "subtitle": "Sector review | June 2026",
+      "exemption": "cover",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 2,
+      "kind": "executive_summary",
+      "layout_name": "executive-summary",
+      "title": "A 10x median multiple leaves room for margin-led re-rating",
+      "message": "Peer valuation, margin bridge and the demand cycle frame the call",
+      "exemption": "executive_summary",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 3,
+      "kind": "divider",
+      "layout_name": "section",
+      "title": "Peer set",
+      "message": "Three listed peers frame the valuation range",
+      "section": "peers",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 4,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Median EV/EBITDA of 10.0x anchors the peer range",
+      "message": "Peer A trades at 9.0x, Peer B at 11.0x and Peer C at 10.0x",
+      "section": "peers",
+      "exhibit_ref": "Exhibit 1 \u2014 Peer multiples",
+      "table_ids": [
+        "t-4"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-4"
+      ],
+      "source_footer": "Peer filings FY2025; Agentii analysis",
+      "trace_refs": [
+        "Peer A 10-K FY2025"
+      ]
+    },
+    {
+      "slide_index": 5,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Gross margin expands 200bp as input costs pass through",
+      "message": "Gross margin rises from 22% to 23% and EBITDA margin from 14% to 15%",
+      "section": "margins",
+      "exhibit_ref": "Exhibit 2 \u2014 Peer multiples",
+      "table_ids": [
+        "t-5"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-5"
+      ],
+      "source_footer": "Peer filings FY2025; Agentii analysis",
+      "trace_refs": [
+        "Peer B 10-K FY2025"
+      ]
+    },
+    {
+      "slide_index": 6,
+      "kind": "divider",
+      "layout_name": "section",
+      "title": "Margin bridge",
+      "message": "Pass-through clauses carry the expansion",
+      "section": "margins",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 7,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Demand cyclicality is the live risk; input costs are contracted",
+      "message": "Pass-through clauses neutralize input costs; demand is the swing factor",
+      "section": "risks",
+      "exhibit_ref": "Exhibit 4 \u2014 Peer multiples",
+      "table_ids": [
+        "t-7"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-7"
+      ],
+      "source_footer": "Peer filings FY2025 risk factors",
+      "trace_refs": [
+        "Peer A 10-K FY2025, Item 1A"
+      ]
+    },
+    {
+      "slide_index": 8,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "SMPL trades at 9.5x, a discount to the 10.0x peer median",
+      "message": "The discount is justified by a 500bp margin gap that closes by FY2027E",
+      "section": "peers",
+      "exhibit_ref": "Exhibit 4 \u2014 Peer multiples hold near 10x",
+      "table_ids": [],
+      "chart_ids": [
+        "c-trend"
+      ],
+      "binding_refs": [
+        "b-8"
+      ],
+      "source_footer": "Peer filings; Agentii analysis",
+      "trace_refs": [
+        "Peer C 10-K FY2025"
+      ]
+    },
+    {
+      "slide_index": 9,
+      "kind": "divider",
+      "layout_name": "section",
+      "title": "Outlook",
+      "message": "Milestones that would close the discount",
+      "section": "margins",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 10,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Two milestones would close the margin gap by FY2027E",
+      "message": "Procurement resets and a peer re-rating are the checkpoints",
+      "section": "margins",
+      "exhibit_ref": "Exhibit 7 \u2014 Peer multiples",
+      "table_ids": [
+        "t-10"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-10"
+      ],
+      "source_footer": "Management plan; Agentii analysis",
+      "trace_refs": [
+        "Management plan p.4"
+      ]
+    },
+    {
+      "slide_index": 11,
+      "kind": "appendix",
+      "layout_name": "appendix",
+      "title": "Appendix \u2014 Peer book map",
+      "message": "Peer multiples are extracted from filings; margins are explicit assumptions; every check ties.",
+      "exemption": "appendix",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 12,
+      "kind": "disclaimer",
+      "layout_name": "disclaimer",
+      "title": "Important information",
+      "message": "This document is for discussion only. It is not investment advice. Figures are estimates and may change. Source data is public; model assumptions are Agentii's.",
+      "exemption": "disclaimer",
+      "trace_refs": []
+    }
+  ],
+  "bindings": [
+    {
+      "id": "b-4",
+      "slide_index": 4,
+      "object_id": "t-4",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-4"
+      }
+    },
+    {
+      "id": "b-5",
+      "slide_index": 5,
+      "object_id": "t-5",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-5"
+      }
+    },
+    {
+      "id": "b-7",
+      "slide_index": 7,
+      "object_id": "t-7",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-7"
+      }
+    },
+    {
+      "id": "b-8",
+      "slide_index": 8,
+      "object_id": "t-8",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-8"
+      }
+    },
+    {
+      "id": "b-10",
+      "slide_index": 10,
+      "object_id": "t-10",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-10"
+      }
+    }
+  ],
+  "charts": [
+    {
+      "id": "c-trend",
+      "chart_type": "line",
+      "data_ref": "'Deck Data'!$B$1:$B$4",
+      "title": "Peer multiples hold near 10x through FY2026E",
+      "x_axis_label": "Period",
+      "y_axis_label": "Indexed value",
+      "series": [
+        {
+          "name": "Series",
+          "ref": "'Deck Data'!$B$1:$B$4"
+        }
+      ],
+      "native": true,
+      "position": {
+        "x": 0.6,
+        "y": 2.35,
+        "w": 12.1,
+        "h": 4.2
+      }
+    }
+  ],
+  "tables": [
+    {
+      "id": "t-4",
+      "columns": [
+        "Peer",
+        "EV/EBITDA",
+        "EBITDA margin"
+      ],
+      "rows": [
+        [
+          "Peer A",
+          9.0,
+          "18%"
+        ],
+        [
+          "Peer B",
+          11.0,
+          "22%"
+        ],
+        [
+          "Peer C",
+          10.0,
+          "20%"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      },
+      "highlight_rows": [
+        1
+      ]
+    },
+    {
+      "id": "t-5",
+      "columns": [
+        "Metric",
+        "FY2025",
+        "FY2026E"
+      ],
+      "rows": [
+        [
+          "Gross margin",
+          "22%",
+          "23%"
+        ],
+        [
+          "EBITDA margin",
+          "14%",
+          "15%"
+        ],
+        [
+          "FCF conversion",
+          "10%",
+          "12%"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      }
+    },
+    {
+      "id": "t-7",
+      "columns": [
+        "Risk",
+        "Likelihood",
+        "Mitigant"
+      ],
+      "rows": [
+        [
+          "Demand cyclicality",
+          "High",
+          "Diversified end markets"
+        ],
+        [
+          "Input costs",
+          "Medium",
+          "Pass-through clauses"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      }
+    },
+    {
+      "id": "t-8",
+      "columns": [
+        "Metric",
+        "SMPL",
+        "Peer median"
+      ],
+      "rows": [
+        [
+          "EV/EBITDA",
+          "9.5x",
+          "10.0x"
+        ],
+        [
+          "EBITDA margin",
+          "15%",
+          "20%"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      }
+    },
+    {
+      "id": "t-10",
+      "columns": [
+        "Milestone",
+        "Owner",
+        "Date"
+      ],
+      "rows": [
+        [
+          "Procurement reset",
+          "COO",
+          "Q3 2026"
+        ],
+        [
+          "Peer re-rating",
+          "IR",
+          "Q4 2026"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      }
+    }
+  ],
+  "source_footers": [
+    {
+      "slide_index": 4,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    },
+    {
+      "slide_index": 5,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    },
+    {
+      "slide_index": 7,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    },
+    {
+      "slide_index": 8,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    },
+    {
+      "slide_index": 10,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    }
+  ],
+  "speaker_notes": [
+    {
+      "slide_index": 4,
+      "text": "Walk the peer range and the 10x median.",
+      "trace_refs": [
+        "Source p.4"
+      ]
+    },
+    {
+      "slide_index": 5,
+      "text": "Bridge the 200bp margin expansion.",
+      "trace_refs": [
+        "Source p.5"
+      ]
+    },
+    {
+      "slide_index": 7,
+      "text": "Contrast demand risk with contracted input costs.",
+      "trace_refs": [
+        "Source p.7"
+      ]
+    },
+    {
+      "slide_index": 8,
+      "text": "Explain why the 9.5x discount is justified.",
+      "trace_refs": [
+        "Source p.8"
+      ]
+    },
+    {
+      "slide_index": 10,
+      "text": "Close on the two milestones.",
+      "trace_refs": [
+        "Source p.10"
+      ]
+    },
+    {
+      "slide_index": 2,
+      "text": "Open with the conclusion and the primary exhibit.",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 11,
+      "text": "Appendix holds the model map and construction notes.",
+      "trace_refs": []
+    }
+  ],
+  "design_conformance": {
+    "token_version": "1.2.0",
+    "scale": 1.333333,
+    "zones": [
+      "nav_band",
+      "title",
+      "takeaway",
+      "exhibit",
+      "source_footer",
+      "page_number"
+    ],
+    "result": "pass"
+  },
+  "companion_summary": {
+    "path": "SMPL-industry-peer-deck-summary.md",
+    "required_sections": [
+      "what_was_built",
+      "checks_run",
+      "assumptions",
+      "source_coverage",
+      "unresolved_warnings",
+      "file_paths"
+    ]
+  }
+}

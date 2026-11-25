@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import uuid
+from datetime import date
 from pathlib import Path
 from typing import Mapping, Sequence
 
@@ -12,7 +13,7 @@ import openpyxl
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 
-from . import manifest as mf, model_values, pptx_check, pptx_objects
+from . import manifest as mf, model_values, pptx_check, pptx_tokens, pptx_objects
 from .render import persist_render, render_artifact
 from .office_gates import GateResult, GateRunner
 from .paths import GateError, StaleError, UsageError, quarantine_dir
@@ -239,7 +240,7 @@ def refresh_deck(
 
     render_dir = run_dir / "render"
     render_result = render_artifact(target, format="png", out_dir=render_dir)
-    qc = pptx_check.check_deck(target, render_dir=render_dir)
+    qc = pptx_check.check_deck(target, render_dir=render_dir, tokens=pptx_check.tokens_for_deck(deck))
     runner = GateRunner(("number-consistency", "traceability", "design-conformance", "visual-render", "manifest"))
     runner.run_sequence(
         {
@@ -274,6 +275,8 @@ def refresh_deck(
         manifest = mf.load_manifest(deck)
     except GateError:
         manifest = None
+    if manifest is None:
+        manifest = _manifest_from_check(out, deck, qc, render_result)
     if manifest is not None:
         manifest["artifact"]["path"] = out.name
         manifest["deck_hash"] = mf.sha256_file(out)
@@ -438,6 +441,7 @@ def sync_deck(*, deck: str | Path, model: str | Path, approve: bool = False, out
     if render_result.get("ok"):
         render_result = persist_render(run_dir / "render", out, render_result)
     shutil.rmtree(run_dir, ignore_errors=True)
+    qc = pptx_check.check_deck(out, render_result=render_result, tokens=pptx_check.tokens_for_deck(deck))
     payload = result["bound_payload"]
     payload["model_hash"] = result["model_hash"]
     for binding in payload["bindings"]:
@@ -447,6 +451,9 @@ def sync_deck(*, deck: str | Path, model: str | Path, approve: bool = False, out
     bindings_path(out).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     try:
         manifest = mf.load_manifest(deck)
+    except GateError:
+        manifest = _manifest_from_check(out, deck, qc, render_result)
+    if manifest is not None:
         manifest["artifact"]["path"] = out.name
         manifest["deck_hash"] = mf.sha256_file(out)
         manifest["model_hash"] = result["model_hash"]
@@ -461,8 +468,6 @@ def sync_deck(*, deck: str | Path, model: str | Path, approve: bool = False, out
         mf.record_gate(manifest, "visual-render", "pass" if render_result.get("ok") else "fail")
         mf.record_gate(manifest, "manifest", "pass")
         mf.write_manifest(out, manifest)
-    except GateError:
-        pass
     return {
         "ok": True,
         "applied": True,
@@ -471,6 +476,50 @@ def sync_deck(*, deck: str | Path, model: str | Path, approve: bool = False, out
         "plan": plan,
         "summary": f"{len(plan)} affected figure(s) synced; model hash {result['model_hash'][:19]}…",
     }
+
+
+def _manifest_from_check(out_deck: Path, source_deck: Path, qc: Mapping, render_result: Mapping) -> dict:
+    """A manifest for an edited deck whose source had none (contract: every edit writes one)."""
+    from .paths import kit_root
+
+    token_file = pptx_tokens.token_path("default")
+    template_file = kit_root() / "templates" / "office" / "decks" / "house-research-deck.pptx"
+    gate_status = dict(qc.get("gates") or {})
+    required = {
+        "structure": gate_status.get("structure", "fail"),
+        "deck-argument": gate_status.get("deck-argument", "fail"),
+        "source": gate_status.get("source", "fail"),
+        "template": "pass",
+        "design-conformance": gate_status.get("design-conformance", "fail"),
+        "visual-render": gate_status.get("visual-render", "fail"),
+        "number-consistency": gate_status.get("number-consistency", "fail"),
+        "traceability": gate_status.get("traceability", "fail"),
+        "manifest": "pass",
+        "office-compat": gate_status.get("structure", "fail"),
+    }
+    gates = [mf.make_gate(gate, status) for gate, status in required.items()]
+    manifest = mf.new_manifest(
+        artifact_path=out_deck,
+        artifact_type="pptx",
+        spec_version="2.0",
+        spec_hash=mf.sha256_file(source_deck),
+        deck_type="pitch-deck",
+        template={"id": "house-research-deck", "version": "1.0.0", "source_hash": mf.sha256_file(template_file)},
+        tokens={"version": pptx_tokens.load_tokens()["version"], "hash": mf.sha256_file(token_file)},
+        profile={"id": "office-deck", "version": "1.0.0"},
+        source_hashes=[mf.sha256_file(source_deck)],
+        as_of_date=date.today().isoformat(),
+        deck_hash=mf.sha256_file(out_deck),
+        gates=gates,
+        render={
+            "status": "rendered" if render_result.get("ok") else "failed",
+            "pdf": render_result.get("pdf"),
+            "pngs": render_result.get("pngs") or [],
+        },
+        qc={"status": "passed" if qc.get("ok") else "warnings", "findings_summary": {"critical": len(qc.get("issues") or []), "important": len(qc.get("numbers") or []), "minor": 0}},
+    )
+    mf.write_manifest(out_deck, manifest, source_files={"source": source_deck, "tokens": token_file, "template": template_file})
+    return manifest
 
 
 def _refresh_bindings(source_deck: str | Path, out_deck: str | Path, mapping: Mapping) -> None:

@@ -15,7 +15,8 @@
         "ref": "B4"
       },
       "expected_value": 540.0,
-      "format": "#,##0.0"
+      "format": "#,##0.0",
+      "chart": null
     },
     {
       "id": "b-margin",
@@ -28,7 +29,8 @@
         "ref": "D4"
       },
       "expected_value": 0.2,
-      "format": "0.0%"
+      "format": "0.0%",
+      "chart": null
     },
     {
       "id": "b-risk",
@@ -39,7 +41,8 @@
         "citation_url": "https://example.com/10k"
       },
       "expected_value": null,
-      "format": null
+      "format": null,
+      "chart": null
     },
     {
       "id": "b-chart",
@@ -52,7 +55,18 @@
         "ref": "B4"
       },
       "expected_value": 540.0,
-      "format": null
+      "format": null,
+      "chart": {
+        "chart_type": "line",
+        "title": "Revenue compounds 8% through FY2026E",
+        "data_ref": "'Deck Data'!$B$1:$B$4",
+        "series": [
+          {
+            "name": "Revenue",
+            "ref": "'Deck Data'!$B$1:$B$4"
+          }
+        ]
+      }
     },
     {
       "id": "b-exec",
@@ -63,7 +77,8 @@
         "citation_url": "https://example.com/plan"
       },
       "expected_value": null,
-      "format": null
+      "format": null,
+      "chart": null
     }
   ]
 }

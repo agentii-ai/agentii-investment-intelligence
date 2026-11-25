@@ -141,3 +141,18 @@ def test_check_pptx_uses_firm_tokens_for_a_firm_deck(tmp_path):
     report = pptx_check.check_deck(Path(built["artifact"]), render_dir=tmp_path / "render")
     assert report["gates"]["design-conformance"] == "pass", report["design"]
     assert report["ok"] is True, report["issues"]
+
+
+def test_corrupt_manifest_does_not_silently_default_tokens(tmp_path):
+    spec = json.loads((PLANS / "pitch-12.json").read_text(encoding="utf-8"))
+    spec["theme_mode"] = "firm-brand"
+    path = tmp_path / "firm.json"
+    path.write_text(json.dumps(spec), encoding="utf-8")
+    built = pptx_build.build_deck(spec_path=path, out_path=tmp_path / "firm.pptx", model_path=MODEL)
+    manifest_file = Path(str(built["artifact"]) + ".manifest.json")
+    payload = json.loads(manifest_file.read_text(encoding="utf-8"))
+    payload["tokens"]["hash"] = "sha256:" + "0" * 64
+    manifest_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    report = pptx_check.check_deck(Path(built["artifact"]), render_dir=tmp_path / "render")
+    assert report["ok"] is False
+    assert any("manifest" in issue.lower() for issue in report["issues"])

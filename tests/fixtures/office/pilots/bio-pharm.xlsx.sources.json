@@ -1,6 +1,6 @@
 {
-  "spec": "tests/fixtures/office/workbooks/scenario-sensitivity.json",
-  "template": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/office/models/house-scenario.xlsx",
+  "spec": "tests/fixtures/office/workbooks/bio-pharm-catalyst.json",
+  "template": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/office/models/house-statement-export.xlsx",
   "tokens": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/design-tokens.json",
   "profile": "/Users/frank/A/agenzym/agentii-investment-intelligence/plugins/vertical-plugins/office-profiles/quantitative-analysis.yaml"
 }

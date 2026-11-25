@@ -1,0 +1,534 @@
+{
+  "spec_version": "2.0",
+  "deck_type": "sector-overview",
+  "title": "Bio-Pharma \u2014 Catalyst Watch and Pipeline Review",
+  "subtitle": "Sector review | June 2026",
+  "primary_ticker": "SMPL",
+  "as_of_date": "2026-06-30",
+  "as_of_cutoff": "2026-06-30",
+  "author": "Agentii",
+  "template": {
+    "id": "house-sector-deck",
+    "version": "1.0.0"
+  },
+  "theme_mode": "default",
+  "design_token_version": "1.2.0",
+  "slide_size": {
+    "width_in": 13.333,
+    "height_in": 7.5,
+    "width_pt": 960,
+    "height_pt": 540,
+    "scale": 1.333333
+  },
+  "slide_layouts": {
+    "title": {
+      "master": "house"
+    },
+    "executive-summary": {
+      "master": "house"
+    },
+    "section": {
+      "master": "house"
+    },
+    "content": {
+      "master": "house"
+    },
+    "appendix": {
+      "master": "house"
+    },
+    "disclaimer": {
+      "master": "house"
+    }
+  },
+  "sections": [
+    {
+      "id": "catalysts",
+      "conclusion": "Three near-term readouts drive the risk-reward",
+      "pillar_ref": "Catalysts"
+    },
+    {
+      "id": "pipeline",
+      "conclusion": "Two assets cover Phase 2 and Phase 1 readouts",
+      "pillar_ref": "Pipeline"
+    },
+    {
+      "id": "risks",
+      "conclusion": "Trial failure is the dominant binary risk",
+      "pillar_ref": "Risk"
+    }
+  ],
+  "slides": [
+    {
+      "slide_index": 1,
+      "kind": "cover",
+      "layout_name": "title",
+      "title": "Bio-Pharma \u2014 Catalyst Watch and Pipeline Review",
+      "message": "Editable catalyst deck built from the tracker",
+      "subtitle": "Sector review | June 2026",
+      "exemption": "cover",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 2,
+      "kind": "executive_summary",
+      "layout_name": "executive-summary",
+      "title": "Three readouts and two assets frame the next twelve months",
+      "message": "Catalysts, pipeline and binary risk are the three topics",
+      "exemption": "executive_summary",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 3,
+      "kind": "divider",
+      "layout_name": "section",
+      "title": "Catalysts",
+      "message": "Three readouts land in the next two quarters",
+      "section": "catalysts",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 4,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Q3 holds two readouts and Q4 adds a filing",
+      "message": "Two Q3 readouts plus one Q4 filing make three catalysts",
+      "section": "catalysts",
+      "exhibit_ref": "Exhibit 1 \u2014 Catalyst tracker",
+      "table_ids": [
+        "t-4"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-4"
+      ],
+      "source_footer": "Catalyst tracker; Agentii analysis",
+      "trace_refs": [
+        "Catalyst tracker p.B2"
+      ]
+    },
+    {
+      "slide_index": 5,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Seven pipeline assets cover three modalities",
+      "message": "Small molecules, biologics and one device programme",
+      "section": "pipeline",
+      "exhibit_ref": "Exhibit 2 \u2014 Catalyst tracker",
+      "table_ids": [
+        "t-5"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-5"
+      ],
+      "source_footer": "Catalyst tracker; Agentii analysis",
+      "trace_refs": [
+        "Catalyst tracker p.B5"
+      ]
+    },
+    {
+      "slide_index": 6,
+      "kind": "divider",
+      "layout_name": "section",
+      "title": "Pipeline",
+      "message": "Phase 2 and Phase 1 assets carry the readouts",
+      "section": "pipeline",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 7,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Trial failure is the binary risk; cash runway is covered",
+      "message": "Diversified pipeline offsets single-asset risk; runway extends to FY2028",
+      "section": "risks",
+      "exhibit_ref": "Exhibit 4 \u2014 Catalyst tracker",
+      "table_ids": [
+        "t-7"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-7"
+      ],
+      "source_footer": "10-K FY2025 risk factors",
+      "trace_refs": [
+        "10-K FY2025, Item 1A"
+      ]
+    },
+    {
+      "slide_index": 8,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Catalyst density rises into the Q4 filing",
+      "message": "Two Q3 readouts lift event density before the Q4 filing",
+      "section": "catalysts",
+      "exhibit_ref": "Exhibit 4 \u2014 Catalyst density rises",
+      "table_ids": [],
+      "chart_ids": [
+        "c-trend"
+      ],
+      "binding_refs": [
+        "b-8"
+      ],
+      "source_footer": "Catalyst tracker; Agentii analysis",
+      "trace_refs": [
+        "Catalyst tracker p.B4"
+      ]
+    },
+    {
+      "slide_index": 9,
+      "kind": "divider",
+      "layout_name": "section",
+      "title": "Execution",
+      "message": "What to watch into each readout",
+      "section": "risks",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 10,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Three checkpoints de-risk the catalyst path",
+      "message": "Enrolment, endpoint and filing readiness are the checkpoints",
+      "section": "risks",
+      "exhibit_ref": "Exhibit 7 \u2014 Catalyst tracker",
+      "table_ids": [
+        "t-10"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-10"
+      ],
+      "source_footer": "Management plan; Agentii analysis",
+      "trace_refs": [
+        "Management plan p.4"
+      ]
+    },
+    {
+      "slide_index": 11,
+      "kind": "appendix",
+      "layout_name": "appendix",
+      "title": "Appendix \u2014 Catalyst definitions",
+      "message": "Catalyst counts and pipeline depth are defined in the tracker; every check ties.",
+      "exemption": "appendix",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 12,
+      "kind": "disclaimer",
+      "layout_name": "disclaimer",
+      "title": "Important information",
+      "message": "This document is for discussion only. It is not investment advice. Figures are estimates and may change. Source data is public; model assumptions are Agentii's.",
+      "exemption": "disclaimer",
+      "trace_refs": []
+    }
+  ],
+  "bindings": [
+    {
+      "id": "b-4",
+      "slide_index": 4,
+      "object_id": "t-4",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-4"
+      }
+    },
+    {
+      "id": "b-5",
+      "slide_index": 5,
+      "object_id": "t-5",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-5"
+      }
+    },
+    {
+      "id": "b-7",
+      "slide_index": 7,
+      "object_id": "t-7",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-7"
+      }
+    },
+    {
+      "id": "b-8",
+      "slide_index": 8,
+      "object_id": "t-8",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-8"
+      }
+    },
+    {
+      "id": "b-10",
+      "slide_index": 10,
+      "object_id": "t-10",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-10"
+      }
+    }
+  ],
+  "charts": [
+    {
+      "id": "c-trend",
+      "chart_type": "line",
+      "data_ref": "'Deck Data'!$B$1:$B$4",
+      "title": "Catalyst density rises into the Q4 filing",
+      "x_axis_label": "Period",
+      "y_axis_label": "Indexed value",
+      "series": [
+        {
+          "name": "Series",
+          "ref": "'Deck Data'!$B$1:$B$4"
+        }
+      ],
+      "native": true,
+      "position": {
+        "x": 0.6,
+        "y": 2.35,
+        "w": 12.1,
+        "h": 4.2
+      }
+    }
+  ],
+  "tables": [
+    {
+      "id": "t-4",
+      "columns": [
+        "Catalyst",
+        "Date",
+        "Probability"
+      ],
+      "rows": [
+        [
+          "Q3 readout A",
+          "Q3 2026",
+          "High"
+        ],
+        [
+          "Q3 readout B",
+          "Q3 2026",
+          "Medium"
+        ],
+        [
+          "Q4 filing",
+          "Q4 2026",
+          "High"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      },
+      "highlight_rows": [
+        0
+      ]
+    },
+    {
+      "id": "t-5",
+      "columns": [
+        "Asset",
+        "Phase",
+        "Modality"
+      ],
+      "rows": [
+        [
+          "SMPL-101",
+          "Phase 2",
+          "Small molecule"
+        ],
+        [
+          "SMPL-202",
+          "Phase 1",
+          "Biologic"
+        ],
+        [
+          "SMPL-303",
+          "Preclinical",
+          "Device"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      }
+    },
+    {
+      "id": "t-7",
+      "columns": [
+        "Risk",
+        "Likelihood",
+        "Mitigant"
+      ],
+      "rows": [
+        [
+          "Trial failure",
+          "Medium",
+          "Diversified pipeline"
+        ],
+        [
+          "Cash runway",
+          "Low",
+          "FY2028 coverage"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      }
+    },
+    {
+      "id": "t-8",
+      "columns": [
+        "Quarter",
+        "Readouts",
+        "Filings"
+      ],
+      "rows": [
+        [
+          "Q3 2026",
+          "2",
+          "0"
+        ],
+        [
+          "Q4 2026",
+          "0",
+          "1"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      }
+    },
+    {
+      "id": "t-10",
+      "columns": [
+        "Checkpoint",
+        "Owner",
+        "Date"
+      ],
+      "rows": [
+        [
+          "Enrolment complete",
+          "CDO",
+          "Q3 2026"
+        ],
+        [
+          "Endpoint lock",
+          "CMO",
+          "Q4 2026"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      }
+    }
+  ],
+  "source_footers": [
+    {
+      "slide_index": 4,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    },
+    {
+      "slide_index": 5,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    },
+    {
+      "slide_index": 7,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    },
+    {
+      "slide_index": 8,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    },
+    {
+      "slide_index": 10,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    }
+  ],
+  "speaker_notes": [
+    {
+      "slide_index": 4,
+      "text": "Walk the catalyst calendar.",
+      "trace_refs": [
+        "Source p.4"
+      ]
+    },
+    {
+      "slide_index": 5,
+      "text": "Show pipeline depth by modality.",
+      "trace_refs": [
+        "Source p.5"
+      ]
+    },
+    {
+      "slide_index": 7,
+      "text": "Contrast trial and cash risk.",
+      "trace_refs": [
+        "Source p.7"
+      ]
+    },
+    {
+      "slide_index": 8,
+      "text": "Explain catalyst density.",
+      "trace_refs": [
+        "Source p.8"
+      ]
+    },
+    {
+      "slide_index": 10,
+      "text": "Close on the three checkpoints.",
+      "trace_refs": [
+        "Source p.10"
+      ]
+    },
+    {
+      "slide_index": 2,
+      "text": "Open with the conclusion and the primary exhibit.",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 11,
+      "text": "Appendix holds the model map and construction notes.",
+      "trace_refs": []
+    }
+  ],
+  "design_conformance": {
+    "token_version": "1.2.0",
+    "scale": 1.333333,
+    "zones": [
+      "nav_band",
+      "title",
+      "takeaway",
+      "exhibit",
+      "source_footer",
+      "page_number"
+    ],
+    "result": "pass"
+  },
+  "companion_summary": {
+    "path": "SMPL-bio-pharm-summary.md",
+    "required_sections": [
+      "what_was_built",
+      "checks_run",
+      "assumptions",
+      "source_coverage",
+      "unresolved_warnings",
+      "file_paths"
+    ]
+  }
+}

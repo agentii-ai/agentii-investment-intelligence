@@ -345,3 +345,16 @@ def test_audit_source_hash_unchanged_after_recalc_audit(tmp_path):
     before = hashlib.sha256(path.read_bytes()).hexdigest()
     xlsx_audit.audit_workbook(path)
     assert hashlib.sha256(path.read_bytes()).hexdigest() == before
+
+
+def test_unavailable_recalc_makes_the_audit_unverified(tmp_path, monkeypatch):
+    from office import recalc_adapter
+
+    path = tmp_path / "uncached.xlsx"
+    workbook = openpyxl.Workbook()
+    workbook.active["A1"] = "=1/0"
+    workbook.save(path)
+    monkeypatch.setattr(recalc_adapter, "recalculate", lambda *args, **kwargs: False)
+    result = xlsx_audit.audit_workbook(path)
+    assert result["ok"] is False
+    assert any(finding["rule"] == "RECALC_UNAVAILABLE" and finding["severity"] == "critical" for finding in result["findings"])

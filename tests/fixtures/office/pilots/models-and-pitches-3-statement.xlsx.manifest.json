@@ -12,7 +12,7 @@
   },
   "spec": {
     "version": "2.0",
-    "hash": "sha256:b7c99577c5c2e447b1f2d7db723889fe53fd72cf656769e7b1fff588371baaf1",
+    "hash": "sha256:f08165c180710680cee68dfe2cdb4401c9d8a08bdefce790fc16a3651c942c5a",
     "model_kind": "3-statement"
   },
   "template": {
@@ -31,12 +31,12 @@
     "version": "1.0.0"
   },
   "source_hashes": [
-    "sha256:b7c99577c5c2e447b1f2d7db723889fe53fd72cf656769e7b1fff588371baaf1",
+    "sha256:f08165c180710680cee68dfe2cdb4401c9d8a08bdefce790fc16a3651c942c5a",
     "sha256:874c375a65c0ed4eaf897f36c4461fa13cf2011c93eaf3a69a420abd9974421f",
     "sha256:83ff4a8fd8f466d8162a12356b43adf9c3587e8643cd6f574e395ba6a27168b2"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-23T15:18:58Z",
+  "generated_at": "2026-11-25T06:24:26Z",
   "recalc": {
     "status": "success",
     "total_formulas": 7,
@@ -112,8 +112,8 @@
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:9ab4e167455ca3a19dd38093dbbb35acbecedc042f9ab9d42734391a76ce29c2",
-  "model_hash": "sha256:a7e34968a9ff8301765e25cbf2875f599d7314dcc829ad66bd4e46e3c1b994d8",
+  "manifest_hash": "sha256:f15f448252e22866a53764ef8b160215b7ff8eb98ba891e6139ad3e2227449bb",
+  "model_hash": "sha256:50e70621b0c247d17b8cf794dacc630a81d9c46563e971097ad716590d52b08f",
   "as_of_cutoff": "2026-06-30",
   "as_of_gate": {
     "status": "pass",

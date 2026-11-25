@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+from pathlib import Path
 
 import pytest
 import yaml
@@ -211,6 +212,77 @@ def test_no_office_formatting_code_in_vertical_skills():
             if token in text:
                 offenders.append(f"{path.relative_to(kit)}: {token}")
     assert offenders == [], offenders
+
+
+def test_vertical_pilots_are_vertical_specific():
+    """Each enabled vertical's pilots carry that vertical's own content (H1)."""
+    import openpyxl
+    from pptx import Presentation
+
+    kit = Path(__file__).resolve().parents[1]
+    pilots = kit / "tests" / "fixtures" / "office" / "pilots"
+    decks = {
+        "models-and-pitches-pitch-deck.pptx": ("Investment Case", ["Revenue", "EBITDA"]),
+        "industry-analysis-deck.pptx": ("Industrials", ["Peer", "EV/EBITDA"]),
+        "business-intelligence-deck.pptx": ("Operating KPI", ["ARR", "NRR"]),
+        "equity-research-core-deck.pptx": ("Earnings Preview", ["EPS", "Consensus"]),
+        "bio-pharm-deck.pptx": ("Catalyst", ["Catalyst", "Phase"]),
+    }
+    cover_titles = set()
+    for filename, (title_token, keywords) in decks.items():
+        presentation = Presentation(str(pilots / filename))
+        titles = [slide.shapes.title.text for slide in presentation.slides if slide.shapes.title is not None]
+        assert title_token in titles[0], (filename, titles[0])
+        cover_titles.add(titles[0])
+        cells = []
+        for slide in presentation.slides:
+            for shape in slide.shapes:
+                if getattr(shape, "has_table", False) and shape.has_table:
+                    cells.extend(cell.text for row in shape.table.rows for cell in row.cells)
+        blob = " ".join(cells).lower()
+        for keyword in keywords:
+            assert keyword.lower() in blob, (filename, keyword)
+    assert len(cover_titles) == 5, cover_titles
+
+    workbook_checks = {
+        "industry-analysis.xlsx": ("PeerBook", ["Peer A EV/EBITDA", "Median multiple"]),
+        "business-intelligence.xlsx": ("KPI", ["ARR FY2026E", "Net revenue retention"]),
+        "bio-pharm.xlsx": ("Catalysts", ["Q3 readout", "Pipeline assets"]),
+    }
+    workbook_titles = {}
+    for filename, (sheet, labels) in workbook_checks.items():
+        workbook = openpyxl.load_workbook(pilots / filename)
+        workbook_titles[filename] = workbook["Cover"]["B1"].value
+        column = [cell.value for cell in workbook[sheet]["A"] if cell.value]
+        for label in labels:
+            assert label in column, (filename, label)
+        workbook.close()
+    assert "Peer Benchmark" in workbook_titles["industry-analysis.xlsx"]
+    assert "KPI" in workbook_titles["business-intelligence.xlsx"]
+    assert "Catalyst" in workbook_titles["bio-pharm.xlsx"]
+    assert len(set(workbook_titles.values())) == 3
+
+
+def test_pilot_templates_are_declared_by_their_vertical():
+    from office import manifest as mf
+
+    kit = Path(__file__).resolve().parents[1]
+    pilots = kit / "tests" / "fixtures" / "office" / "pilots"
+    profiles = {profile["id"]: profile for _, profile in office_profiles.load_all()}
+    pilots_by_vertical = {
+        "models-and-pitches": ["models-and-pitches-3-statement.xlsx", "models-and-pitches-pitch-deck.pptx"],
+        "quantitative-analysis": ["quantitative-analysis.xlsx"],
+        "industry-analysis": ["industry-analysis.xlsx", "industry-analysis-deck.pptx"],
+        "business-intelligence": ["business-intelligence.xlsx", "business-intelligence-deck.pptx"],
+        "equity-research-core": ["equity-research-core.xlsx", "equity-research-core-deck.pptx"],
+        "bio-pharm": ["bio-pharm.xlsx", "bio-pharm-deck.pptx"],
+    }
+    for vertical, artifacts in pilots_by_vertical.items():
+        declared = set(profiles[vertical]["output_profile"]["templates"])
+        for artifact in artifacts:
+            manifest = mf.load_manifest(pilots / artifact)
+            template = manifest["template"]["id"]
+            assert template in declared, (vertical, artifact, template, sorted(declared))
 
 
 def test_gate_v_verticals():

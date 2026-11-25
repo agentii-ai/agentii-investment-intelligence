@@ -51,6 +51,27 @@ def test_data_rooms_are_licensed_and_100_documents_each():
         assert index["as_of_cutoff"] == "2026-06-30"
 
 
+def test_data_room_documents_state_their_as_of_date():
+    for room in range(1, 6):
+        directory = ROOT / "data-rooms" / f"data-room-{room}"
+        for path in directory.glob("*.md"):
+            match = runner.AS_OF_LINE.search(path.read_text(encoding="utf-8"))
+            assert match, path
+            assert match.group(1) <= "2026-06-30", path
+
+
+def test_as_of_enforcement_scans_data_room_documents(tmp_path):
+    root = tmp_path / "bench"
+    room = root / "data-rooms" / "data-room-9"
+    room.mkdir(parents=True)
+    (room / "index.json").write_text(json.dumps({"as_of_cutoff": "2026-06-30"}), encoding="utf-8")
+    task = {"as_of_cutoff": "2026-06-30", "data_room": "data-room-9", "fixtures": []}
+    (room / "doc.md").write_text("# Doc\n\nAs of: 2026-05-01\n\nMetric,Value\n", encoding="utf-8")
+    assert runner._as_of_violation(task, root) == ""
+    (room / "doc.md").write_text("# Doc\n\nAs of: 2026-07-01\n\nMetric,Value\n", encoding="utf-8")
+    assert "2026-07-01" in runner._as_of_violation(task, root)
+
+
 def test_data_rooms_have_a_top_level_provenance_index():
     index = json.loads((ROOT / "data-rooms" / "index.json").read_text(encoding="utf-8"))
     assert index["rooms"] and len(index["rooms"]) == 5
@@ -80,6 +101,51 @@ def test_rubric_is_valid():
         "template_compliance",
         "deterministic_checks",
     }
+
+
+def test_reference_answers_are_substantive_and_task_specific():
+    tasks = _tasks()
+    texts = {}
+    for task in tasks:
+        text = (ROOT / task["reference_answer"]).read_text(encoding="utf-8")
+        assert "Tied to the model and the data room." not in text
+        assert len(text) >= 1200, task["id"]
+        assert task["title"] in text, task["id"]
+        assert task["workflow_source"] in text, task["id"]
+        assert task["messy_element"][:40] in text, task["id"]
+        texts[task["id"]] = text
+    assert len(set(texts.values())) == len(tasks)
+
+
+def test_reference_selection_is_task_aware():
+    tasks = {task["id"]: task for task in _tasks()}
+    by_workflow = {}
+    for task in tasks.values():
+        by_workflow.setdefault(task["workflow_source"], task)
+    assert runner._workbook_fixture(by_workflow["three-statement model"]) == "3-statement.json"
+    assert runner._workbook_fixture(by_workflow["DCF valuation"]) == "dcf.json"
+    assert runner._workbook_fixture(by_workflow["LBO returns"]) == "lbo.json"
+    assert runner._workbook_fixture(by_workflow["trading comps"]) == "comps.json"
+    assert runner._workbook_fixture(by_workflow["data-room extraction and spreading financials"]) == "statement-export.json"
+    assert runner._deck_plan(by_workflow["lender presentation"]) == "pitch-12.json"
+    assert runner._deck_plan(by_workflow["comps refresh"]) == "industry-peer.json"
+
+
+def test_reference_run_is_task_aware(tmp_path):
+    pe = runner.run_reference(SUITE, "pe-001", tmp_path / "pe")
+    assert pe["ok"] is True, pe["checks"]
+    assert any(path.endswith(".xlsx") for path in pe["artifacts"])
+    pe_ids = {check["id"] for check in pe["checks"]}
+    assert {"zero-formula-errors", "checks-tie", "as-of-respected"} <= pe_ids
+
+    ic = runner.run_reference(SUITE, "ic-001", tmp_path / "ic")
+    assert ic["ok"] is True, ic["checks"]
+    assert any(path.endswith(".pptx") for path in ic["artifacts"])
+    ic_ids = {check["id"] for check in ic["checks"]}
+    assert {"design-conformance", "number-consistency", "traceability", "native-charts"} <= ic_ids
+    assert "zero-formula-errors" not in ic_ids
+    card = json.loads(Path(ic["scorecard"]).read_text(encoding="utf-8"))
+    assert card["total"] == 100.0
 
 
 def test_reference_answer_passes_every_objective_check(tmp_path):
@@ -172,6 +238,17 @@ def test_aggregate_and_report_no_baseline(tmp_path):
     assert "reviewer disagreement" in text
 
 
+def test_aggregate_collapses_reference_caveats():
+    cards = [
+        {"task_id": "pe-001", "total": 100, "status": "pass", "caveats": ["Reference-only run: a"]},
+        {"task_id": "ic-001", "total": 100, "status": "pass", "caveats": ["Reference-only run: b"]},
+    ]
+    aggregate = score.aggregate(cards)
+    collapsed = [caveat for caveat in aggregate["caveats"] if caveat.startswith("Reference-only run for 2")]
+    assert len(collapsed) == 1
+    assert "agent reasoning is scored separately" in collapsed[0]
+
+
 def test_aggregate_cost_regression():
     cards = [{"task_id": "pe-001", "kind": "pe_workflow", "total": 90, "cost": 1.0, "time": 1, "cache_hit_rate": 0.5, "turns": 1, "status": "pass", "caveats": []}]
     aggregate = score.aggregate(cards, baseline_cost=0.5, threshold=0.10)
@@ -259,3 +336,22 @@ def test_benchmark_cli_can_run_the_reference(tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
     payload = json.loads(result.stdout)
     assert payload["ok"] is True
+
+
+def test_resume_reruns_a_changed_task(tmp_path):
+    calls = {"count": 0}
+
+    def executor(task, workdir):
+        calls["count"] += 1
+        return []
+
+    out = tmp_path / "results"
+    runner.run_suite(suite=SUITE, all_tasks=True, out_dir=out, executor=executor)
+    assert calls["count"] == 119
+    # Corrupt one done record's task hash: the task must re-run, the rest stay cached.
+    done = out / "pe-001.done.json"
+    payload = json.loads(done.read_text(encoding="utf-8"))
+    payload["task_hash"] = "sha256:" + "0" * 64
+    done.write_text(json.dumps(payload), encoding="utf-8")
+    runner.run_suite(suite=SUITE, all_tasks=True, out_dir=out, executor=executor)
+    assert calls["count"] == 120

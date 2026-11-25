@@ -4,7 +4,7 @@
 
 - Model: 3-statement for SMPL as of 2026-06-30
 - Workbook: equity-research-core.xlsx
-- Sheets: Cover, Inputs, Model, Checks, Sources, Audit
+- Sheets: Cover, Inputs, Model, Charts, Checks, Sources, Audit
 
 ## Checks run
 

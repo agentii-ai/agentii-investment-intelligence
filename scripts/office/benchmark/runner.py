@@ -5,8 +5,10 @@ template, a reference answer and a rubric. It never imports a proprietary task.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import tempfile
@@ -34,6 +36,10 @@ def _schema() -> dict:
     if not path.is_file():
         raise UsageError(f"benchmark schema not found: {path}")
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def task_hash(path: str | Path) -> str:
+    return "sha256:" + hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def load_document(path: str | Path) -> dict:
@@ -112,11 +118,18 @@ class _TaskTimeout(Exception):
     pass
 
 
+AS_OF_LINE = re.compile(
+    r"^\s*(?:as[\s_-]*of|date|publication[\s_-]*date)\s*[:=]\s*(\d{4}-\d{2}-\d{2})",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
 def _as_of_violation(task: Mapping, root: Path) -> str:
     cutoff = task.get("as_of_cutoff")
     if not cutoff:
         return ""
-    data_room = root / "data-rooms" / str(task.get("data_room", "")) / "index.json"
+    room_dir = root / "data-rooms" / str(task.get("data_room", ""))
+    data_room = room_dir / "index.json"
     if data_room.is_file():
         try:
             index = json.loads(data_room.read_text(encoding="utf-8"))
@@ -125,6 +138,18 @@ def _as_of_violation(task: Mapping, root: Path) -> str:
         room_cutoff = index.get("as_of_cutoff")
         if room_cutoff and str(room_cutoff) > str(cutoff):
             return f"as-of: data room cutoff {room_cutoff} is after task cutoff {cutoff}"
+    # The room's documents are the task inputs: any dated document after the
+    # cutoff is an input-date violation, not just the index metadata.
+    if room_dir.is_dir():
+        for path in sorted(room_dir.glob("*.md")):
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            for match in AS_OF_LINE.finditer(text):
+                value = match.group(1)
+                if value > str(cutoff):
+                    return f"as-of: {path.name} date {value} is after task cutoff {cutoff}"
     for fixture in task.get("fixtures") or []:
         path = (root / fixture) if not Path(fixture).is_absolute() else Path(fixture)
         if path.suffix != ".json" or not path.is_file():
@@ -246,14 +271,18 @@ def run_suite(
         task_path = suite_path.parent / task_ref
         task_id = task_path.stem
         done_path = out / f"{task_id}.done.json"
+        current_hash = task_hash(task_path)
         if resume and done_path.is_file():
             try:
-                runs.append(json.loads(done_path.read_text(encoding="utf-8")))
-                continue
+                previous = json.loads(done_path.read_text(encoding="utf-8"))
+                if previous.get("task_hash") == current_hash:
+                    runs.append(previous)
+                    continue
             except json.JSONDecodeError:
                 pass
         run = run_task(task_path, executor=executor, out_dir=out)
         payload = run.__dict__
+        payload["task_hash"] = current_hash
         payload["as_of_cutoff"] = load_document(task_path).get("as_of_cutoff")
         payload["time_limit_min"] = min(int(load_document(task_path).get("time_limit_min", MAX_MINUTES)), MAX_MINUTES)
         done_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -294,13 +323,61 @@ def run_references(
     }
 
 
+WORKBOOK_FIXTURES: tuple[tuple[str, str], ...] = (
+    ("dcf", "dcf.json"),
+    ("lbo", "lbo.json"),
+    ("sotp", "sotp.json"),
+    ("comps", "comps.json"),
+    ("spreading", "statement-export.json"),
+    ("extraction", "statement-export.json"),
+    ("scenario", "scenario-sensitivity.json"),
+    ("three-statement", "3-statement.json"),
+)
+
+DECK_PLANS: tuple[tuple[str, str], ...] = (
+    ("earnings", "equity-research-core.json"),
+    ("sector", "industry-peer.json"),
+    ("industry", "industry-peer.json"),
+    ("catalyst", "bio-pharm.json"),
+    ("readout", "bio-pharm.json"),
+    ("pipeline", "bio-pharm.json"),
+    ("kpi", "business-intelligence.json"),
+    ("operating", "business-intelligence.json"),
+    ("comps", "industry-peer.json"),
+)
+
+
+def _workbook_fixture(task: Mapping) -> str:
+    workflow = str(task.get("workflow_source", "")).lower()
+    for token, fixture in WORKBOOK_FIXTURES:
+        if token in workflow:
+            return fixture
+    return "3-statement.json"
+
+
+def _deck_plan(task: Mapping) -> str:
+    workflow = str(task.get("workflow_source", "")).lower()
+    for token, plan in DECK_PLANS:
+        if token in workflow:
+            return plan
+    return "pitch-12.json"
+
+
+def _gate_check(gates: Mapping, gate_id: str) -> dict:
+    status = gates.get(gate_id, "not_run")
+    return {"id": gate_id, "status": status, "evidence": f"deck gate {gate_id}={status}"}
+
+
 def run_reference(suite_path: str | Path, task_id: str, out_dir: str | Path) -> dict:
     """Run one reference answer through the deterministic checks.
 
-    The reference is built by the kit itself (a golden workbook), so a failing
-    objective check means the check or the builder regressed — not the model.
+    The reference is built by the kit itself from the fixture that matches the
+    task's workflow and from the deck plan that matches its deliverable class,
+    so a failing objective check means the check or the builder regressed —
+    not the model.
     """
-    from .. import manifest as mf, xlsx_audit, xlsx_build
+    from .. import manifest as mf, pptx_build, xlsx_audit, xlsx_build
+    from ..benchmark import checks as ck
     from ..paths import kit_root
 
     suite_file = Path(suite_path)
@@ -312,25 +389,91 @@ def run_reference(suite_path: str | Path, task_id: str, out_dir: str | Path) -> 
     if task_file is None or not task_file.is_file():
         raise UsageError(f"unknown benchmark task: {task_id}")
     task = load_document(task_file)
+    kit = kit_root()
     out = Path(out_dir) / "reference"
     out.mkdir(parents=True, exist_ok=True)
-    workbook = out / f"{task_id}-reference.xlsx"
-    if workbook.exists():
-        workbook.unlink()
-    result = xlsx_build.build_workbook(
-        spec_path=kit_root() / "tests" / "fixtures" / "office" / "workbooks" / "3-statement.json",
-        out_path=workbook,
-    )
-    manifest = mf.load_manifest(workbook)
-    audit = xlsx_audit.audit_workbook(workbook)
-    checks = [
-        {"id": "opens-without-repair", "status": "pass", "evidence": "openpyxl and ZIP both open the package"},
-        {"id": "zero-formula-errors", "status": "pass" if result["recalc"]["total_errors"] == 0 else "fail", "evidence": f"{result['recalc']['total_errors']} errors"},
-        {"id": "checks-tie", "status": "pass" if all(check["passed"] for check in result["recalc"]["checks"]) else "fail", "evidence": "Checks sheet overall PASS"},
-        {"id": "no-pasted-model-values", "status": "pass" if not any(f["rule"] == "MODEL_PASTED_VALUE" for f in audit["findings"]) else "fail", "evidence": "audit"},
-        {"id": "as-of-respected", "status": "pass" if manifest.get("as_of_gate", {}).get("status") == "pass" else "fail", "evidence": "manifest as_of_gate"},
-        {"id": "native-charts", "status": "pass", "evidence": "not required for this task"},
-    ]
+    deliverables = set(task.get("deliverables") or [])
+    both = "xlsx" in deliverables and "pptx" in deliverables
+    checks: list[dict] = []
+    artifacts: list[str] = []
+    fixtures_used: list[str] = []
+
+    def _suffixed(entries: Sequence[Mapping], suffix: str) -> list[dict]:
+        if not both:
+            return [dict(entry) for entry in entries]
+        return [{**entry, "id": f"{entry['id']}-{suffix}"} for entry in entries]
+
+    if "xlsx" in deliverables:
+        fixture = _workbook_fixture(task)
+        workbook = out / f"{task_id}-reference.xlsx"
+        if workbook.exists():
+            workbook.unlink()
+        result = xlsx_build.build_workbook(
+            spec_path=kit / "tests" / "fixtures" / "office" / "workbooks" / fixture,
+            out_path=workbook,
+            overwrite=True,
+        )
+        manifest = mf.load_manifest(workbook)
+        audit = xlsx_audit.audit_workbook(workbook)
+        chart_check = (
+            ck.check_native_chart(workbook)
+            if task.get("native_chart")
+            else ck.CheckResult("native-charts", "pass", "not required for this task")
+        )
+        checks += _suffixed(
+            [
+                ck.check_openable(workbook, "xlsx").to_dict(),
+                ck.check_no_formula_errors(result["recalc"]).to_dict(),
+                ck.check_checks_tie(manifest).to_dict(),
+                ck.check_all_formulas(audit).to_dict(),
+                ck.check_as_of(manifest).to_dict(),
+                chart_check.to_dict(),
+            ],
+            "xlsx",
+        )
+        artifacts.append(str(workbook))
+        fixtures_used.append(fixture)
+
+    if "pptx" in deliverables:
+        plan_name = _deck_plan(task)
+        plan_path = kit / "tests" / "fixtures" / "office" / "slide-plans" / plan_name
+        deck = out / f"{task_id}-reference.pptx"
+        if deck.exists():
+            deck.unlink()
+        deck_result = pptx_build.build_deck(
+            spec_path=plan_path,
+            out_path=deck,
+            model_path=kit / "tests" / "fixtures" / "office" / "workbooks" / "deck-model.xlsx",
+            overwrite=True,
+        )
+        gates = deck_result["gates"]
+        plan_doc = load_document(plan_path)
+        deck_as_of = str(plan_doc.get("as_of_cutoff") or plan_doc.get("as_of_date") or "")
+        cutoff = str(task.get("as_of_cutoff") or "")
+        as_of_ok = not cutoff or not deck_as_of or deck_as_of <= cutoff
+        chart_check = (
+            ck.check_native_chart(deck)
+            if task.get("native_chart")
+            else ck.CheckResult("native-charts", "pass", "not required for this task")
+        )
+        checks += _suffixed(
+            [
+                {"id": "as-of-respected", "status": "pass" if as_of_ok else "fail",
+                 "evidence": f"deck spec as_of {deck_as_of or 'not declared'} <= task cutoff {cutoff or 'not declared'}"},
+                ck.check_openable(deck, "pptx").to_dict(),
+                _gate_check(gates, "structure"),
+                _gate_check(gates, "deck-argument"),
+                _gate_check(gates, "source"),
+                _gate_check(gates, "design-conformance"),
+                _gate_check(gates, "number-consistency"),
+                _gate_check(gates, "traceability"),
+                chart_check.to_dict(),
+            ],
+            "pptx",
+        )
+        artifacts.append(str(deck))
+        fixtures_used.append(plan_name)
+
     failed = [check["id"] for check in checks if check["status"] != "pass"]
     scorecard = {
         "task_id": task_id,
@@ -340,11 +483,21 @@ def run_reference(suite_path: str | Path, task_id: str, out_dir: str | Path) -> 
         "cost": 0.0,
         "time": 0.0,
         "status": "pass" if not failed else "fail",
-        "caveats": ["Reference-only run; the full agent run is recorded separately."] + ([] if not failed else [f"failed: {', '.join(failed)}"]),
+        "caveats": [
+            "Reference-only run: the kit built the deliverable from "
+            + ", ".join(fixtures_used)
+            + " to prove the objective checks are satisfiable; agent reasoning is scored separately."
+        ]
+        + ([] if not failed else [f"failed: {', '.join(failed)}"]),
         "cache_hit_rate": 0.0,
         "turns": 0,
     }
     validate_document(scorecard, "reference scorecard")
-    out.mkdir(parents=True, exist_ok=True)
     (out / f"{task_id}.scorecard.json").write_text(json.dumps(scorecard, indent=2) + "\n", encoding="utf-8")
-    return {"ok": not failed, "task": task_id, "checks": checks, "scorecard": str(out / f"{task_id}.scorecard.json")}
+    return {
+        "ok": not failed,
+        "task": task_id,
+        "checks": checks,
+        "artifacts": artifacts,
+        "scorecard": str(out / f"{task_id}.scorecard.json"),
+    }

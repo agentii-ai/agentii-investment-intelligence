@@ -363,24 +363,28 @@ def visual_report(render_result: Mapping | None, expected_slides: int) -> dict:
 # Check command
 
 
-def tokens_for_deck(path: str | Path) -> dict:
-    """Pick the token set the deck's manifest was built with."""
+def token_source_for_deck(path: str | Path) -> tuple[dict, str]:
+    """Return (tokens, problem). A missing/corrupt manifest is a QC finding, not a silent default."""
     from . import manifest as mf
 
     default = pptx_tokens.load_tokens()
     try:
         recorded = mf.load_manifest(Path(path))["tokens"]["hash"]
-    except Exception:
-        return default
+    except Exception as exc:
+        return default, f"manifest missing or unreadable: {type(exc).__name__}"
     try:
         if mf.sha256_file(pptx_tokens.token_path("default")) == recorded:
-            return default
+            return default, ""
         firm = pptx_tokens.load_tokens(mode="firm-brand")
         if mf.sha256_file(pptx_tokens.token_path("firm-brand")) == recorded:
-            return firm
-    except Exception:
-        pass
-    return default
+            return firm, ""
+    except Exception as exc:
+        return default, f"token set could not be resolved: {type(exc).__name__}"
+    return default, "manifest token hash does not match any token set"
+
+
+def tokens_for_deck(path: str | Path) -> dict:
+    return token_source_for_deck(path)[0]
 
 
 def check_deck(
@@ -388,16 +392,21 @@ def check_deck(
     render_dir: str | Path | None = None,
     as_of: str | None = None,
     tokens: Mapping | None = None,
+    render_result: Mapping | None = None,
     reference_render_dir: str | Path | None = None,
 ) -> dict:
     path = Path(path)
     presentation = Presentation(path)
     slides = slide_texts(presentation)
-    tokens = tokens or tokens_for_deck(path)
+    token_problem = ""
+    if tokens is None:
+        tokens, token_problem = token_source_for_deck(path)
     structure = structural_report(path)
 
     visual = {"status": "not_run", "issues": ["visual-render: not rendered"]}
-    if render_dir:
+    if render_result is not None:
+        visual = visual_report(render_result, len(slides))
+    elif render_dir:
         from .render import render_artifact
 
         visual = visual_report(render_artifact(path, format="png", out_dir=render_dir), len(slides))
@@ -409,10 +418,12 @@ def check_deck(
             visual["issues"] = list(visual.get("issues") or []) + list(similarity["issues"])
 
     numbers = number_issues(slides)
+    manifest_issues = [f"manifest: {token_problem}"] if token_problem else []
     design = design_issues(presentation, tokens)
     overflow = overflow_issues(presentation) + overlap_issues(presentation)
     checks = {
         "structure": structure,
+        "manifest": {"issues": manifest_issues},
         "deck-argument": {"issues": argument_issues(slides)},
         "number-consistency": {"issues": numbers},
         "design-conformance": {"issues": design + overflow},
@@ -423,7 +434,7 @@ def check_deck(
         "date": {"issues": date_issues(slides, as_of)},
     }
     blocking = []
-    for gate in ("structure", "deck-argument", "number-consistency", "design-conformance", "visual-render", "traceability"):
+    for gate in ("structure", "manifest", "deck-argument", "number-consistency", "design-conformance", "visual-render", "traceability"):
         if gate == "structure":
             if not structure["ok"]:
                 blocking.extend(structure["issues"])

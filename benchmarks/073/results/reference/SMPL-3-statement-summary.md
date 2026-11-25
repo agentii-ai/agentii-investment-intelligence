@@ -3,8 +3,8 @@
 ## What was built
 
 - Model: 3-statement for SMPL as of 2026-06-30
-- Workbook: pe-001-reference.xlsx
-- Sheets: Cover, Inputs, Model, Checks, Sources, Audit
+- Workbook: pe-041-reference.xlsx
+- Sheets: Cover, Inputs, Model, Charts, Checks, Sources, Audit
 
 ## Checks run
 
@@ -26,7 +26,7 @@ as-of=pass, structure=pass, numeric-provenance=pass, formula-error=pass, hardcod
 
 ## File paths
 
-- Workbook: pe-001-reference.xlsx
-- Manifest: pe-001-reference.xlsx.manifest.json
+- Workbook: pe-041-reference.xlsx
+- Manifest: pe-041-reference.xlsx.manifest.json
 
 *LibreOffice recalculation can differ from Microsoft Excel in a small number of functions; the manifest records recalc status.*

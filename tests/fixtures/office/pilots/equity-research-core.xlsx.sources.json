@@ -1,5 +1,5 @@
 {
-  "spec": "tests/fixtures/office/workbooks/3-statement.json",
+  "spec": "tests/fixtures/office/workbooks/equity-earnings.json",
   "template": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/office/models/house-3statement.xlsx",
   "tokens": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/design-tokens.json",
   "profile": "/Users/frank/A/agenzym/agentii-investment-intelligence/plugins/vertical-plugins/office-profiles/models-and-pitches.yaml"

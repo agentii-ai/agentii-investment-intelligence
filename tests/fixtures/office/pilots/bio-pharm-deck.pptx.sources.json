@@ -1,7 +1,7 @@
 {
-  "spec": "tests/fixtures/office/slide-plans/pitch-12.json",
-  "template": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/office/decks/house-pitch-deck.pptx",
+  "spec": "tests/fixtures/office/slide-plans/bio-pharm.json",
+  "template": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/office/decks/house-sector-deck.pptx",
   "tokens": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/design-tokens.json",
-  "profile": "/Users/frank/A/agenzym/agentii-investment-intelligence/plugins/vertical-plugins/office-profiles/models-and-pitches.yaml",
+  "profile": "/Users/frank/A/agenzym/agentii-investment-intelligence/plugins/vertical-plugins/office-profiles/industry-analysis.yaml",
   "model": "tests/fixtures/office/workbooks/deck-model.xlsx"
 }

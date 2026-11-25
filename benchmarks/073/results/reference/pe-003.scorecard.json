@@ -1,0 +1,45 @@
+{
+  "task_id": "pe-003",
+  "deterministic_checks": [
+    {
+      "id": "opens-without-repair",
+      "status": "pass",
+      "evidence": "marker xl/workbook.xml"
+    },
+    {
+      "id": "zero-formula-errors",
+      "status": "pass",
+      "evidence": "0 errors"
+    },
+    {
+      "id": "checks-tie",
+      "status": "pass",
+      "evidence": "pass"
+    },
+    {
+      "id": "no-pasted-model-values",
+      "status": "pass",
+      "evidence": "0 pasted"
+    },
+    {
+      "id": "as-of-respected",
+      "status": "pass",
+      "evidence": "pass"
+    },
+    {
+      "id": "native-charts",
+      "status": "pass",
+      "evidence": "not required for this task"
+    }
+  ],
+  "reviewer_scores": [],
+  "total": 100.0,
+  "cost": 0.0,
+  "time": 0.0,
+  "status": "pass",
+  "caveats": [
+    "Reference-only run: the kit built the deliverable from lbo.json to prove the objective checks are satisfiable; agent reasoning is scored separately."
+  ],
+  "cache_hit_rate": 0.0,
+  "turns": 0
+}

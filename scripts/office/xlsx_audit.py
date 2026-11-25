@@ -266,15 +266,22 @@ def audit_workbook(
                 findings.append(
                     _finding(
                         "RECALC_UNAVAILABLE",
-                        "important",
+                        "critical",
                         "formula cells have no cached values and LibreOffice recalculation was unavailable",
                         fix="Install LibreOffice and re-run the audit",
                     )
                 )
         findings.extend(_scan_values(values))
         findings.extend(_scan_checks(values))
-    except Exception:
-        pass
+    except Exception as exc:
+        findings.append(
+            _finding(
+                "AUDIT_UNVERIFIED",
+                "critical",
+                f"formula values and Checks could not be verified: {type(exc).__name__}: {exc}",
+                fix="Repair the workbook or install LibreOffice, then re-run the audit",
+            )
+        )
     if spec is not None:
         findings.extend(_scan_spec(spec, workbook, values, tolerance))
     if values is not None:

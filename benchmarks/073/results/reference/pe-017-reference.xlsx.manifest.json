@@ -1,0 +1,122 @@
+{
+  "manifest_version": "1.0",
+  "artifact": {
+    "type": "xlsx",
+    "path": "pe-017-reference.xlsx",
+    "artifact_version": "v1",
+    "status": "built"
+  },
+  "producer": {
+    "name": "agentii-office-kernel",
+    "version": "1.0.0"
+  },
+  "spec": {
+    "version": "2.0",
+    "hash": "sha256:f08165c180710680cee68dfe2cdb4401c9d8a08bdefce790fc16a3651c942c5a",
+    "model_kind": "3-statement"
+  },
+  "template": {
+    "id": "house-3statement",
+    "version": "1.0.0",
+    "profile_version": "1.0.0",
+    "source_hash": "sha256:874c375a65c0ed4eaf897f36c4461fa13cf2011c93eaf3a69a420abd9974421f",
+    "ingested": false
+  },
+  "tokens": {
+    "version": "1.2.0",
+    "hash": "sha256:7a8689b05870583079ef629f40d891a6d9977741a5d83fbe3cdbeb74e51e62cd"
+  },
+  "profile": {
+    "id": "models-and-pitches",
+    "version": "1.0.0"
+  },
+  "source_hashes": [
+    "sha256:f08165c180710680cee68dfe2cdb4401c9d8a08bdefce790fc16a3651c942c5a",
+    "sha256:874c375a65c0ed4eaf897f36c4461fa13cf2011c93eaf3a69a420abd9974421f",
+    "sha256:83ff4a8fd8f466d8162a12356b43adf9c3587e8643cd6f574e395ba6a27168b2"
+  ],
+  "as_of_date": "2026-06-30",
+  "generated_at": "2026-11-25T06:26:23Z",
+  "recalc": {
+    "status": "success",
+    "total_formulas": 7,
+    "total_errors": 0,
+    "not_computed": []
+  },
+  "render": {
+    "status": "not_run"
+  },
+  "qc": {
+    "status": "passed",
+    "findings_summary": {
+      "critical": 0,
+      "important": 0,
+      "minor": 0
+    }
+  },
+  "gates": [
+    {
+      "id": "as-of",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "structure",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "numeric-provenance",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "formula-error",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "hardcode",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "checks-tie",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "chart",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "source",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "template",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "manifest",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "office-compat",
+      "status": "pass",
+      "findings": []
+    }
+  ],
+  "warnings": [],
+  "manifest_hash": "sha256:7357cab8a52ffb6b925f0617ae62ef84475d4d4902668e54dd540340b8500678",
+  "model_hash": "sha256:18b3a66bd5080cf1f4fa9bba611199de69396e88d9f904a4f0859469ee18ff0d",
+  "as_of_cutoff": "2026-06-30",
+  "as_of_gate": {
+    "status": "pass",
+    "rejected_sources": []
+  }
+}

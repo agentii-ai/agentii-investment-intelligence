@@ -219,12 +219,12 @@ def _format_cell(value, pattern: str | None) -> str:
     return str(value)
 
 
-def read_chart_data(definition: Mapping, model_path) -> CategoryChartData:
+def read_chart_data(definition: Mapping, model_path, cached: Mapping | None = None) -> CategoryChartData:
     """Read a chart's series from the model workbook (native, editable series)."""
     if model_path is None:
         raise UsageError(f"deck chart {definition.get('id')} requires a model workbook")
     workbook = openpyxl.load_workbook(model_path, data_only=True)
-    cached = model_values.load_values(model_path)
+    cached = dict(cached) if cached is not None else model_values.load_values(model_path)
     data = CategoryChartData()
     categories: list[str] = []
     refs = definition.get("series") or []

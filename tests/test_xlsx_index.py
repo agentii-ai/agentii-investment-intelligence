@@ -32,11 +32,12 @@ def test_two_pass_formula_and_value(built):
 def test_inventory(built):
     index = xlsx_index.index_workbook(built)
     workbook = index["workbook"]
-    assert workbook["sheet_count"] == 6
+    assert workbook["sheet_count"] == 7
     assert workbook["defined_names"] == 2
     assert workbook["macros"] is False
     sheets = {sheet["name"]: sheet for sheet in index["sheets"]}
     assert sheets["Inputs"]["role"] == "inputs"
+    assert sheets["Charts"]["role"] == "chart"
     assert sheets["Checks"]["role"] == "checks"
     assert "Revenue_FY2025" in index["named_ranges"]
 

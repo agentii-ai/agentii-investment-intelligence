@@ -1,0 +1,129 @@
+{
+  "manifest_version": "1.0",
+  "artifact": {
+    "type": "pptx",
+    "path": "ic-006-reference.pptx",
+    "artifact_version": "v1",
+    "status": "built"
+  },
+  "producer": {
+    "name": "agentii-office-kernel",
+    "version": "1.0.0"
+  },
+  "spec": {
+    "version": "2.0",
+    "hash": "sha256:657c414694a5894e3b7f85699abdf579a7b95b15fed6c6c55073b6287c0fc97a",
+    "deck_type": "pitch-deck"
+  },
+  "template": {
+    "id": "house-pitch-deck",
+    "version": "1.0.0",
+    "profile_version": "1.0.0",
+    "source_hash": "sha256:90ad897904a68a5af6212fa060004135939cddb6b73eb3bdefa1ddb56d6e347b",
+    "ingested": false
+  },
+  "tokens": {
+    "version": "1.2.0",
+    "hash": "sha256:7a8689b05870583079ef629f40d891a6d9977741a5d83fbe3cdbeb74e51e62cd"
+  },
+  "profile": {
+    "id": "models-and-pitches",
+    "version": "1.0.0"
+  },
+  "source_hashes": [
+    "sha256:657c414694a5894e3b7f85699abdf579a7b95b15fed6c6c55073b6287c0fc97a",
+    "sha256:83ff4a8fd8f466d8162a12356b43adf9c3587e8643cd6f574e395ba6a27168b2",
+    "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd"
+  ],
+  "as_of_date": "2026-06-30",
+  "generated_at": "2026-11-25T06:26:33Z",
+  "recalc": {
+    "status": "not_run",
+    "total_formulas": 0,
+    "total_errors": 0,
+    "not_computed": []
+  },
+  "render": {
+    "status": "rendered",
+    "pdf": "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference.pdf",
+    "pngs": [
+      "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference-01.png",
+      "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference-02.png",
+      "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference-03.png",
+      "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference-04.png",
+      "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference-05.png",
+      "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference-06.png",
+      "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference-07.png",
+      "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference-08.png",
+      "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference-09.png",
+      "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference-10.png",
+      "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference-11.png",
+      "benchmarks/073/results/reference/ic-006-reference-render/ic-006-reference-12.png"
+    ]
+  },
+  "qc": {
+    "status": "passed",
+    "findings_summary": {
+      "critical": 0,
+      "important": 0,
+      "minor": 0
+    }
+  },
+  "gates": [
+    {
+      "id": "structure",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "deck-argument",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "source",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "template",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "design-conformance",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "visual-render",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "number-consistency",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "traceability",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "manifest",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "office-compat",
+      "status": "pass",
+      "findings": []
+    }
+  ],
+  "warnings": [],
+  "manifest_hash": "sha256:a59341cd9fc9c2e833b6b18ed2b1c1a7630c4f2c322f3863c9423e8d4e2ba8df",
+  "model_hash": "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd",
+  "deck_hash": "sha256:cdc834448a83f34a9d171534e1eda23c69f586325377eaa84e9a6c524e9c7faa",
+  "as_of_cutoff": "2026-06-30"
+}

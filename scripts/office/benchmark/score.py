@@ -57,6 +57,20 @@ def aggregate(
         regression_status = "no_baseline"
     else:
         regression_status = "fail" if cost > baseline_cost * (1 + threshold) else "pass"
+    unique_caveats = sorted(set(caveats))
+    reference_caveats = [caveat for caveat in unique_caveats if caveat.startswith("Reference-only run:")]
+    if reference_caveats:
+        reference_count = sum(
+            1
+            for card in cards
+            if any(str(caveat).startswith("Reference-only run:") for caveat in card.get("caveats") or [])
+        )
+        unique_caveats = [caveat for caveat in unique_caveats if caveat not in reference_caveats]
+        unique_caveats.append(
+            f"Reference-only run for {reference_count} task(s): each deliverable was built by the kit "
+            "from a workflow fixture or deck plan to prove the objective checks are satisfiable; "
+            "agent reasoning is scored separately."
+        )
     payload = {
         "suite_version": suite_version,
         "tasks_run": len(cards),
@@ -65,7 +79,7 @@ def aggregate(
         "cost": cost,
         "time": time_total,
         "failures": failures,
-        "caveats": sorted(set(caveats)),
+        "caveats": unique_caveats,
         "cache_hit_rate": round(sum(cache_rates) / len(cache_rates), 4) if cache_rates else 0.0,
         "turns": turns,
         "cost_regression_status": regression_status,

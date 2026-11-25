@@ -29,5 +29,5 @@ structure=pass, deck-argument=pass, source=pass, template=pass, design-conforman
 
 ## File paths
 
-- Deck: bio-pharm-deck.pptx
-- Manifest: bio-pharm-deck.pptx.manifest.json
+- Deck: models-and-pitches-pitch-deck.pptx
+- Manifest: models-and-pitches-pitch-deck.pptx.manifest.json

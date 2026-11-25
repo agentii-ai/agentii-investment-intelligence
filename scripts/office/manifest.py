@@ -377,6 +377,14 @@ def verify_manifest(
         elif current not in expected_sources:
             stale.append("profile")
 
+    render = manifest.get("render") or {}
+    if render.get("status") == "rendered":
+        recorded_render = [render.get("pdf")] if render.get("pdf") else []
+        recorded_render.extend(render.get("pngs") or [])
+        for item in recorded_render:
+            if item and not Path(item).is_file():
+                errors.append(f"render evidence missing: {item}")
+
     missing_gates = blocking_gates_missing(manifest)
     failed = failing_blocking_gates(manifest)
     result = {

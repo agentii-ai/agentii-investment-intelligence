@@ -13,7 +13,7 @@ from pptx import Presentation
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 
-from . import KERNEL_VERSION, manifest as mf, office_gates as og, pptx_check, pptx_objects, pptx_theme, pptx_tokens
+from . import KERNEL_VERSION, manifest as mf, model_values, office_gates as og, pptx_check, pptx_objects, pptx_theme, pptx_tokens
 from .office_gates import GateResult, GateRunner
 from .paths import GateError, UsageError, contracts_dir, kit_root, quarantine_dir
 from .render import persist_render, render_artifact
@@ -141,7 +141,7 @@ def _fill_title_placeholder(slide, tokens: Mapping, title: str) -> bool:
     return True
 
 
-def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, tokens: Mapping, model_path, warnings):
+def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, tokens: Mapping, model_path, warnings, cached_values):
     slide = presentation.slides.add_slide(layout)
     kind = slide_spec["kind"]
     total = len(spec["slides"])
@@ -248,7 +248,7 @@ def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, token
             added += 1
         for chart_id in slide_spec.get("chart_ids") or []:
             chart_def = next(chart for chart in spec.get("charts") or [] if chart["id"] == chart_id)
-            data = pptx_objects.read_chart_data(chart_def, model_path)
+            data = pptx_objects.read_chart_data(chart_def, model_path, cached=cached_values)
             position = dict(chart_def.get("position") or {})
             if added:
                 position.setdefault("y", 5.2)
@@ -313,6 +313,7 @@ def build_deck(
             f"token version mismatch: deck declares {spec['design_token_version']}, tokens are {tokens['version']}"
         )
     template_entry = _resolve_template(spec, template_ref, warnings)
+    cached_values = model_values.load_values(model_path) if model_path is not None else {}
     template_path = kit_root() / template_entry.path
     if not template_path.is_file():
         raise GateError(f"template file missing: {template_entry.path}")
@@ -326,7 +327,7 @@ def build_deck(
         if slide_spec.get("layout_name") in spec["slide_layouts"]:
             key = slide_spec["layout_name"]
         layout = layouts.get(key) or layouts.get("content")
-        _build_slide(presentation, layout, spec, slide_spec, tokens, model_path, warnings)
+        _build_slide(presentation, layout, spec, slide_spec, tokens, model_path, warnings, cached_values)
 
     run_dir = quarantine_dir() / f"pptx-{uuid.uuid4().hex[:8]}"
     run_dir.mkdir(parents=True)

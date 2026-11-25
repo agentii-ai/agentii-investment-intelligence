@@ -213,3 +213,31 @@ def test_sync_persists_render_evidence(tmp_path):
     pptx_refresh.sync_deck(deck=Path(deck["artifact"]), model=model, approve=True, out_path=out)
     manifest = mf.load_manifest(out)
     assert manifest["render"]["pngs"] and all(Path(p).is_file() for p in manifest["render"]["pngs"])
+
+
+def test_refresh_without_a_manifest_writes_one(tmp_path):
+    deck = pptx_build.build_deck(spec_path=PLANS / "pitch-12.json", out_path=tmp_path / "deck.pptx", model_path=MODEL)
+    source = tmp_path / "no-manifest.pptx"
+    shutil.copyfile(deck["artifact"], source)
+    mapping = tmp_path / "m.json"
+    mapping.write_text(json.dumps({"changes": [{"find": 540, "replace": 560}], "standard": {"suffix": "", "decimals": 1}}), encoding="utf-8")
+    out = tmp_path / "refreshed.pptx"
+    pptx_refresh.refresh_deck(path=source, mapping_path=mapping, out_path=out, approve=True)
+    assert (tmp_path / "refreshed.pptx.manifest.json").is_file()
+    assert mf.verify_manifest(out)["ok"] is True
+
+
+def test_sync_without_a_manifest_writes_one(tmp_path):
+    model = tmp_path / "deck-model.xlsx"
+    shutil.copyfile(MODEL, model)
+    deck = pptx_build.build_deck(spec_path=PLANS / "pitch-12.json", out_path=tmp_path / "deck.pptx", model_path=model)
+    source = tmp_path / "no-manifest.pptx"
+    shutil.copyfile(deck["artifact"], source)
+    shutil.copyfile(pptx_refresh.bindings_path(Path(deck["artifact"])), pptx_refresh.bindings_path(source))
+    workbook = openpyxl.load_workbook(model)
+    workbook["Deck Data"]["B4"] = 520.0
+    workbook.save(model)
+    workbook.close()
+    out = tmp_path / "synced.pptx"
+    pptx_refresh.sync_deck(deck=source, model=model, approve=True, out_path=out)
+    assert (tmp_path / "synced.pptx.manifest.json").is_file()

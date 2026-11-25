@@ -1,0 +1,538 @@
+{
+  "spec_version": "2.0",
+  "deck_type": "earnings-preview",
+  "title": "Sample Co \u2014 FY2026 Earnings Preview",
+  "subtitle": "Equity research | June 2026",
+  "primary_ticker": "SMPL",
+  "as_of_date": "2026-06-30",
+  "as_of_cutoff": "2026-06-30",
+  "author": "Agentii",
+  "template": {
+    "id": "house-research-deck",
+    "version": "1.0.0"
+  },
+  "theme_mode": "default",
+  "design_token_version": "1.2.0",
+  "slide_size": {
+    "width_in": 13.333,
+    "height_in": 7.5,
+    "width_pt": 960,
+    "height_pt": 540,
+    "scale": 1.333333
+  },
+  "slide_layouts": {
+    "title": {
+      "master": "house"
+    },
+    "executive-summary": {
+      "master": "house"
+    },
+    "section": {
+      "master": "house"
+    },
+    "content": {
+      "master": "house"
+    },
+    "appendix": {
+      "master": "house"
+    },
+    "disclaimer": {
+      "master": "house"
+    }
+  },
+  "sections": [
+    {
+      "id": "setup",
+      "conclusion": "Consensus expects 8% revenue growth and 20% EBITDA margin",
+      "pillar_ref": "Setup"
+    },
+    {
+      "id": "estimates",
+      "conclusion": "Our estimates sit 2% above consensus on revenue and 5% on EPS",
+      "pillar_ref": "Estimates"
+    },
+    {
+      "id": "risks",
+      "conclusion": "Input costs and a slower order book are the two risks",
+      "pillar_ref": "Risk"
+    }
+  ],
+  "slides": [
+    {
+      "slide_index": 1,
+      "kind": "cover",
+      "layout_name": "title",
+      "title": "Sample Co \u2014 FY2026 Earnings Preview",
+      "message": "Editable earnings preview built from the model",
+      "subtitle": "Equity research | June 2026",
+      "exemption": "cover",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 2,
+      "kind": "executive_summary",
+      "layout_name": "executive-summary",
+      "title": "We sit 2% above consensus on revenue and 5% on EPS",
+      "message": "Setup, estimates and risks frame the print",
+      "exemption": "executive_summary",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 3,
+      "kind": "divider",
+      "layout_name": "section",
+      "title": "Setup",
+      "message": "What consensus already discounts",
+      "section": "setup",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 4,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Consensus models 540 of revenue and 108 of EBITDA",
+      "message": "The bar implies 8% growth and a 20% margin",
+      "section": "setup",
+      "exhibit_ref": "Exhibit 1 \u2014 Estimates",
+      "table_ids": [
+        "t-4"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-4"
+      ],
+      "source_footer": "Consensus; Agentii model",
+      "trace_refs": [
+        "Consensus snapshot 2026-06-15"
+      ]
+    },
+    {
+      "slide_index": 5,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Our revenue estimate is 2% above consensus",
+      "message": "Pricing and volume drive the 12 of upside",
+      "section": "estimates",
+      "exhibit_ref": "Exhibit 2 \u2014 Estimates",
+      "table_ids": [
+        "t-5"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-5"
+      ],
+      "source_footer": "Agentii model",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 6,
+      "kind": "divider",
+      "layout_name": "section",
+      "title": "Estimates",
+      "message": "Where we differ from the street",
+      "section": "estimates",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 7,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Input costs are covered; the order book is the swing factor",
+      "message": "Pass-through clauses protect margin; orders are less certain",
+      "section": "risks",
+      "exhibit_ref": "Exhibit 4 \u2014 Estimates",
+      "table_ids": [
+        "t-7"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-7"
+      ],
+      "source_footer": "10-K FY2025 risk factors",
+      "trace_refs": [
+        "10-K FY2025, Item 1A"
+      ]
+    },
+    {
+      "slide_index": 8,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "EPS of 3.35 is 5% above the 3.20 consensus",
+      "message": "Operating leverage adds 15bp of margin and 5% of EPS",
+      "section": "estimates",
+      "exhibit_ref": "Exhibit 4 \u2014 Revenue compounds 8%",
+      "table_ids": [],
+      "chart_ids": [
+        "c-trend"
+      ],
+      "binding_refs": [
+        "b-8"
+      ],
+      "source_footer": "Agentii model",
+      "trace_refs": [
+        "Deck Data!D4"
+      ]
+    },
+    {
+      "slide_index": 9,
+      "kind": "divider",
+      "layout_name": "section",
+      "title": "Risks",
+      "message": "Two variables can break the estimate",
+      "section": "risks",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 10,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Watch orders and input costs into the print",
+      "message": "Order intake and input costs are the two checkpoints",
+      "section": "risks",
+      "exhibit_ref": "Exhibit 7 \u2014 Estimates",
+      "table_ids": [
+        "t-10"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b-10"
+      ],
+      "source_footer": "Agentii analysis",
+      "trace_refs": [
+        "Management plan p.4"
+      ]
+    },
+    {
+      "slide_index": 11,
+      "kind": "appendix",
+      "layout_name": "appendix",
+      "title": "Appendix \u2014 Model map",
+      "message": "Revenue builds from price and volume; margins are explicit assumptions; every check ties.",
+      "exemption": "appendix",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 12,
+      "kind": "disclaimer",
+      "layout_name": "disclaimer",
+      "title": "Important information",
+      "message": "This document is for discussion only. It is not investment advice. Figures are estimates and may change. Source data is public; model assumptions are Agentii's.",
+      "exemption": "disclaimer",
+      "trace_refs": []
+    }
+  ],
+  "bindings": [
+    {
+      "id": "b-4",
+      "slide_index": 4,
+      "object_id": "t-4",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-4"
+      }
+    },
+    {
+      "id": "b-5",
+      "slide_index": 5,
+      "object_id": "t-5",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-5"
+      }
+    },
+    {
+      "id": "b-7",
+      "slide_index": 7,
+      "object_id": "t-7",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-7"
+      }
+    },
+    {
+      "id": "b-8",
+      "slide_index": 8,
+      "object_id": "t-8",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-8"
+      }
+    },
+    {
+      "id": "b-10",
+      "slide_index": 10,
+      "object_id": "t-10",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-10"
+      }
+    }
+  ],
+  "charts": [
+    {
+      "id": "c-trend",
+      "chart_type": "line",
+      "data_ref": "'Deck Data'!$B$1:$B$4",
+      "title": "Revenue compounds 8% into the FY2026 print",
+      "x_axis_label": "Period",
+      "y_axis_label": "Indexed value",
+      "series": [
+        {
+          "name": "Series",
+          "ref": "'Deck Data'!$B$1:$B$4"
+        }
+      ],
+      "native": true,
+      "position": {
+        "x": 0.6,
+        "y": 2.35,
+        "w": 12.1,
+        "h": 4.2
+      }
+    }
+  ],
+  "tables": [
+    {
+      "id": "t-4",
+      "columns": [
+        "Metric",
+        "FY2025",
+        "FY2026E"
+      ],
+      "rows": [
+        [
+          "Revenue",
+          "500",
+          "540"
+        ],
+        [
+          "EBITDA",
+          "100",
+          "108"
+        ],
+        [
+          "EPS",
+          "2.95",
+          "3.20"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      }
+    },
+    {
+      "id": "t-5",
+      "columns": [
+        "Metric",
+        "Consensus",
+        "Agentii",
+        "Delta"
+      ],
+      "rows": [
+        [
+          "Revenue",
+          "540",
+          "552",
+          "+2%"
+        ],
+        [
+          "EBITDA",
+          "108",
+          "112",
+          "+4%"
+        ],
+        [
+          "EPS",
+          "3.20",
+          "3.35",
+          "+5%"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      },
+      "highlight_rows": [
+        2
+      ]
+    },
+    {
+      "id": "t-7",
+      "columns": [
+        "Risk",
+        "Likelihood",
+        "Mitigant"
+      ],
+      "rows": [
+        [
+          "Input costs",
+          "Low",
+          "Pass-through"
+        ],
+        [
+          "Order slowdown",
+          "Medium",
+          "Backlog coverage"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      }
+    },
+    {
+      "id": "t-8",
+      "columns": [
+        "Driver",
+        "EBITDA impact",
+        "EPS impact"
+      ],
+      "rows": [
+        [
+          "Pricing",
+          "+4",
+          "+0.10"
+        ],
+        [
+          "Volume",
+          "+2",
+          "+0.05"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      }
+    },
+    {
+      "id": "t-10",
+      "columns": [
+        "Item",
+        "Consensus",
+        "Watch"
+      ],
+      "rows": [
+        [
+          "Orders",
+          "+3%",
+          "+5%"
+        ],
+        [
+          "Input costs",
+          "Flat",
+          "+2%"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.4,
+        "w": 12.1,
+        "h": 2.4
+      }
+    }
+  ],
+  "source_footers": [
+    {
+      "slide_index": 4,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    },
+    {
+      "slide_index": 5,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    },
+    {
+      "slide_index": 7,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    },
+    {
+      "slide_index": 8,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    },
+    {
+      "slide_index": 10,
+      "citation": "Peer filings FY2025; Agentii analysis"
+    }
+  ],
+  "speaker_notes": [
+    {
+      "slide_index": 4,
+      "text": "Walk the consensus build.",
+      "trace_refs": [
+        "Source p.4"
+      ]
+    },
+    {
+      "slide_index": 5,
+      "text": "Bridge our revenue estimate.",
+      "trace_refs": [
+        "Source p.5"
+      ]
+    },
+    {
+      "slide_index": 7,
+      "text": "Contrast input-cost and order risk.",
+      "trace_refs": [
+        "Source p.7"
+      ]
+    },
+    {
+      "slide_index": 8,
+      "text": "Bridge EPS to 3.35.",
+      "trace_refs": [
+        "Source p.8"
+      ]
+    },
+    {
+      "slide_index": 10,
+      "text": "Close on what to watch.",
+      "trace_refs": [
+        "Source p.10"
+      ]
+    },
+    {
+      "slide_index": 2,
+      "text": "Open with the conclusion and the primary exhibit.",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 11,
+      "text": "Appendix holds the model map and construction notes.",
+      "trace_refs": []
+    }
+  ],
+  "design_conformance": {
+    "token_version": "1.2.0",
+    "scale": 1.333333,
+    "zones": [
+      "nav_band",
+      "title",
+      "takeaway",
+      "exhibit",
+      "source_footer",
+      "page_number"
+    ],
+    "result": "pass"
+  },
+  "companion_summary": {
+    "path": "SMPL-equity-research-core-summary.md",
+    "required_sections": [
+      "what_was_built",
+      "checks_run",
+      "assumptions",
+      "source_coverage",
+      "unresolved_warnings",
+      "file_paths"
+    ]
+  }
+}

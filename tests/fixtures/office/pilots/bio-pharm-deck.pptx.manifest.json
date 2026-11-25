@@ -12,14 +12,14 @@
   },
   "spec": {
     "version": "2.0",
-    "hash": "sha256:4adf35548e14c027336426590ceeccc410960e4d20e14e8512b7e3faa1d7d14f",
-    "deck_type": "pitch-deck"
+    "hash": "sha256:bf154d3d956b4104ac8a9c44eb957fb731791781bbcbfbf7258a5be50275d44d",
+    "deck_type": "sector-overview"
   },
   "template": {
-    "id": "house-pitch-deck",
+    "id": "house-sector-deck",
     "version": "1.0.0",
     "profile_version": "1.0.0",
-    "source_hash": "sha256:90ad897904a68a5af6212fa060004135939cddb6b73eb3bdefa1ddb56d6e347b",
+    "source_hash": "sha256:e5498e51afbfa1afeeba175ba322438fc211c87e8f14b28ce01afe857eb3c278",
     "ingested": false
   },
   "tokens": {
@@ -27,16 +27,16 @@
     "hash": "sha256:7a8689b05870583079ef629f40d891a6d9977741a5d83fbe3cdbeb74e51e62cd"
   },
   "profile": {
-    "id": "models-and-pitches",
+    "id": "industry-analysis",
     "version": "1.0.0"
   },
   "source_hashes": [
-    "sha256:4adf35548e14c027336426590ceeccc410960e4d20e14e8512b7e3faa1d7d14f",
-    "sha256:83ff4a8fd8f466d8162a12356b43adf9c3587e8643cd6f574e395ba6a27168b2",
+    "sha256:bf154d3d956b4104ac8a9c44eb957fb731791781bbcbfbf7258a5be50275d44d",
+    "sha256:9fbe07796f29db0f112e8974a4ad2ccba04b78c24e0bab73e35a4f093442292c",
     "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-23T15:20:24Z",
+  "generated_at": "2026-11-25T06:58:53Z",
   "recalc": {
     "status": "not_run",
     "total_formulas": 0,
@@ -122,8 +122,8 @@
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:d88e705f67b0187ffd615fe885a63dab1e8eca8e206324a83a89211224bc500d",
+  "manifest_hash": "sha256:6000423b03e8b6d78f73759300b6ac85097d345570b960cbd1da6fa493712e19",
   "model_hash": "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd",
-  "deck_hash": "sha256:4736b9d7411cb40e0aa0ea003645045e95cde96d0f7f54a9f643d8e19071cc98",
+  "deck_hash": "sha256:cbb045702d141c4eae9e94037b163de0d3a1882e841752b14b515965e9cef937",
   "as_of_cutoff": "2026-06-30"
 }

@@ -28,6 +28,7 @@ output_profile:
   - market-data
   templates:
   - house-scenario
+  - house-statement-export
   - house-sector-deck
   gates:
   - numeric-provenance

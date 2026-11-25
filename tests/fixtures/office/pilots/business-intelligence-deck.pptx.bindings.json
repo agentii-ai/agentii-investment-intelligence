@@ -5,65 +5,64 @@
   "values_hash": null,
   "bindings": [
     {
-      "id": "b-rev",
+      "id": "b-4",
       "slide_index": 4,
-      "object_id": "t-rev",
+      "object_id": "t-4",
       "target": {
-        "kind": "cell",
-        "workbook_path": "deck-model.xlsx",
-        "sheet": "Deck Data",
-        "ref": "B4"
+        "kind": "citation",
+        "citation_url": "https://example.com/src-4"
       },
-      "expected_value": 540.0,
-      "format": "#,##0.0"
+      "expected_value": null,
+      "format": null,
+      "chart": null
     },
     {
-      "id": "b-margin",
+      "id": "b-5",
       "slide_index": 5,
-      "object_id": "t-margin",
+      "object_id": "t-5",
       "target": {
-        "kind": "cell",
-        "workbook_path": "deck-model.xlsx",
-        "sheet": "Deck Data",
-        "ref": "D4"
+        "kind": "citation",
+        "citation_url": "https://example.com/src-5"
       },
-      "expected_value": 0.2,
-      "format": "0.0%"
+      "expected_value": null,
+      "format": null,
+      "chart": null
     },
     {
-      "id": "b-risk",
+      "id": "b-7",
       "slide_index": 7,
-      "object_id": "t-risks",
+      "object_id": "t-7",
       "target": {
         "kind": "citation",
-        "citation_url": "https://example.com/10k"
+        "citation_url": "https://example.com/src-7"
       },
       "expected_value": null,
-      "format": null
+      "format": null,
+      "chart": null
     },
     {
-      "id": "b-chart",
+      "id": "b-8",
       "slide_index": 8,
-      "object_id": "c-rev",
-      "target": {
-        "kind": "cell",
-        "workbook_path": "deck-model.xlsx",
-        "sheet": "Deck Data",
-        "ref": "B4"
-      },
-      "expected_value": 540.0,
-      "format": null
-    },
-    {
-      "id": "b-exec",
-      "slide_index": 10,
-      "object_id": "t-exec",
+      "object_id": "t-8",
       "target": {
         "kind": "citation",
-        "citation_url": "https://example.com/plan"
+        "citation_url": "https://example.com/src-8"
       },
       "expected_value": null,
-      "format": null
+      "format": null,
+      "chart": null
+    },
+    {
+      "id": "b-10",
+      "slide_index": 10,
+      "object_id": "t-10",
+      "target": {
+        "kind": "citation",
+        "citation_url": "https://example.com/src-10"
+      },
+      "expected_value": null,
+      "format": null,
+      "chart": null
     }
   ]
 }

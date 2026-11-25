@@ -1,0 +1,60 @@
+{
+  "task_id": "ic-001",
+  "deterministic_checks": [
+    {
+      "id": "as-of-respected",
+      "status": "pass",
+      "evidence": "deck spec as_of 2026-06-30 <= task cutoff 2026-06-30"
+    },
+    {
+      "id": "opens-without-repair",
+      "status": "pass",
+      "evidence": "marker ppt/presentation.xml"
+    },
+    {
+      "id": "structure",
+      "status": "pass",
+      "evidence": "deck gate structure=pass"
+    },
+    {
+      "id": "deck-argument",
+      "status": "pass",
+      "evidence": "deck gate deck-argument=pass"
+    },
+    {
+      "id": "source",
+      "status": "pass",
+      "evidence": "deck gate source=pass"
+    },
+    {
+      "id": "design-conformance",
+      "status": "pass",
+      "evidence": "deck gate design-conformance=pass"
+    },
+    {
+      "id": "number-consistency",
+      "status": "pass",
+      "evidence": "deck gate number-consistency=pass"
+    },
+    {
+      "id": "traceability",
+      "status": "pass",
+      "evidence": "deck gate traceability=pass"
+    },
+    {
+      "id": "native-charts",
+      "status": "pass",
+      "evidence": "1 charts"
+    }
+  ],
+  "reviewer_scores": [],
+  "total": 100.0,
+  "cost": 0.0,
+  "time": 0.0,
+  "status": "pass",
+  "caveats": [
+    "Reference-only run: the kit built the deliverable from pitch-12.json to prove the objective checks are satisfiable; agent reasoning is scored separately."
+  ],
+  "cache_hit_rate": 0.0,
+  "turns": 0
+}

@@ -1,15 +1,16 @@
 {
   "suite_version": "1.0.0",
-  "tasks_run": 1,
+  "tasks_run": 11,
   "score": 100.0,
   "category_scores": {
+    "ic": 100.0,
     "pe": 100.0
   },
   "cost": 0.0,
   "time": 0.0,
   "failures": [],
   "caveats": [
-    "Reference-only run; the full agent run is recorded separately."
+    "Reference-only run for 11 task(s): each deliverable was built by the kit from a workflow fixture or deck plan to prove the objective checks are satisfiable; agent reasoning is scored separately."
   ],
   "cache_hit_rate": 0.0,
   "turns": 0,

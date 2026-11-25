@@ -172,3 +172,20 @@ def test_profile_change_is_stale(tmp_path, sample_workbook_spec):
     profile = tmp_path / "models-and-pitches.yaml"
     profile.write_text("id: models-and-pitches\nprofile_version: 1.0.0\n", encoding="utf-8")
     assert mf.verify_manifest(out, profile_path=profile)["stale"] == ["profile"]
+
+
+def test_missing_render_evidence_fails_verification(tmp_path):
+    from pptx import Presentation
+    from office import pptx_build, pptx_check
+
+    deck = pptx_build.build_deck(
+        spec_path=Path(__file__).resolve().parent / "fixtures" / "office" / "slide-plans" / "pitch-12.json",
+        out_path=tmp_path / "deck.pptx",
+        model_path=Path(__file__).resolve().parent / "fixtures" / "office" / "workbooks" / "deck-model.xlsx",
+    )
+    manifest = mf.load_manifest(Path(deck["artifact"]))
+    png = Path(manifest["render"]["pngs"][0])
+    png.unlink()
+    result = mf.verify_manifest(Path(deck["artifact"]))
+    assert result["ok"] is False
+    assert any("render" in error for error in result["errors"])

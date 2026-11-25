@@ -2,6 +2,8 @@
 
 Public-fixture reconstruction for benchmark use. No proprietary content.
 
+As of: 2026-04-26
+
 Metric,Value
 Revenue,516
 EBITDA,105

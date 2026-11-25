@@ -140,3 +140,19 @@ def test_trace_report_flags_unknown_cell(tmp_path):
     presentation.save(deck["artifact"])
     report = review.trace_report(deck["artifact"], MODEL)
     assert any("Z99" in issue for issue in report["issues"])
+
+
+def test_plain_arrow_is_not_a_markup_but_a_highlight_is(tmp_path):
+    deck = pptx_build.build_deck(spec_path=PLANS / "pitch-12.json", out_path=tmp_path / "deck.pptx", model_path=MODEL)
+    presentation = Presentation(deck["artifact"])
+    slide = presentation.slides[3]
+    arrow = slide.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(3), Inches(3), Inches(1.2), Inches(0.4))
+    arrow.name = "Arrow 1"
+    highlight = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(4), Inches(4), Inches(1.2), Inches(0.4))
+    highlight.name = "Highlight 1"
+    highlight.text_frame.text = "Check this"
+    presentation.save(deck["artifact"])
+    markups = review.shape_markups(deck["artifact"])
+    names = {markup["shape"] for markup in markups}
+    assert "Highlight 1" in names
+    assert "Arrow 1" not in names

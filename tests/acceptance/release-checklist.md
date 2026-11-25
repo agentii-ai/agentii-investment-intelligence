@@ -1,6 +1,6 @@
 # Spec 073 release checklist
 
-**Date**: 2026-11-23 · **Branch**: `main` (no feature branch) · **Kernel**: 1.0.0
+**Date**: 2026-11-25 · **Branch**: `main` (no feature branch) · **Kernel**: 1.0.0
 
 ## Phase exit criteria
 
@@ -16,19 +16,19 @@
 | US5 | refresh/QC, every scale variant, atomic apply | PASS | `gate-q-refresh.json` |
 | US6 | comments/markups, trace report, model sync | PASS | `gate-q3-review-sync.json` |
 | US0b | 11 pilots pass; 6 verticals enabled; V2/V3 migration paths | PASS | `gate-v-verticals.json` |
-| Benchmark | 119 tasks (58 PE / 61 IC), 5 rooms, 2 templates, rubric, reference 100% | PASS | `benchmarks/073/results/gate-b.json`; `report.md` |
-| Polish | security, perf, contracts, packaging, quickstart, acceptance, licence | PASS | this directory; `tests/test_office_*` |
+| Benchmark | 119 tasks (58 PE / 61 IC), 5 rooms, 2 templates, rubric, task-aware reference 100% | PASS | `benchmarks/073/results/gate-b.json`; `report.md` and `reference-set.json` (11/119 representative set) |
+| Polish | security, perf, contracts, packaging, quickstart, automated acceptance, licence | **PASS (automated)** — Microsoft Office acceptance **not run** | this directory; `tests/test_office_*`; `office-acceptance.md` |
 
 ## Release gates
 
 - [x] `python scripts/check.py` — 0 issues (44 sections, non-trivial surface)
-- [x] Full `pytest` suite — `1212 passed, 16 skipped, 16 xfailed`, with one environmental failure: spec 072's Chrome cover measurement timed out after a 24-minute run and passes alone (5.1 s). No spec 073 failure.
+- [x] Full `pytest` suite — `1239 passed, 16 skipped, 16 xfailed`, 0 failed (10:16). No environmental failure in this run.
 - [x] Contract mirror: six schemas byte-identical to `specs/073-financial-xlsx-pptx/contracts/`
 - [x] Packaging mirrors: `3-statement`, `dcf`, `comps`, `lbo`, `xlsx-financials`, `pitch-deck`, `earnings-preview` → 0 stale
 - [x] No stale artifact delivered as current: `manifest verify` exits 7 on a changed model/template/token
 - [x] Degraded modes: exit 2 with exact remediation; no file claimed
 - [x] Licence boundary: no GPL/AGPL/EUPL/unlicensed code in the MIT core; PyMuPDF is test-only
-- [x] Branch is `main`; the implementation is committed locally (`ef4fe47`, `661d851`) and not pushed
+- [x] Branch is `main`; the implementation is committed locally (see `git log --oneline --grep 'spec 073'`) and not pushed
 
 ## Skill registry note
 
@@ -110,3 +110,24 @@ SC-001 remains **not verified**: no Microsoft Excel/PowerPoint on this machine; 
 | Quickstart commands were not runnable | actual fixture paths, template ids and workspace-relative outputs; all commands executed end to end | quickstart run 2026-11-25 |
 
 PowerPoint-side SC-001/SC-011/SC-012 acceptance remains **not run**; the automated substitute is LibreOffice render + structural validation + programmatic reopen.
+
+## Fourth deep-pass fixes (2026-11-25)
+
+| Finding | Fix | Test |
+|---|---|---|
+| Vertical pilots were not vertical-specific: five deck pilots were the same “Sample Co — Investment Case”; two workbook pilots shared the comps book | each enabled vertical now has its own fixtures and deck plan: industrials peer book/sector deck, BI KPI model/IC deck, equity earnings model/research deck, bio-pharma catalyst model/sector deck; all 11 pilots rebuilt with native charts | `test_office_profiles.py::test_vertical_pilots_are_vertical_specific`, `test_pilot_templates_are_declared_by_their_vertical` |
+| Bio-pharma profile did not declare the statement-export template its pilot uses | `house-statement-export` added to the bio-pharma template list; profiles validate 14/14 | `test_office_profiles.py::test_all_14_real_profiles_validate` |
+| Benchmark reference answers were one-line placeholders | 119 task-derived answers: workflow method, inputs, exhibit plan, objective checks, messy-element resolution and reviewer caveat | `test_benchmark.py::test_reference_answers_are_substantive_and_task_specific` |
+| `run_reference` built the same 3-statement workbook for all 119 tasks | task-aware selection: 3-statement/DCF/LBO/comps/statement-export/scenario fixtures, and pitch/industry/BI/equity/bio deck plans; xlsx and pptx checks run per deliverable | `test_benchmark.py::test_reference_selection_is_task_aware`, `test_reference_run_is_task_aware` |
+| Native-chart check was workbook-only | `check_native_chart` reads both `xl/charts` and `ppt/charts` | deck reference checks |
+| Reference caveats repeated once per fixture | aggregate collapses them into one count with the reference-only caveat; report infers PE/IC kind from the task id | `test_benchmark.py::test_aggregate_collapses_reference_caveats` |
+| Published report covered one task | representative 11/119 reference set executed (seven PE workbook workflows, a chart-bearing task, a dual-deliverable task, and two IC decks); `scorecard.json`, `report.md`, `gate-b.json` and `reference-set.json` regenerated | `benchmarks/073/results/report.md` |
+| Manifest-less refresh/sync produced unverifiable decks | refresh/sync build a manifest from QC and persisted render evidence | `test_pptx_refresh.py::test_refresh_without_a_manifest_writes_one`, `test_sync_without_a_manifest_writes_one` |
+| Audit could pass without verifying formulas | `RECALC_UNAVAILABLE` and `AUDIT_UNVERIFIED` are critical findings; the audit fails closed | `test_xlsx_audit.py::test_unavailable_recalc_makes_the_audit_unverified` |
+| Manifest did not verify render evidence | recorded render PDF/PNGs must exist or `manifest verify` fails | `test_office_manifest.py::test_missing_render_evidence_fails_verification` |
+| Corrupt deck manifest silently fell back to default tokens | `token_source_for_deck` reports the manifest problem; refresh/sync pass explicit tokens to self-heal | `test_design_conformance.py::test_corrupt_manifest_does_not_silently_default_tokens` |
+| Markup detection accepted any arrow shape | markup evidence requires an annotation name, non-empty text, or a highlight fill | `test_review_markup.py::test_plain_arrow_is_not_a_markup_but_a_highlight_is` |
+| Benchmark resume skipped changed tasks | resume is keyed on a task-file hash | `test_benchmark.py::test_resume_reruns_a_changed_task` |
+| Benchmark as-of only checked the index and fixture JSON | every data-room document now carries `As of: YYYY-MM-DD`; `_as_of_violation` scans the documents, and the executor `metrics.json` contract is documented in `benchmarks/073/README.md` | `test_benchmark.py::test_as_of_enforcement_scans_data_room_documents`, `test_data_room_documents_state_their_as_of_date` |
+
+SC-001 remains **not verified**: no Microsoft Excel/PowerPoint on this machine; the LibreOffice/structural evidence and the explicit “not run” record stand.

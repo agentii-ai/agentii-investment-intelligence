@@ -3,8 +3,8 @@
 ## What was built
 
 - Model: comps for SMPL as of 2026-06-30
-- Workbook: industry-analysis.xlsx
-- Sheets: Cover, Inputs, Comps, Checks, Sources, Audit
+- Workbook: quantitative-analysis.xlsx
+- Sheets: Cover, Inputs, Comps, Charts, Checks, Sources, Audit
 
 ## Checks run
 
@@ -26,7 +26,7 @@ as-of=pass, structure=pass, numeric-provenance=pass, formula-error=pass, hardcod
 
 ## File paths
 
-- Workbook: industry-analysis.xlsx
-- Manifest: industry-analysis.xlsx.manifest.json
+- Workbook: quantitative-analysis.xlsx
+- Manifest: quantitative-analysis.xlsx.manifest.json
 
 *LibreOffice recalculation can differ from Microsoft Excel in a small number of functions; the manifest records recalc status.*

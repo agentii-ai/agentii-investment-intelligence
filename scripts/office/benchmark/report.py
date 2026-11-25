@@ -39,8 +39,12 @@ def render_report(aggregate: dict, scorecards: list[dict]) -> str:
     lines.extend([f"- {caveat}" for caveat in caveats] or ["- none"])
     lines += ["", "## Tasks", "", "| Task | Kind | Total | Cost | Time (s) | Turns | Status |", "|---|---|---:|---:|---:|---:|---|"]
     for card in scorecards:
+        task_id = str(card.get("task_id", ""))
+        kind = card.get("kind") or (
+            "pe_workflow" if task_id.startswith("pe-") else "ic_deck" if task_id.startswith("ic-") else ""
+        )
         lines.append(
-            f"| {card.get('task_id')} | {card.get('kind', '')} | {card.get('total', 0)} | "
+            f"| {task_id} | {kind} | {card.get('total', 0)} | "
             f"{card.get('cost', 0):.4f} | {card.get('time', 0):.0f} | {card.get('turns', 0)} | {card.get('status', '')} |"
         )
     return "\n".join(lines) + "\n"

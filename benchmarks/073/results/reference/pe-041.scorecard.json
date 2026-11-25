@@ -1,0 +1,90 @@
+{
+  "task_id": "pe-041",
+  "deterministic_checks": [
+    {
+      "id": "opens-without-repair-xlsx",
+      "status": "pass",
+      "evidence": "marker xl/workbook.xml"
+    },
+    {
+      "id": "zero-formula-errors-xlsx",
+      "status": "pass",
+      "evidence": "0 errors"
+    },
+    {
+      "id": "checks-tie-xlsx",
+      "status": "pass",
+      "evidence": "pass"
+    },
+    {
+      "id": "no-pasted-model-values-xlsx",
+      "status": "pass",
+      "evidence": "0 pasted"
+    },
+    {
+      "id": "as-of-respected-xlsx",
+      "status": "pass",
+      "evidence": "pass"
+    },
+    {
+      "id": "native-charts-xlsx",
+      "status": "pass",
+      "evidence": "1 charts"
+    },
+    {
+      "id": "as-of-respected-pptx",
+      "status": "pass",
+      "evidence": "deck spec as_of 2026-06-30 <= task cutoff 2026-06-30"
+    },
+    {
+      "id": "opens-without-repair-pptx",
+      "status": "pass",
+      "evidence": "marker ppt/presentation.xml"
+    },
+    {
+      "id": "structure-pptx",
+      "status": "pass",
+      "evidence": "deck gate structure=pass"
+    },
+    {
+      "id": "deck-argument-pptx",
+      "status": "pass",
+      "evidence": "deck gate deck-argument=pass"
+    },
+    {
+      "id": "source-pptx",
+      "status": "pass",
+      "evidence": "deck gate source=pass"
+    },
+    {
+      "id": "design-conformance-pptx",
+      "status": "pass",
+      "evidence": "deck gate design-conformance=pass"
+    },
+    {
+      "id": "number-consistency-pptx",
+      "status": "pass",
+      "evidence": "deck gate number-consistency=pass"
+    },
+    {
+      "id": "traceability-pptx",
+      "status": "pass",
+      "evidence": "deck gate traceability=pass"
+    },
+    {
+      "id": "native-charts-pptx",
+      "status": "pass",
+      "evidence": "1 charts"
+    }
+  ],
+  "reviewer_scores": [],
+  "total": 100.0,
+  "cost": 0.0,
+  "time": 0.0,
+  "status": "pass",
+  "caveats": [
+    "Reference-only run: the kit built the deliverable from 3-statement.json, pitch-12.json to prove the objective checks are satisfiable; agent reasoning is scored separately."
+  ],
+  "cache_hit_rate": 0.0,
+  "turns": 0
+}

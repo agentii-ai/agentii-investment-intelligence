@@ -12,7 +12,7 @@
   },
   "spec": {
     "version": "2.0",
-    "hash": "sha256:4adf35548e14c027336426590ceeccc410960e4d20e14e8512b7e3faa1d7d14f",
+    "hash": "sha256:657c414694a5894e3b7f85699abdf579a7b95b15fed6c6c55073b6287c0fc97a",
     "deck_type": "pitch-deck"
   },
   "template": {
@@ -31,12 +31,12 @@
     "version": "1.0.0"
   },
   "source_hashes": [
-    "sha256:4adf35548e14c027336426590ceeccc410960e4d20e14e8512b7e3faa1d7d14f",
+    "sha256:657c414694a5894e3b7f85699abdf579a7b95b15fed6c6c55073b6287c0fc97a",
     "sha256:83ff4a8fd8f466d8162a12356b43adf9c3587e8643cd6f574e395ba6a27168b2",
     "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-23T15:19:29Z",
+  "generated_at": "2026-11-25T06:21:43Z",
   "recalc": {
     "status": "not_run",
     "total_formulas": 0,
@@ -122,8 +122,8 @@
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:ebf35f5434cab246297907726a16f7ded7e1362073dd944bb4cf5536890a5374",
+  "manifest_hash": "sha256:c4e450a540387f5c1ae6ce1766d86729d65b3ee89f33a2a8c0c3d709255a55b4",
   "model_hash": "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd",
-  "deck_hash": "sha256:3209cd8fb0f55ac3a0124102484e39a671936c7b2a3bf2fd58c08aceb15a7e72",
+  "deck_hash": "sha256:ec92098430464b7844302ba6081275e10d76e017830dd09dbacc62661a0a8d39",
   "as_of_cutoff": "2026-06-30"
 }

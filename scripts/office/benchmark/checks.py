@@ -77,10 +77,12 @@ def check_number_consistency(report: Mapping | None) -> CheckResult:
     return CheckResult("number-consistency", "pass" if not issues else "fail", f"{len(issues)} issues")
 
 
-def check_native_chart(workbook: Path, expected: int = 1) -> CheckResult:
+def check_native_chart(path: Path, expected: int = 1) -> CheckResult:
+    """Native, editable charts in an xlsx or pptx package."""
+    pattern = r"(?:xl|ppt)/charts/chart\d+\.xml$"
     try:
-        with zipfile.ZipFile(workbook) as archive:
-            charts = [name for name in archive.namelist() if re.match(r"xl/charts/chart\d+\.xml$", name)]
+        with zipfile.ZipFile(path) as archive:
+            charts = [name for name in archive.namelist() if re.match(pattern, name)]
     except (OSError, zipfile.BadZipFile) as exc:
         return CheckResult("native-charts", "fail", str(exc))
     return CheckResult("native-charts", "pass" if len(charts) >= expected else "fail", f"{len(charts)} charts")

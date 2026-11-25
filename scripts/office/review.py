@@ -82,17 +82,24 @@ def workbook_comments(path: str | Path) -> list[dict]:
 
 
 def _is_markup(shape) -> bool:
+    """A markup needs annotation evidence, not merely being an arrow or a line."""
     name = (shape.name or "").lower()
-    if any(token in name for token in ("highlight", "callout", "arrow", "markup", "note")):
+    if any(token in name for token in ("highlight", "callout", "markup", "note")):
         return True
     try:
         from pptx.enum.shapes import MSO_SHAPE_TYPE
 
-        if shape.shape_type in {MSO_SHAPE_TYPE.FREEFORM, MSO_SHAPE_TYPE.LINE}:
-            return True
+        if shape.shape_type not in {MSO_SHAPE_TYPE.FREEFORM, MSO_SHAPE_TYPE.LINE}:
+            return False
     except (AttributeError, ValueError):
-        pass
-    return False
+        return False
+    if getattr(shape, "has_text_frame", False) and shape.has_text_frame and shape.text_frame.text.strip():
+        return True
+    try:
+        color = shape.fill.fore_color.rgb
+        return str(color).upper().lstrip("#") in {"DCAF3E", "FFC000", "FFFF00", "FFEB9C"}
+    except Exception:
+        return False
 
 
 def shape_markups(path: str | Path) -> list[dict]:

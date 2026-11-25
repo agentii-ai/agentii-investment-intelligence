@@ -501,9 +501,12 @@ python scripts/office_cli.py benchmark validate --suite suite.json --json
 - **Design**: one token source with 072. PPTX uses the 4/3 mapping on a 13.333 × 7.5 in
   canvas; firm-brand mode reads `templates/design-tokens.firm.json`.
 - **Vertical readiness**: 14 profiles under `plugins/vertical-plugins/office-profiles/`;
-  V0/V1 verticals are enabled only after their declared-format pilots pass.
+  V0/V1 verticals are enabled only after their declared-format pilots pass. The six enabled
+  verticals carry their own pilots (3-statement/pitch, comps screen, industrials peer book
+  and sector deck, KPI board pack, earnings preview, catalyst tracker).
 - **Benchmark**: 119 workflow-derived tasks (58 PE, 61 IC), 5 synthetic data rooms,
-  2 firm templates, deterministic checks + blind rubric. `benchmarks/073/results/`.
+  2 firm templates, task-specific reference answers, deterministic checks + blind rubric.
+  The published representative run covers 11 tasks; see `benchmarks/073/README.md`.
 - **Manifests**: every delivered artifact has `<artifact>.manifest.json` with hashes,
   as-of gate, recalc, render, QC and gate history. A stale hash blocks delivery.
 - **Model→deck handoff**: the delivered workbook carries the recalculated cached values

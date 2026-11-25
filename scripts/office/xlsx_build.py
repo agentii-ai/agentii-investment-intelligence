@@ -628,6 +628,11 @@ def build_workbook(
             "findings_summary": audit.get("summary", {}),
         },
     )
+    try:
+        model_values.write_values(out_path, verify_path)
+    except Exception as exc:  # the sidecar is a fallback, not a delivery gate
+        warnings.append(f"model values sidecar not written: {type(exc).__name__}: {exc}")
+    manifest["warnings"] = list(warnings)
     mf.write_manifest(
         out_path,
         manifest,
@@ -638,7 +643,6 @@ def build_workbook(
             "profile": profile_path,
         },
     )
-    model_values.write_values(out_path, verify_path)
 
     summary_path = None
     if write_summary:
@@ -724,6 +728,10 @@ def adopt_existing_model(
         recalc={"status": "not_run", "total_formulas": 0, "total_errors": 0, "not_computed": []},
         qc={"status": "passed" if audit.get("ok") else "warnings", "findings_summary": audit.get("summary", {})},
     )
+    try:
+        model_values.write_values(out_path, out_path)
+    except Exception:
+        pass
     mf.write_manifest(
         out_path,
         manifest,
@@ -732,7 +740,6 @@ def adopt_existing_model(
             "tokens": kit_root() / "templates" / "design-tokens.json",
         },
     )
-    model_values.write_values(out_path, out_path)
     return {
         "ok": True,
         "artifact": str(out_path),

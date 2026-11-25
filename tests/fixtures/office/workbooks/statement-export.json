@@ -55,6 +55,43 @@
       ]
     },
     {
+      "name": "Charts",
+      "role": "chart",
+      "rows": [
+        {
+          "label": "Metric",
+          "kind": "header"
+        },
+        {
+          "label": "FY2024",
+          "kind": "item",
+          "values": [
+            420.0,
+            84.0,
+            120.0
+          ]
+        },
+        {
+          "label": "FY2025",
+          "kind": "item",
+          "values": [
+            500.0,
+            100.0,
+            140.0
+          ]
+        },
+        {
+          "label": "FY2026E",
+          "kind": "item",
+          "values": [
+            540.0,
+            108.0,
+            150.0
+          ]
+        }
+      ]
+    },
+    {
       "name": "Checks",
       "role": "checks",
       "rows": [
@@ -197,5 +234,35 @@
       "rationale": "auditable single-driver method"
     }
   ],
-  "construction_notes_status": "supplied"
+  "construction_notes_status": "supplied",
+  "charts": [
+    {
+      "id": "trend",
+      "type": "line",
+      "data_range": "'Charts'!$B$1:$B$4",
+      "series": [
+        {
+          "name": "Revenue",
+          "range": "'Charts'!$B$2:$B$4"
+        }
+      ],
+      "title": "Revenue compounds through FY2026E",
+      "x_axis_title": "Fiscal year",
+      "y_axis_title": "USD millions",
+      "units": "USD m",
+      "source": "Sample Co 10-K FY2025; Agentii model",
+      "position": {
+        "x": 1,
+        "y": 1,
+        "w": 11,
+        "h": 7
+      },
+      "flags": {
+        "rounded_corners": false,
+        "legend_overlay": false,
+        "title_overlay": false,
+        "axis_delete": false
+      }
+    }
+  ]
 }
