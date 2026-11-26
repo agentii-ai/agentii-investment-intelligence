@@ -231,3 +231,150 @@ def trace_report(deck_path: str | Path, model_path: str | Path | None = None) ->
         "issues": issues,
         "entries": bindings,
     }
+
+
+# --------------------------------------------------------------------------
+# Explicit revision application
+
+
+def apply_resolution(
+    path: str | Path,
+    resolution_path: str | Path,
+    out_path: str | Path,
+    *,
+    approve: bool = False,
+) -> dict:
+    """Apply an explicit comment-resolution file; never infer a shape's intent.
+
+    The resolution maps a comment id to a concrete cell or slide/text change.
+    Workbook edits reuse the normal edit checkpoint; deck edits are text/table
+    replacements applied to a copy and re-checked.
+    """
+    import json
+    import shutil
+    import tempfile
+
+    source = Path(path)
+    out = Path(out_path)
+    payload = json.loads(Path(resolution_path).read_text(encoding="utf-8"))
+    resolutions = payload.get("resolutions") or []
+    if not resolutions:
+        raise UsageError("resolution file contains no resolutions")
+
+    known_comments = {comment["id"]: comment for comment in review_report(source)["comments"]}
+    for item in resolutions:
+        comment_id = item.get("comment_id")
+        if not comment_id:
+            raise UsageError("resolution has no comment_id")
+        if comment_id not in known_comments:
+            raise UsageError(
+                f"resolution comment_id is not a native comment on this artifact: {comment_id}"
+            )
+
+    if source.suffix.lower() in {".xlsx", ".xlsm"}:
+        edits = []
+        for item in resolutions:
+            change = item.get("change") or {}
+            if change.get("kind") != "cell" or not change.get("cell"):
+                raise UsageError(f"workbook resolution {item.get('comment_id')} is not a cell change")
+            comment = known_comments[str(item["comment_id"])]
+            commented_cell = f"{comment.get('sheet')}!{comment.get('cell')}"
+            if str(change["cell"]).replace("$", "") != commented_cell.replace("$", ""):
+                raise UsageError(
+                    f"workbook resolution {item['comment_id']} edits {change['cell']} but the comment is on {commented_cell}"
+                )
+            edits.append({"cell": change["cell"], "value": change.get("value")})
+        patch = Path(tempfile.mkstemp(suffix=".json")[1])
+        patch.write_text(json.dumps({"edits": edits}), encoding="utf-8")
+        from .xlsx_edit import update_workbook
+
+        result = update_workbook(
+            path=source,
+            patch_path=patch,
+            out_path=out,
+            approve=approve,
+        )
+        patch.unlink(missing_ok=True)
+        applied = bool(result.get("applied"))
+        report = {
+            "path": out.name if applied else source.name,
+            "kind": "xlsx",
+            "applied": applied,
+            "resolutions": [
+                {
+                    "comment_id": item.get("comment_id"),
+                    "change": item.get("change"),
+                    "result": "applied" if applied else "planned",
+                }
+                for item in resolutions
+            ],
+        }
+        (out.with_name(out.name + ".review.json") if applied else source.with_name(source.name + ".review.json")).write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8"
+        )
+        return result | {"review": report}
+
+    from pptx import Presentation
+
+    from . import pptx_check
+
+    if not approve:
+        return {
+            "ok": True,
+            "applied": False,
+            "plan": resolutions,
+            "summary": f"{len(resolutions)} review resolution(s) planned; re-run with --approve",
+        }
+    if out.exists():
+        raise UsageError(f"refusing to overwrite an existing artifact: {out.name}")
+    presentation = Presentation(str(source))
+    applied = 0
+    resolution_results = []
+    for item in resolutions:
+        change = item.get("change") or {}
+        index = int(change.get("slide_index", 0))
+        comment = known_comments[str(item["comment_id"])]
+        if comment.get("slide_index") is not None and int(comment["slide_index"]) != index:
+            raise UsageError(
+                f"deck resolution {item['comment_id']} targets slide {index} but the comment is on slide {comment['slide_index']}"
+            )
+        if not 1 <= index <= len(presentation.slides):
+            raise UsageError(f"deck resolution {item['comment_id']} targets missing slide {index}")
+        slide = presentation.slides[index - 1]
+        target = change.get("shape")
+        before = applied
+        for shape in slide.shapes:
+            if target and shape.name != target:
+                continue
+            if change.get("kind") == "text" and getattr(shape, "has_text_frame", False):
+                for paragraph in shape.text_frame.paragraphs:
+                    for run in paragraph.runs:
+                        if change.get("find") in run.text:
+                            run.text = run.text.replace(change["find"], str(change.get("replace", "")))
+                            applied += 1
+            elif change.get("kind") == "table" and getattr(shape, "has_table", False):
+                row, col = int(change.get("row", 0)), int(change.get("col", 0))
+                if 0 <= row < len(shape.table.rows) and 0 <= col < len(shape.table.columns):
+                    shape.table.cell(row, col).text = str(change.get("value", ""))
+                    applied += 1
+        result = "applied" if applied > before else "not_applied"
+        if result == "not_applied":
+            raise UsageError(
+                f"deck resolution {item['comment_id']} matched no text/table change on slide {index}"
+            )
+        resolution_results.append(
+            {"comment_id": item.get("comment_id"), "change": item.get("change"), "result": result}
+        )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    presentation.save(out)
+    check = pptx_check.check_deck(out)
+    report = {
+        "path": out.name,
+        "kind": "pptx",
+        "applied": True,
+        "changed": applied,
+        "resolutions": resolution_results,
+        "qc_ok": check.get("ok"),
+    }
+    out.with_name(out.name + ".review.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return {"ok": check.get("ok", False), "applied": True, "changed": applied, "review": report, "qc": check}

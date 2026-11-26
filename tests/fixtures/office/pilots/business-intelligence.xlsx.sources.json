@@ -1,6 +1,6 @@
 {
-  "spec": "tests/fixtures/office/workbooks/bi-kpi.json",
-  "template": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/office/models/house-scenario.xlsx",
+  "spec": "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/workbooks/bi-kpi.json",
+  "template": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/office/models/vertical-bi-kpi.xlsx",
   "tokens": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/design-tokens.json",
-  "profile": "/Users/frank/A/agenzym/agentii-investment-intelligence/plugins/vertical-plugins/office-profiles/quantitative-analysis.yaml"
+  "profile": "/Users/frank/A/agenzym/agentii-investment-intelligence/plugins/vertical-plugins/office-profiles/business-intelligence.yaml"
 }

@@ -9,7 +9,7 @@ import re
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Mapping
+from typing import Mapping, Sequence
 
 
 @dataclass
@@ -88,22 +88,86 @@ def check_native_chart(path: Path, expected: int = 1) -> CheckResult:
     return CheckResult("native-charts", "pass" if len(charts) >= expected else "fail", f"{len(charts)} charts")
 
 
-CHECKS: dict[str, Callable[..., CheckResult]] = {
-    "opens-without-repair": check_openable,
-    "zero-formula-errors": check_no_formula_errors,
-    "no-pasted-model-values": check_all_formulas,
-    "as-of-respected": check_as_of,
-    "checks-tie": check_checks_tie,
-    "number-consistency": check_number_consistency,
-    "native-charts": check_native_chart,
-}
+DECK_GATES = (
+    "structure",
+    "deck-argument",
+    "source",
+    "design-conformance",
+    "visual-render",
+    "number-consistency",
+    "traceability",
+)
 
 
-def grade_reference_answer(task: Mapping, scorecard: Mapping) -> dict:
-    """A reference answer must pass every deterministic check to admit a task."""
-    failures = [
-        check["id"]
-        for check in scorecard.get("deterministic_checks", [])
-        if check.get("status") != "pass"
-    ]
-    return {"ok": not failures, "failures": failures}
+def workbook_checklist(
+    path: Path,
+    *,
+    audit: Mapping | None = None,
+    recalc: Mapping | None = None,
+    manifest: Mapping | None = None,
+    native_chart: bool = False,
+) -> list[CheckResult]:
+    """The one workbook check set used by reference runs and agent scoring."""
+    audit = audit or {}
+    checks = [check_openable(path, "xlsx")]
+    if recalc is not None:
+        checks.append(check_no_formula_errors(recalc))
+    else:
+        errors = list(audit.get("recalc_errors") or [])
+        checks.append(
+            CheckResult(
+                "zero-formula-errors",
+                "pass" if not errors else "fail",
+                f"{len(errors)} errors",
+            )
+        )
+    critical = int((audit.get("summary") or {}).get("critical", 0))
+    checks.append(
+        CheckResult(
+            "no-critical-audit-findings",
+            "pass" if critical == 0 else "fail",
+            f"{critical} critical",
+        )
+    )
+    checks.append(check_all_formulas(audit))
+    if manifest is not None:
+        checks.extend([check_checks_tie(manifest), check_as_of(manifest)])
+    if native_chart:
+        checks.append(check_native_chart(path))
+    return checks
+
+
+def deck_checklist(
+    path: Path,
+    *,
+    gates: Mapping | None = None,
+    as_of: bool | None = None,
+    native_chart: bool = False,
+) -> list[CheckResult]:
+    """The one deck check set used by reference runs and agent scoring."""
+    gates = gates or {}
+    checks = [check_openable(path, "pptx")]
+    for gate in DECK_GATES:
+        status = str(gates.get(gate, "fail"))
+        checks.append(
+            CheckResult(gate, "pass" if status == "pass" else status, f"deck gate {gate}={status}")
+        )
+    if as_of is not None:
+        checks.append(
+            CheckResult(
+                "as-of-respected",
+                "pass" if as_of else "fail",
+                "deck spec cutoff is on or before the task cutoff",
+            )
+        )
+    if native_chart:
+        checks.append(check_native_chart(path))
+    return checks
+
+
+def suffixed(checks: Sequence[CheckResult], both: bool, suffix: str) -> list[dict]:
+    """Keep ids unique when one task delivers both a workbook and a deck."""
+    entries = [check.to_dict() for check in checks]
+    if not both:
+        return entries
+    return [{**entry, "id": f"{entry['id']}-{suffix}"} for entry in entries]

@@ -124,6 +124,23 @@
     },
     "manifest_ok": true
   },
+  "equity-research-core-deck": {
+    "artifact": "equity-research-core-deck.pptx",
+    "ok": true,
+    "gates": {
+      "structure": "pass",
+      "deck-argument": "pass",
+      "source": "pass",
+      "template": "pass",
+      "design-conformance": "pass",
+      "visual-render": "pass",
+      "number-consistency": "pass",
+      "traceability": "pass",
+      "manifest": "pass",
+      "office-compat": "pass"
+    },
+    "manifest_ok": true
+  },
   "industry-analysis-deck": {
     "artifact": "industry-analysis-deck.pptx",
     "ok": true,
@@ -143,23 +160,6 @@
   },
   "business-intelligence-deck": {
     "artifact": "business-intelligence-deck.pptx",
-    "ok": true,
-    "gates": {
-      "structure": "pass",
-      "deck-argument": "pass",
-      "source": "pass",
-      "template": "pass",
-      "design-conformance": "pass",
-      "visual-render": "pass",
-      "number-consistency": "pass",
-      "traceability": "pass",
-      "manifest": "pass",
-      "office-compat": "pass"
-    },
-    "manifest_ok": true
-  },
-  "equity-research-core-deck": {
-    "artifact": "equity-research-core-deck.pptx",
     "ok": true,
     "gates": {
       "structure": "pass",

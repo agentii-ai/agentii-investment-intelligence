@@ -365,6 +365,14 @@ def update_workbook(
     xlsx_cached.strip_formula_caches(verify)
     recalc = recalc_report(verify)
     audit = xlsx_audit.audit_workbook(verify)
+    if int(audit.get("summary", {}).get("critical", 0)) > 0:
+        shutil.rmtree(run_dir, ignore_errors=True)
+        raise GateError(
+            "critical audit findings block this edit: "
+            + "; ".join(
+                finding["message"] for finding in audit.get("findings", []) if finding.get("severity") == "critical"
+            )
+        )
     cached = xlsx_cached.inject_cached_values(target, verify)
     if cached["missing"]:
         recalc["not_computed"] = sorted(set(recalc.get("not_computed") or []) | set(cached["missing"]))

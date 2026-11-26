@@ -1,6 +1,6 @@
 {
-  "spec": "tests/fixtures/office/workbooks/industry-peer.json",
-  "template": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/office/models/house-comps.xlsx",
+  "spec": "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/workbooks/industry-peer.json",
+  "template": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/office/models/vertical-industry-peer.xlsx",
   "tokens": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/design-tokens.json",
-  "profile": "/Users/frank/A/agenzym/agentii-investment-intelligence/plugins/vertical-plugins/office-profiles/models-and-pitches.yaml"
+  "profile": "/Users/frank/A/agenzym/agentii-investment-intelligence/plugins/vertical-plugins/office-profiles/industry-analysis.yaml"
 }

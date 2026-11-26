@@ -37,7 +37,7 @@
       ]
     },
     {
-      "name": "SOTP",
+      "name": "Valuation",
       "role": "calculation",
       "rows": [
         {
@@ -176,28 +176,28 @@
   ],
   "formula_cells": [
     {
-      "cell_ref": "SOTP!$B$2",
+      "cell_ref": "Valuation!$B$2",
       "formula": "=Inputs!$B$2",
       "category": "subtotal"
     },
     {
-      "cell_ref": "SOTP!$B$3",
+      "cell_ref": "Valuation!$B$3",
       "formula": "=Inputs!$B$3",
       "category": "subtotal"
     },
     {
-      "cell_ref": "SOTP!$B$4",
+      "cell_ref": "Valuation!$B$4",
       "formula": "=Inputs!$B$2*Inputs!$B$4",
       "category": "subtotal"
     },
     {
-      "cell_ref": "SOTP!$B$5",
+      "cell_ref": "Valuation!$B$5",
       "formula": "=Inputs!$B$3*Inputs!$B$5",
       "category": "subtotal"
     },
     {
-      "cell_ref": "SOTP!$B$6",
-      "formula": "=SOTP!$B$4+SOTP!$B$5",
+      "cell_ref": "Valuation!$B$6",
+      "formula": "=Valuation!$B$4+Valuation!$B$5",
       "category": "subtotal"
     }
   ],
@@ -206,7 +206,7 @@
     {
       "id": "sum",
       "label": "Total equals segment sum",
-      "formula": "=ABS(SOTP!$B$6-(SOTP!$B$4+SOTP!$B$5))<0.001",
+      "formula": "=ABS(Valuation!$B$6-(Valuation!$B$4+Valuation!$B$5))<0.001",
       "severity": "critical"
     }
   ],

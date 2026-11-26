@@ -37,7 +37,7 @@
       ]
     },
     {
-      "name": "LBO",
+      "name": "Returns",
       "role": "calculation",
       "rows": [
         {
@@ -162,23 +162,23 @@
   ],
   "formula_cells": [
     {
-      "cell_ref": "LBO!$B$2",
+      "cell_ref": "Returns!$B$2",
       "formula": "=Inputs!$B$2+Inputs!$B$3",
       "category": "subtotal"
     },
     {
-      "cell_ref": "LBO!$B$3",
+      "cell_ref": "Returns!$B$3",
       "formula": "=Inputs!$B$2+Inputs!$B$3",
       "category": "subtotal"
     },
     {
-      "cell_ref": "LBO!$B$4",
+      "cell_ref": "Returns!$B$4",
       "formula": "=Inputs!$B$4*5",
       "category": "projection"
     },
     {
-      "cell_ref": "LBO!$B$5",
-      "formula": "=LBO!$B$3+LBO!$B$4-Inputs!$B$3",
+      "cell_ref": "Returns!$B$5",
+      "formula": "=Returns!$B$3+Returns!$B$4-Inputs!$B$3",
       "category": "subtotal"
     }
   ],
@@ -187,7 +187,7 @@
     {
       "id": "sources-uses",
       "label": "Sources equal uses",
-      "formula": "=ABS(LBO!$B$2-LBO!$B$3)<0.001",
+      "formula": "=ABS(Returns!$B$2-Returns!$B$3)<0.001",
       "severity": "critical"
     }
   ],

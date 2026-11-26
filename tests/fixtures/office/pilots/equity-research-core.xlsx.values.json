@@ -1,6 +1,6 @@
 {
   "model": "equity-research-core.xlsx",
-  "model_hash": "sha256:07f4274e04b6a278321b1e7de9bca8af328ba9dc333bc53e0a335ccb1628cfe4",
+  "model_hash": "sha256:7fea065f36ba310417dd16a27b37bf6d69701a47076c12593deb4643df5ce35b",
   "truncated": false,
   "values": {
     "Cover!A1": "Agentii model",
@@ -22,7 +22,7 @@
     "Cover!A9": "Kernel",
     "Cover!B9": "1.0.0",
     "Cover!A10": "Built",
-    "Cover!B10": "2026-11-25T06:35:15Z",
+    "Cover!B10": "2026-11-25T13:37:07Z",
     "Cover!A11": "Construction notes",
     "Cover!B11": "supplied",
     "Cover!A12": "Compliance notice",

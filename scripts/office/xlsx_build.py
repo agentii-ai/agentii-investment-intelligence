@@ -20,7 +20,7 @@ from openpyxl.comments import Comment
 from openpyxl.utils import column_index_from_string, get_column_letter
 from openpyxl.workbook.defined_name import DefinedName
 
-from . import KERNEL_VERSION, manifest as mf, model_values, office_gates as og, xlsx_audit, xlsx_cached, xlsx_charts, xlsx_format, xlsx_provenance
+from . import KERNEL_VERSION, formula_survival, manifest as mf, model_values, office_gates as og, template_model, xlsx_audit, xlsx_cached, xlsx_charts, xlsx_format, xlsx_provenance
 from .office_gates import GateResult, GateRunner
 from .paths import GateError, UsageError, contracts_dir, kit_root, quarantine_dir
 from .recalc_adapter import read_checks, recalc_report
@@ -465,6 +465,13 @@ def _check_wiring(spec: Mapping, template_entry, template_file: Path) -> list[st
         findings.append(f"template: file missing for {template_entry.id}")
     if spec.get("construction_notes_status") == "not_supplied":
         findings.append("template: construction notes not supplied (warning)")
+    skipped = [str(ref) for ref in spec.get("template_skipped_formulas") or []]
+    if skipped:
+        findings.append(
+            "template: "
+            f"{len(skipped)} core formula(s) not injected because their sheets are absent "
+            f"({', '.join(skipped[:5])}{'...' if len(skipped) > 5 else ''}) (warning)"
+        )
     return findings
 
 
@@ -490,6 +497,8 @@ def build_workbook(
     xlsx_provenance.require_sources(spec)
     template_entry = _resolve_template(spec, template_ref, warnings)
     template_file = kit_root() / template_entry.path
+    spec = template_model.apply_contract(spec, template_entry)
+    formula_survival.require_formulas(spec)
     wiring = _check_wiring(spec, template_entry, template_file)
     blocking_wiring = [finding for finding in wiring if "(warning)" not in finding]
     if blocking_wiring:
@@ -507,6 +516,7 @@ def build_workbook(
     populate_workbook(workbook, spec, template_entry, warnings)
     chart_report = xlsx_charts.add_charts(workbook, spec)
     dashboard_info = xlsx_charts.add_dashboard(workbook, spec)
+    warnings.extend(dashboard_info.get("not_applied") or [])
     workbook.save(temp_path)
 
     # Recalculate a copy: LibreOffice's rewrite is non-deterministic for chart
@@ -604,7 +614,9 @@ def build_workbook(
             "version": template_entry.version,
             "profile_version": "1.0.0",
             "source_hash": mf.sha256_file(template_file) if template_file.is_file() else mf.sha256_file(spec_path),
-            "ingested": False,
+            "ingested": bool(spec.get("template_ingested")),
+            "injected_formulas": int(spec.get("template_injected_formulas") or 0),
+            "skipped_formulas": [str(ref) for ref in spec.get("template_skipped_formulas") or []],
         },
         tokens={"version": template_entry.tokens_version, "hash": token_hash},
         profile=profile,
@@ -695,18 +707,52 @@ def adopt_existing_model(
         raise UsageError("adopt_existing_model requires an as_of_date")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(model_path, out_path)
+    run_dir = quarantine_dir() / f"adopt-{uuid.uuid4().hex[:8]}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    verify = run_dir / f"verify-{out_path.name}"
+    shutil.copyfile(out_path, verify)
+    adopted_recalc = recalc_report(verify)
+    recalc_status = str(adopted_recalc.get("status", "not_run"))
+    if recalc_status == "errors_found":
+        shutil.rmtree(run_dir, ignore_errors=True)
+        out_path.unlink(missing_ok=True)
+        raise GateError(
+            "adopted model has live formula errors and cannot be delivered: "
+            + ", ".join(adopted_recalc.get("errors") or [])[:500]
+        )
+    unverified = recalc_status != "success"
+    if not unverified:
+        xlsx_cached.inject_cached_values(out_path, verify)
+    shutil.rmtree(run_dir, ignore_errors=True)
     audit = xlsx_audit.audit_workbook(out_path)
-    runner = GateRunner(("structure", "office-compat", "template", "manifest"))
+    if int(audit.get("summary", {}).get("critical", 0)) > 0:
+        out_path.unlink(missing_ok=True)
+        raise GateError(
+            "critical audit findings block adopting this model: "
+            + "; ".join(
+                finding["message"] for finding in audit.get("findings", []) if finding.get("severity") == "critical"
+            )
+        )
+    recalc_findings = (
+        [f"recalc: analyst model delivered unverified ({recalc_status}); cached values are absent"]
+        if unverified
+        else []
+    )
+    runner = GateRunner(("structure", "office-compat", "template", "formula-error", "manifest"))
     runner.run_sequence(
         {
             "structure": lambda: og.gate_structure(out_path, "xlsx"),
             "office-compat": lambda: og.gate_office_compat(out_path, "xlsx"),
             "template": lambda: GateResult("template", "warn", ["template: construction notes not supplied"], {}),
+            "formula-error": lambda: GateResult(
+                "formula-error", "warn" if unverified else "pass", recalc_findings, {}
+            ),
             "manifest": lambda: GateResult("manifest", "pass", [], {}),
         }
     )
     runner.require_pass()
     warning = "construction notes not supplied: analyst model adopted without an inferred rationale"
+    warnings = [warning] + recalc_findings
     manifest = mf.new_manifest(
         artifact_path=out_path,
         artifact_type="xlsx",
@@ -722,16 +768,26 @@ def adopt_existing_model(
         profile={"id": "analyst-supplied", "version": "1.0.0"},
         source_hashes=[mf.sha256_file(model_path)],
         as_of_date=date,
+        status="unverified" if unverified else "built",
         model_hash=mf.sha256_file(out_path),
         gates=runner.to_manifest(),
-        warnings=[warning],
-        recalc={"status": "not_run", "total_formulas": 0, "total_errors": 0, "not_computed": []},
-        qc={"status": "passed" if audit.get("ok") else "warnings", "findings_summary": audit.get("summary", {})},
+        warnings=warnings,
+        recalc={
+            "status": recalc_status,
+            "total_formulas": int(adopted_recalc.get("total_formulas", 0)),
+            "total_errors": int(adopted_recalc.get("total_errors", 0)),
+            "not_computed": list(adopted_recalc.get("not_computed") or []),
+        },
+        qc={
+            "status": "not_run" if unverified else ("passed" if audit.get("ok") else "warnings"),
+            "findings_summary": audit.get("summary", {}),
+        },
     )
-    try:
-        model_values.write_values(out_path, out_path)
-    except Exception:
-        pass
+    if not unverified:
+        try:
+            model_values.write_values(out_path, out_path)
+        except Exception:
+            pass
     mf.write_manifest(
         out_path,
         manifest,
@@ -745,7 +801,8 @@ def adopt_existing_model(
         "artifact": str(out_path),
         "manifest": str(mf.manifest_path(out_path)),
         "construction_notes_status": "not_supplied",
-        "warnings": [warning],
+        "unverified": unverified,
+        "warnings": warnings,
         "audit": audit,
     }
 

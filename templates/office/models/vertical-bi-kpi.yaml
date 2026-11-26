@@ -1,0 +1,47 @@
+id: vertical-bi-kpi
+version: 1.0.0
+kind: xlsx
+tokens_version: 1.2.0
+sheets:
+- Cover
+- Inputs
+- KPI
+- Charts
+- Checks
+- Sources
+- Audit
+sections:
+- cover
+- inputs
+- dashboard
+- chart
+- checks
+- sources
+- audit
+core_formula_cells:
+- cell_ref: KPI!$B$2
+  formula: =Inputs!$B$2*Inputs!$B$3
+  category: projection
+- cell_ref: KPI!$B$3
+  formula: =Inputs!$B$3
+  category: ratio
+- cell_ref: KPI!$B$4
+  formula: =Inputs!$B$4
+  category: ratio
+- cell_ref: KPI!$B$5
+  formula: =Inputs!$B$2/Inputs!$B$5
+  category: ratio
+core_checks:
+- id: nrr
+  label: NRR above churn
+  formula: =KPI!$B$3>KPI!$B$4
+  severity: critical
+core_named_ranges:
+  arr: Inputs!$B$2
+  nrr: Inputs!$B$3
+  churn: Inputs!$B$4
+  sm: Inputs!$B$5
+source_note_convention: Every historical input carries source id + page/cell; every
+  assumption carries owner + rationale
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet
+  values use named ranges; every method change bumps the template version.

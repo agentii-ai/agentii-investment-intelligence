@@ -1,6 +1,6 @@
 {
   "model": "models-and-pitches-3-statement.xlsx",
-  "model_hash": "sha256:50e70621b0c247d17b8cf794dacc630a81d9c46563e971097ad716590d52b08f",
+  "model_hash": "sha256:05f5679f18b77c4681df366e457aa5339d231e90678972e39485ef0088c0342e",
   "truncated": false,
   "values": {
     "Cover!A1": "Agentii model",
@@ -22,7 +22,7 @@
     "Cover!A9": "Kernel",
     "Cover!B9": "1.0.0",
     "Cover!A10": "Built",
-    "Cover!B10": "2026-11-25T06:24:25Z",
+    "Cover!B10": "2026-11-25T13:37:00Z",
     "Cover!A11": "Construction notes",
     "Cover!B11": "supplied",
     "Cover!A12": "Compliance notice",

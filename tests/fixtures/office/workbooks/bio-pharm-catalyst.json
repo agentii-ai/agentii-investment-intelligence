@@ -8,7 +8,7 @@
   "currency": "USD",
   "units": "usd_millions",
   "template": {
-    "id": "house-statement-export",
+    "id": "vertical-bio-pharm-catalyst",
     "version": "1.0.0"
   },
   "sheets": [

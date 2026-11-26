@@ -37,7 +37,7 @@
       ]
     },
     {
-      "name": "Scenarios",
+      "name": "Scenario Cases",
       "role": "calculation",
       "rows": [
         {
@@ -172,29 +172,29 @@
   ],
   "formula_cells": [
     {
-      "cell_ref": "Scenarios!$B$2",
+      "cell_ref": "'Scenario Cases'!$B$2",
       "formula": "=Inputs!$B$2",
       "category": "projection"
     },
     {
-      "cell_ref": "Scenarios!$B$3",
-      "formula": "=Scenarios!$B$2*Inputs!$B$3",
+      "cell_ref": "'Scenario Cases'!$B$3",
+      "formula": "='Scenario Cases'!$B$2*Inputs!$B$3",
       "category": "margin"
     },
     {
-      "cell_ref": "Scenarios!$B$4",
-      "formula": "=Scenarios!$B$3*(1+Inputs!$B$4)",
+      "cell_ref": "'Scenario Cases'!$B$4",
+      "formula": "='Scenario Cases'!$B$3*(1+Inputs!$B$4)",
       "category": "sensitivity"
     },
     {
-      "cell_ref": "Scenarios!$B$5",
-      "formula": "=Scenarios!$B$3*(1+Inputs!$B$5)",
+      "cell_ref": "'Scenario Cases'!$B$5",
+      "formula": "='Scenario Cases'!$B$3*(1+Inputs!$B$5)",
       "category": "sensitivity"
     }
   ],
   "sensitivity_tables": [
     {
-      "sheet": "Scenarios",
+      "sheet": "Scenario Cases",
       "anchor_cell": "D10",
       "row_input": "Revenue",
       "column_input": "Margin",
@@ -215,7 +215,7 @@
     {
       "id": "order",
       "label": "Bull above bear",
-      "formula": "=Scenarios!$B$4>Scenarios!$B$5",
+      "formula": "='Scenario Cases'!$B$4>'Scenario Cases'!$B$5",
       "severity": "critical"
     }
   ],

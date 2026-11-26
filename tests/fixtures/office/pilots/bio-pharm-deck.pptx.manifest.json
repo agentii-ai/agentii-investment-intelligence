@@ -19,8 +19,9 @@
     "id": "house-sector-deck",
     "version": "1.0.0",
     "profile_version": "1.0.0",
-    "source_hash": "sha256:e5498e51afbfa1afeeba175ba322438fc211c87e8f14b28ce01afe857eb3c278",
-    "ingested": false
+    "source_hash": "sha256:63b5b30ac59d2d9b2b91a49431ca5561b5fedfd247d9e15b9d5013bc43e67f6d",
+    "profile_hash": "sha256:c10ab3fff4d4069c5f30beb2e7161340efb0386174ddc25e15d09e343a7602ce",
+    "ingested": true
   },
   "tokens": {
     "version": "1.2.0",
@@ -32,11 +33,11 @@
   },
   "source_hashes": [
     "sha256:bf154d3d956b4104ac8a9c44eb957fb731791781bbcbfbf7258a5be50275d44d",
-    "sha256:9fbe07796f29db0f112e8974a4ad2ccba04b78c24e0bab73e35a4f093442292c",
+    "sha256:0517e09aab6675bacf2f694c573f5511a88c7f3aa6f53fcfdc1e0dcc51e7ab54",
     "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-25T06:58:53Z",
+  "generated_at": "2026-11-25T13:37:27Z",
   "recalc": {
     "status": "not_run",
     "total_formulas": 0,
@@ -45,20 +46,20 @@
   },
   "render": {
     "status": "rendered",
-    "pdf": "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck.pdf",
+    "pdf": "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck.pdf",
     "pngs": [
-      "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-01.png",
-      "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-02.png",
-      "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-03.png",
-      "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-04.png",
-      "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-05.png",
-      "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-06.png",
-      "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-07.png",
-      "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-08.png",
-      "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-09.png",
-      "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-10.png",
-      "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-11.png",
-      "tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-12.png"
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-01.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-02.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-03.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-04.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-05.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-06.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-07.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-08.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-09.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-10.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-11.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/bio-pharm-deck-render/bio-pharm-deck-12.png"
     ]
   },
   "qc": {
@@ -122,8 +123,8 @@
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:6000423b03e8b6d78f73759300b6ac85097d345570b960cbd1da6fa493712e19",
+  "manifest_hash": "sha256:1bdb0d951e34423a0a72cad2fa556f3506affd98e9f0e6fe91b3594136b93eab",
   "model_hash": "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd",
-  "deck_hash": "sha256:cbb045702d141c4eae9e94037b163de0d3a1882e841752b14b515965e9cef937",
+  "deck_hash": "sha256:bb2d3145b20984c7fcc057cfbab65e5f77712ee43c40e483ce01de7bb78d094d",
   "as_of_cutoff": "2026-06-30"
 }

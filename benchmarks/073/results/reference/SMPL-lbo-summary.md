@@ -4,7 +4,7 @@
 
 - Model: lbo for SMPL as of 2026-06-30
 - Workbook: pe-003-reference.xlsx
-- Sheets: Cover, Inputs, LBO, Charts, Checks, Sources, Audit
+- Sheets: Cover, Inputs, Returns, Charts, Checks, Sources, Audit
 
 ## Checks run
 

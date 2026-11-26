@@ -199,6 +199,30 @@ def _scan_spec(spec: Mapping, workbook, values_workbook=None, tolerance: float =
                             fix="Reconcile the workbook to the source or record the adjustment",
                         )
                     )
+    # Independent source snapshot: the source value, not the spec input value.
+    for item in spec.get("source_values") or []:
+        try:
+            sheet_name, address = str(item["cell_ref"]).split("!", 1)
+        except ValueError:
+            continue
+        sheet_name = sheet_name.strip("'")
+        address = address.replace("$", "")
+        if sheet_name not in workbook.sheetnames:
+            continue
+        actual = workbook[sheet_name][address].value
+        expected = item.get("value")
+        if isinstance(actual, (int, float)) and isinstance(expected, (int, float)):
+            if abs(float(actual) - float(expected)) > max(float(tolerance), abs(float(expected)) * 1e-6):
+                findings.append(
+                    _finding(
+                        "RECONCILIATION_DIVERGENCE",
+                        "important",
+                        f"{item['cell_ref']} is {actual} but the source snapshot is {expected}",
+                        sheet=sheet_name,
+                        cell=address,
+                        fix="Reconcile the workbook to the source snapshot or record the adjustment",
+                    )
+                )
     # Look-ahead.
     for leak in xlsx_provenance.lookahead_inputs(spec):
         findings.append(

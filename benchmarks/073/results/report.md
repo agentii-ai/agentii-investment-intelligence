@@ -1,6 +1,9 @@
 # 073 Office benchmark report
 
 - Suite version: 1.0.0
+- Run type: reference_only
+- Coverage: 11 / 119 tasks (9.2%)
+- SC-024: not_run
 - Tasks run: 11
 - Score: 100.0 / 100
 - Cost: $0.0000
@@ -21,6 +24,7 @@
 ## Caveats
 
 - Reference-only run for 11 task(s): each deliverable was built by the kit from a workflow fixture or deck plan to prove the objective checks are satisfiable; agent reasoning is scored separately.
+- SC-024 is not_run: this kit-built reference run is not an agent benchmark.
 
 ## Tasks
 

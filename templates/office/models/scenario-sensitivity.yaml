@@ -1,4 +1,4 @@
-id: house-scenario-sensitivity
+id: house-scenario
 version: 1.0.0
 kind: xlsx
 tokens_version: 1.2.0
@@ -20,5 +20,28 @@ checks:
 - Center ties to base
 - Ordering bull > base > bear
 source_note_convention: Each delta carries an assumption rationale
-wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet values use named ranges; every
-  method change bumps the template version.
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet
+  values use named ranges; every method change bumps the template version.
+core_formula_cells:
+- cell_ref: "'Scenario Cases'!$B$2"
+  formula: =Inputs!$B$2
+  category: projection
+- cell_ref: "'Scenario Cases'!$B$3"
+  formula: "='Scenario Cases'!$B$2*Inputs!$B$3"
+  category: margin
+- cell_ref: "'Scenario Cases'!$B$4"
+  formula: "='Scenario Cases'!$B$3*(1+Inputs!$B$4)"
+  category: sensitivity
+- cell_ref: "'Scenario Cases'!$B$5"
+  formula: "='Scenario Cases'!$B$3*(1+Inputs!$B$5)"
+  category: sensitivity
+core_checks:
+- id: order
+  label: Bull above bear
+  formula: "='Scenario Cases'!$B$4>'Scenario Cases'!$B$5"
+  severity: critical
+core_named_ranges:
+  rev: Inputs!$B$2
+  margin: Inputs!$B$3
+  bull: Inputs!$B$4
+  bear: Inputs!$B$5

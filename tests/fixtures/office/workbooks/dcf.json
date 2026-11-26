@@ -37,7 +37,7 @@
       ]
     },
     {
-      "name": "DCF",
+      "name": "Valuation",
       "role": "calculation",
       "rows": [
         {
@@ -207,39 +207,39 @@
   ],
   "formula_cells": [
     {
-      "cell_ref": "DCF!$B$2",
+      "cell_ref": "Valuation!$B$2",
       "formula": "=Inputs!$B$2",
       "category": "projection"
     },
     {
-      "cell_ref": "DCF!$B$3",
+      "cell_ref": "Valuation!$B$3",
       "formula": "=Inputs!$B$3",
       "category": "ratio"
     },
     {
-      "cell_ref": "DCF!$B$4",
-      "formula": "=1/(1+DCF!$B$3)",
+      "cell_ref": "Valuation!$B$4",
+      "formula": "=1/(1+Valuation!$B$3)",
       "category": "discount_factor"
     },
     {
-      "cell_ref": "DCF!$B$5",
-      "formula": "=DCF!$B$2*DCF!$B$4",
+      "cell_ref": "Valuation!$B$5",
+      "formula": "=Valuation!$B$2*Valuation!$B$4",
       "category": "pv"
     },
     {
-      "cell_ref": "DCF!$B$6",
-      "formula": "=DCF!$B$2*(1+Inputs!$B$4)/(DCF!$B$3-Inputs!$B$4)",
+      "cell_ref": "Valuation!$B$6",
+      "formula": "=Valuation!$B$2*(1+Inputs!$B$4)/(Valuation!$B$3-Inputs!$B$4)",
       "category": "terminal_value"
     },
     {
-      "cell_ref": "DCF!$B$7",
-      "formula": "=DCF!$B$5+DCF!$B$6",
+      "cell_ref": "Valuation!$B$7",
+      "formula": "=Valuation!$B$5+Valuation!$B$6",
       "category": "subtotal"
     }
   ],
   "sensitivity_tables": [
     {
-      "sheet": "DCF",
+      "sheet": "Valuation",
       "anchor_cell": "D10",
       "row_input": "WACC",
       "column_input": "Growth",
@@ -260,7 +260,7 @@
     {
       "id": "wacc-gt",
       "label": "WACC exceeds terminal growth",
-      "formula": "=DCF!$B$3>Inputs!$B$4",
+      "formula": "=Valuation!$B$3>Inputs!$B$4",
       "severity": "critical"
     }
   ],

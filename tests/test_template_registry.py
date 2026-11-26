@@ -79,6 +79,19 @@ def test_real_registry_has_house_and_planned_entries():
     assert all(entry.tokens_version == "1.2.0" for entry in registry.list())
 
 
+def test_active_templates_have_files_and_planned_ones_stay_planned():
+    from office.paths import kit_root
+
+    registry = TemplateRegistry.load()
+    for entry in registry.list():
+        path = kit_root() / entry.path
+        if entry.status == "active":
+            assert path.is_file(), f"active template has no file: {entry.id} ({entry.path})"
+        elif entry.status == "planned":
+            with pytest.raises(UsageError, match="planned"):
+                registry.resolve(entry.id, entry.version)
+
+
 def test_template_profile_placeholder():
     profile = TemplateProfile(
         template_id="house-research-deck",

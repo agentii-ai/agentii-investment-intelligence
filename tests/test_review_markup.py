@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import shutil
 import zipfile
 from pathlib import Path
@@ -14,6 +15,7 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Inches
 
 from office import pptx_build, review, xlsx_build
+from office.paths import UsageError
 
 pytestmark = pytest.mark.office
 
@@ -34,7 +36,9 @@ COMMENT_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 COMMENT_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments"
 
 
-def _add_comment(source: Path, destination: Path, text: str, *, empty: bool = False) -> Path:
+def _add_comment(
+    source: Path, destination: Path, text: str, *, empty: bool = False, slide: int = 1
+) -> Path:
     with zipfile.ZipFile(source) as archive:
         members = {name: archive.read(name) for name in archive.namelist()}
     members["ppt/comments/comment1.xml"] = COMMENT_XML.format(text="" if empty else text).encode("utf-8")
@@ -46,7 +50,7 @@ def _add_comment(source: Path, destination: Path, text: str, *, empty: bool = Fa
             'ContentType="application/vnd.openxmlformats-officedocument.presentationml.comments+xml"/></Types>',
         )
         members["[Content_Types].xml"] = content_types.encode("utf-8")
-    rels_name = "ppt/slides/_rels/slide1.xml.rels"
+    rels_name = f"ppt/slides/_rels/slide{slide}.xml.rels"
     rels = members[rels_name].decode("utf-8")
     if COMMENT_REL not in rels:
         rels = rels.replace(
@@ -156,3 +160,129 @@ def test_plain_arrow_is_not_a_markup_but_a_highlight_is(tmp_path):
     names = {markup["shape"] for markup in markups}
     assert "Highlight 1" in names
     assert "Arrow 1" not in names
+
+
+def test_workbook_comment_resolution_is_applied(tmp_path):
+    from office import review
+
+    model = Path(
+        xlsx_build.build_workbook(
+            spec_path=WORKBOOKS / "3-statement.json", out_path=tmp_path / "model.xlsx"
+        )["artifact"]
+    )
+    workbook = openpyxl.load_workbook(model)
+    workbook["Inputs"]["B2"].comment = Comment("Set this to 510.", "Reviewer")
+    workbook.save(model)
+    workbook.close()
+    resolution = tmp_path / "resolution.json"
+    resolution.write_text(
+        json.dumps(
+            {
+                "resolutions": [
+                    {
+                        "comment_id": "Inputs!B2",
+                        "change": {"kind": "cell", "cell": "Inputs!B2", "value": 510},
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    result = review.apply_resolution(model, resolution, tmp_path / "revised.xlsx", approve=True)
+    assert result["applied"] is True
+    assert result["review"]["resolutions"][0]["result"] == "applied"
+    revised = openpyxl.load_workbook(tmp_path / "revised.xlsx")
+    assert revised["Inputs"]["B2"].value == 510
+    revised.close()
+
+
+def test_deck_comment_resolution_is_applied(tmp_path):
+    from office import review
+
+    deck = Path(
+        pptx_build.build_deck(
+            spec_path=PLANS / "pitch-12.json", out_path=tmp_path / "deck.pptx", model_path=MODEL
+        )["artifact"]
+    )
+    commented = _add_comment(deck, tmp_path / "commented.pptx", "Tighten this title.", slide=4)
+    comment_id = review.deck_comments(commented)[0]["id"]
+    resolution = tmp_path / "resolution.json"
+    resolution.write_text(
+        json.dumps(
+            {
+                "resolutions": [
+                    {
+                        "comment_id": comment_id,
+                        "change": {
+                            "kind": "text",
+                            "slide_index": 4,
+                            "shape": "Title 1",
+                            "find": "Revenue compounds",
+                            "replace": "Revenue grows",
+                        },
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    result = review.apply_resolution(commented, resolution, tmp_path / "revised.pptx", approve=True)
+    assert result["applied"] is True
+    assert result["review"]["changed"] >= 1
+    assert Path(tmp_path / "revised.pptx.review.json").is_file()
+
+
+def test_resolution_rejects_an_unknown_comment_id(tmp_path):
+    from office import review
+
+    model = Path(
+        xlsx_build.build_workbook(
+            spec_path=WORKBOOKS / "3-statement.json", out_path=tmp_path / "model.xlsx"
+        )["artifact"]
+    )
+    resolution = tmp_path / "resolution.json"
+    resolution.write_text(
+        json.dumps(
+            {
+                "resolutions": [
+                    {
+                        "comment_id": "Inputs!Z99",
+                        "change": {"kind": "cell", "cell": "Inputs!Z99", "value": 510},
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(UsageError, match="not a native comment"):
+        review.apply_resolution(model, resolution, tmp_path / "revised.xlsx", approve=True)
+
+
+def test_resolution_rejects_a_cell_that_the_comment_does_not_cover(tmp_path):
+    from office import review
+
+    model = Path(
+        xlsx_build.build_workbook(
+            spec_path=WORKBOOKS / "3-statement.json", out_path=tmp_path / "model.xlsx"
+        )["artifact"]
+    )
+    workbook = openpyxl.load_workbook(model)
+    workbook["Inputs"]["B2"].comment = Comment("Set this to 510.", "Reviewer")
+    workbook.save(model)
+    workbook.close()
+    resolution = tmp_path / "resolution.json"
+    resolution.write_text(
+        json.dumps(
+            {
+                "resolutions": [
+                    {
+                        "comment_id": "Inputs!B2",
+                        "change": {"kind": "cell", "cell": "Inputs!B3", "value": 0.1},
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(UsageError, match="but the comment is on Inputs!B2"):
+        review.apply_resolution(model, resolution, tmp_path / "revised.xlsx", approve=True)

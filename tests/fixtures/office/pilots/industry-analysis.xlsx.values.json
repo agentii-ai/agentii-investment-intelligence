@@ -1,6 +1,6 @@
 {
   "model": "industry-analysis.xlsx",
-  "model_hash": "sha256:ca3d28fcd2b386940ce74c00aadb57c1d47a20863e73ba32a096e8163c6216d6",
+  "model_hash": "sha256:279d04474f86acf5df985507516c0d4dce9ed6b932f2d5cbcfe1211cace94157",
   "truncated": false,
   "values": {
     "Cover!A1": "Agentii model",
@@ -18,11 +18,11 @@
     "Cover!A7": "Model kind",
     "Cover!B7": "comps",
     "Cover!A8": "Template",
-    "Cover!B8": "house-comps@1.0.0",
+    "Cover!B8": "vertical-industry-peer@1.0.0",
     "Cover!A9": "Kernel",
     "Cover!B9": "1.0.0",
     "Cover!A10": "Built",
-    "Cover!B10": "2026-11-25T07:12:18Z",
+    "Cover!B10": "2026-11-25T13:37:04Z",
     "Cover!A11": "Construction notes",
     "Cover!B11": "supplied",
     "Cover!A12": "Compliance notice",

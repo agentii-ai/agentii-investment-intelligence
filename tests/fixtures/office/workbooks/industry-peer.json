@@ -8,7 +8,7 @@
   "currency": "USD",
   "units": "usd_millions",
   "template": {
-    "id": "house-comps",
+    "id": "vertical-industry-peer",
     "version": "1.0.0"
   },
   "sheets": [

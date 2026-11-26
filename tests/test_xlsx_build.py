@@ -178,5 +178,5 @@ def test_delivered_workbook_carries_recalculated_values(tmp_path):
     values.close()
     assert missing == []
     delivered = openpyxl.load_workbook(result["artifact"], data_only=True)
-    assert delivered["DCF"]["B2"].value == 100
+    assert delivered["Valuation"]["B2"].value == 100
     delivered.close()

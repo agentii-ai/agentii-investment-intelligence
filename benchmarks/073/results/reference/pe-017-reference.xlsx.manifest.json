@@ -19,8 +19,10 @@
     "id": "house-3statement",
     "version": "1.0.0",
     "profile_version": "1.0.0",
-    "source_hash": "sha256:874c375a65c0ed4eaf897f36c4461fa13cf2011c93eaf3a69a420abd9974421f",
-    "ingested": false
+    "source_hash": "sha256:8b34278d4e385f8aedda3b68d38e5f9847e258e46051a762ee451804a5a17e8f",
+    "ingested": true,
+    "injected_formulas": 0,
+    "skipped_formulas": []
   },
   "tokens": {
     "version": "1.2.0",
@@ -32,11 +34,11 @@
   },
   "source_hashes": [
     "sha256:f08165c180710680cee68dfe2cdb4401c9d8a08bdefce790fc16a3651c942c5a",
-    "sha256:874c375a65c0ed4eaf897f36c4461fa13cf2011c93eaf3a69a420abd9974421f",
+    "sha256:8b34278d4e385f8aedda3b68d38e5f9847e258e46051a762ee451804a5a17e8f",
     "sha256:83ff4a8fd8f466d8162a12356b43adf9c3587e8643cd6f574e395ba6a27168b2"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-25T06:26:23Z",
+  "generated_at": "2026-11-25T13:37:43Z",
   "recalc": {
     "status": "success",
     "total_formulas": 7,
@@ -112,8 +114,8 @@
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:7357cab8a52ffb6b925f0617ae62ef84475d4d4902668e54dd540340b8500678",
-  "model_hash": "sha256:18b3a66bd5080cf1f4fa9bba611199de69396e88d9f904a4f0859469ee18ff0d",
+  "manifest_hash": "sha256:3fcb36c0c1dac0c567a32c1086d22b3f3c04550189f02363ac807d7f8e7aaffd",
+  "model_hash": "sha256:d9645e2fc44f33c03351b2a20bc73134663259a95e886639d4eac179ab30bdf6",
   "as_of_cutoff": "2026-06-30",
   "as_of_gate": {
     "status": "pass",

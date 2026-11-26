@@ -3,7 +3,7 @@
 <p align="center">
   <strong>The financial data layer for AI agents.</strong><br>
   Open-source alternative to FactSet / Daloopa / S&P Global for AI agents.<br>
-  1,146+ US equities with full SEC filing history. 80 skills across 14 verticals. 30 MCP tools.<br>
+  1,146+ US equities with full SEC filing history. 81 skills across 14 verticals. 30 MCP tools.<br>
   One API key. Zero infrastructure. Single entrance: <code>/agentii:skill-name</code>.
 </p>
 
@@ -95,7 +95,7 @@ Expected: structured, citation-backed report with real SEC filing data and click
 
 | Component | Description |
 |-----------|-------------|
-| **Skills** | **80** Claude-type skills across **14 verticals** — trigger-phrase auto-activation + `/agentii:skill-name` single entrance |
+| **Skills** | **81** Claude-type skills across **14 verticals** — trigger-phrase auto-activation + `/agentii:skill-name` single entrance |
 | **Meta-Plugin** | `plugins/agentii-plugin/` — unified install symlinks **70** skills under `/agentii:*` (10 `scenarios` kit skills are installed separately; see [Repository Structure](#repository-structure)) |
 | **Agent Plugin** | `agentii-equity-agent` — managed agent with the `system_v2_7`-ported system prompt, three-layer retrieval protocol, and citation discipline |
 | **MCP Tools** | **30** tools at `mcp.agentii.ai/mcp` — SEC filings, XBRL financials, entity search, earnings calendar, two-tier page outline, real-time quotes, institutional ownership, insider activity |
@@ -114,7 +114,7 @@ Expected: structured, citation-backed report with real SEC filing data and click
 
 ## Skills
 
-**80 skills across 14 verticals.** Each is a `skills/agentii/<name>/SKILL.md` file with YAML frontmatter and markdown methodology — the single canonical artifact across all hosts. Thin `commands/*.md` wrappers ship for explicit `/agentii:skill-name` slash-command invocation.
+**81 skills across 14 verticals.** Each is a `skills/agentii/<name>/SKILL.md` file with YAML frontmatter and markdown methodology — the single canonical artifact across all hosts. Thin `commands/*.md` wrappers ship for explicit `/agentii:skill-name` slash-command invocation.
 
 | Vertical | Skills | What it covers |
 |----------|:---:|----------------|
@@ -149,7 +149,7 @@ Expected: structured, citation-backed report with real SEC filing data and click
 
 All valuation skills support `--mode=scenario` for Bear/Base/Bull probability-weighted analysis.
 
-> **Browse all 80**: the full registry with descriptions, modes and tool allow-lists is [`skill-registry.yaml`](./skill-registry.yaml). Methodology depth lives in per-skill `references/` directories (progressive disclosure) — the SKILL.md body stays lean (~700–900 words) and detail loads on demand. [Full methodology →](./contracts/skill-methodology-template.md)
+> **Browse all 81**: the full registry with descriptions, modes and tool allow-lists is [`skill-registry.yaml`](./skill-registry.yaml). Methodology depth lives in per-skill `references/` directories (progressive disclosure) — the SKILL.md body stays lean (~700–900 words) and detail loads on demand. [Full methodology →](./contracts/skill-methodology-template.md)
 
 ---
 
@@ -406,7 +406,7 @@ See [`adapters/`](./adapters/) for per-host configuration files, and [`docs/inst
 agentii-investment-intelligence/
 ├── plugins/
 │   ├── agentii-plugin/                  # Meta-plugin: /agentii:* surface (70 symlinked skills)
-│   ├── vertical-plugins/                # 14 verticals, 80 skills
+│   ├── vertical-plugins/                # 14 verticals, 81 skills
 │   │   ├── equity-research-core/        # 9   company dimensions
 │   │   ├── models-and-pitches/          # 9   models + decks
 │   │   ├── bio-pharm/                   # 15  FDA catalysts, trials
@@ -431,7 +431,7 @@ agentii-investment-intelligence/
 ├── adapters/                            # Per-host MCP config (5 hosts)
 ├── workflows/                           # Enrichment presets (spec 039)
 ├── style.md                             # Package-shipped formatting standard
-├── skill-registry.yaml                  # 80 skills — the registry
+├── skill-registry.yaml                  # 81 skills — the registry
 ├── QUICKSTART.md                        # Step-by-step walkthrough
 ├── README.md, LICENSE, NOTICE, CHANGELOG.md
 └── SKILL.md                             # Root package manifest
@@ -486,12 +486,16 @@ python scripts/office_cli.py deps --json
 python scripts/office_cli.py build-xlsx --spec model.json --out model.xlsx
 python scripts/office_cli.py audit-xlsx --path model.xlsx --json
 python scripts/office_cli.py update-xlsx --path model.xlsx --patch patch.json --out v2.xlsx --approve
+python scripts/office_cli.py revise-xlsx --path model.xlsx --resolution review.json --out v2.xlsx --approve
+python scripts/office_cli.py revise-pptx --path deck.pptx --resolution review.json --out v2.pptx --approve
 python scripts/office_cli.py build-pptx --spec deck.json --out deck.pptx --model model.xlsx
 python scripts/office_cli.py refresh-pptx --path deck.pptx --mapping mapping.json --out v2.pptx --approve
 python scripts/office_cli.py sync-pptx --deck deck.pptx --model model.xlsx --approve
 python scripts/office_cli.py check-pptx --path deck.pptx --comments --render-dir render/
 python scripts/office_cli.py profiles validate --json
 python scripts/office_cli.py benchmark validate --suite suite.json --json
+python scripts/office_cli.py benchmark run --suite suite.json --executor module:function --score --out results/
+python scripts/office_cli.py benchmark evidence --suite suite.json --results results/
 ```
 
 - **Contracts**: `contracts/workbook-spec.schema.json`, `deck-spec.schema.json`,
@@ -506,7 +510,7 @@ python scripts/office_cli.py benchmark validate --suite suite.json --json
   and sector deck, KPI board pack, earnings preview, catalyst tracker).
 - **Benchmark**: 119 workflow-derived tasks (58 PE, 61 IC), 5 synthetic data rooms,
   2 firm templates, task-specific reference answers, deterministic checks + blind rubric.
-  The published representative run covers 11 tasks; see `benchmarks/073/README.md`.
+  The published representative run covers 11 tasks and is a reference-check, not an agent benchmark; SC-024 is `not_run` until a full 119-task agent run exists. See `benchmarks/073/README.md`.
 - **Manifests**: every delivered artifact has `<artifact>.manifest.json` with hashes,
   as-of gate, recalc, render, QC and gate history. A stale hash blocks delivery.
 - **Model→deck handoff**: the delivered workbook carries the recalculated cached values

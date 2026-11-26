@@ -170,6 +170,16 @@ def cmd_audit_xlsx(args) -> dict:
     return {"status": "ok" if result.get("ok") else "gate", "summary": f"{result.get('finding_count', 0)} findings", **result}
 
 
+def cmd_revise(args) -> dict:
+    from office.review import apply_resolution
+
+    path = resolve_workspace_path(args.path, must_exist=True)
+    resolution = resolve_workspace_path(args.resolution, must_exist=True)
+    out_path = resolve_workspace_path(args.out)
+    result = apply_resolution(path, resolution, out_path, approve=args.approve)
+    return {"status": "ok" if result.get("ok") else "gate", "summary": "review revision", **result}
+
+
 def cmd_update_xlsx(args) -> dict:
     path = resolve_workspace_path(args.path, must_exist=True)
     patch_path = resolve_workspace_path(args.patch, must_exist=True)
@@ -256,7 +266,7 @@ def cmd_render(args) -> dict:
 
 
 def cmd_benchmark(args) -> dict:
-    from office.benchmark import runner, score, report
+    from office.benchmark import evidence, runner, score, report
 
     if args.action == "validate":
         return runner.validate_suite(args.suite)
@@ -276,15 +286,23 @@ def cmd_benchmark(args) -> dict:
                 raise UsageError("--executor must be module:function")
             executor = getattr(importlib.import_module(module_name), function_name)
         result = runner.run_suite(
-            suite=args.suite, task=args.task, all_tasks=args.all, out_dir=args.out, executor=executor
+            suite=args.suite,
+            task=args.task,
+            all_tasks=args.all,
+            out_dir=args.out,
+            executor=executor,
+            score_outputs=bool(getattr(args, "score", False)),
         )
         return {"status": "ok" if result.get("ok") else "gate", "summary": "benchmark run", **result}
     if args.action == "score":
-        result = score.score_results(args.results, args.out)
+        result = score.score_results(args.results, args.out, suite=getattr(args, "suite", None))
         return {"status": "ok", **result, "summary": "scorecard"}
     if args.action == "report":
-        result = report.report_results(args.results, args.out)
+        result = report.report_results(args.results, args.out, suite=getattr(args, "suite", None))
         return {"status": "ok", **result, "summary": "benchmark report"}
+    if args.action == "evidence":
+        result = evidence.build(args.suite, args.results)
+        return {"status": "ok", **result, "summary": "benchmark evidence"}
     raise UsageError(f"unknown benchmark action: {args.action}")
 
 
@@ -337,6 +355,20 @@ def build_parser() -> argparse.ArgumentParser:
     audit.add_argument("--out")
     audit.add_argument("--annotated")
     audit.set_defaults(func=cmd_audit_xlsx)
+
+    revise_xlsx = add("revise-xlsx", "apply an explicit review-comment resolution to a workbook")
+    revise_xlsx.add_argument("--path", required=True)
+    revise_xlsx.add_argument("--resolution", required=True)
+    revise_xlsx.add_argument("--out", required=True)
+    revise_xlsx.add_argument("--approve", action="store_true")
+    revise_xlsx.set_defaults(func=cmd_revise)
+
+    revise_pptx = add("revise-pptx", "apply an explicit review-comment resolution to a deck")
+    revise_pptx.add_argument("--path", required=True)
+    revise_pptx.add_argument("--resolution", required=True)
+    revise_pptx.add_argument("--out", required=True)
+    revise_pptx.add_argument("--approve", action="store_true")
+    revise_pptx.set_defaults(func=cmd_revise)
 
     update = add("update-xlsx", "edit a workbook with a checkpoint")
     update.add_argument("--path", required=True)
@@ -412,19 +444,27 @@ def build_parser() -> argparse.ArgumentParser:
     b_run.add_argument("--all", action="store_true")
     b_run.add_argument("--reference", action="store_true", help="run the reference answer through objective checks")
     b_run.add_argument("--executor", help="module:function that executes one task (agent harness)")
+    b_run.add_argument("--score", action="store_true", help="score executor outputs into scorecards")
     b_run.add_argument("--out", default="results")
     b_run.add_argument("--json", action="store_true")
     b_run.set_defaults(func=cmd_benchmark)
     b_score = benchmark_sub.add_parser("score")
     b_score.add_argument("--results", required=True)
     b_score.add_argument("--out", default="scorecard.json")
+    b_score.add_argument("--suite", help="suite.json used to compute coverage and run type")
     b_score.add_argument("--json", action="store_true")
     b_score.set_defaults(func=cmd_benchmark)
     b_report = benchmark_sub.add_parser("report")
     b_report.add_argument("--results", required=True)
     b_report.add_argument("--out", default="report.md")
+    b_report.add_argument("--suite", help="suite.json used to compute coverage and run type")
     b_report.add_argument("--json", action="store_true")
     b_report.set_defaults(func=cmd_benchmark)
+    b_evidence = benchmark_sub.add_parser("evidence", help="regenerate scorecard, report, gate-b and reference-set")
+    b_evidence.add_argument("--suite", default="suite.json")
+    b_evidence.add_argument("--results", required=True)
+    b_evidence.add_argument("--json", action="store_true")
+    b_evidence.set_defaults(func=cmd_benchmark)
 
     route = add("route", "route a deliverable request to 072 or 073")
     route.add_argument("--request", required=True)

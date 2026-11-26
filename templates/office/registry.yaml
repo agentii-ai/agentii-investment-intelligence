@@ -1,6 +1,6 @@
 registry_version: '1.0'
 tokens_version: 1.2.0
-updated_at: '2026-11-23T00:00:00Z'
+updated_at: '2026-11-25T00:00:00Z'
 templates:
 - id: house-3statement
   version: 1.0.0
@@ -147,32 +147,32 @@ templates:
   version: 1.0.0
   kind: xlsx
   owner: agentii
-  vertical: multi
+  vertical: bio-pharm
   tokens_version: 1.2.0
   path: templates/office/models/vertical-bio-pharm-catalyst.xlsx
   gates: *id001
-  status: planned
-  description: Planned bespoke vertical workbook template
+  status: active
+  description: Catalyst and pipeline tracker workbook (Catalysts sheet, coverage check)
 - id: vertical-bi-kpi
   version: 1.0.0
   kind: xlsx
   owner: agentii
-  vertical: multi
+  vertical: business-intelligence
   tokens_version: 1.2.0
   path: templates/office/models/vertical-bi-kpi.xlsx
   gates: *id001
-  status: planned
-  description: Planned bespoke vertical workbook template
+  status: active
+  description: KPI dashboard workbook (KPI sheet, NRR/churn check)
 - id: vertical-industry-peer
   version: 1.0.0
   kind: xlsx
   owner: agentii
-  vertical: multi
+  vertical: industry-analysis
   tokens_version: 1.2.0
   path: templates/office/models/vertical-industry-peer.xlsx
   gates: *id001
-  status: planned
-  description: Planned bespoke vertical workbook template
+  status: active
+  description: Peer multiple workbook (PeerBook sheet, median/range checks)
 - id: vertical-equity-pl
   version: 1.0.0
   kind: xlsx

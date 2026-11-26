@@ -245,6 +245,7 @@ def run_suite(
     out_dir: str | Path = "results",
     executor: Callable[[dict, Path], Iterable[str]] | None = None,
     resume: bool = True,
+    score_outputs: bool = False,
 ) -> dict:
     """Run one task or the whole suite. Requires an executor (the agent harness).
 
@@ -265,7 +266,10 @@ def run_suite(
     if task and not all_tasks:
         task_path = suite_path.parent / task
         run = run_task(task_path, executor=executor, out_dir=out)
-        return {"ok": run.status == "pass", "runs": [run.__dict__]}
+        payload = run.__dict__
+        if score_outputs and run.status == "pass":
+            payload["scorecard"] = _score_run(task_path, run, out)
+        return {"ok": run.status == "pass", "runs": [payload]}
     runs = []
     for task_ref in document["tasks"]:
         task_path = suite_path.parent / task_ref
@@ -285,6 +289,8 @@ def run_suite(
         payload["task_hash"] = current_hash
         payload["as_of_cutoff"] = load_document(task_path).get("as_of_cutoff")
         payload["time_limit_min"] = min(int(load_document(task_path).get("time_limit_min", MAX_MINUTES)), MAX_MINUTES)
+        if score_outputs and run.status == "pass":
+            payload["scorecard"] = _score_run(task_path, run, out)
         done_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         runs.append(payload)
     return {
@@ -292,6 +298,32 @@ def run_suite(
         "runs": runs,
         "completed": sum(1 for run in runs if run["status"] == "pass"),
     }
+
+
+def _score_run(task_path: Path, run: TaskRun, out: Path) -> str:
+    from . import scoring
+
+    task = load_document(task_path)
+    outputs = [
+        str(Path(run.workdir) / item) if not Path(item).is_absolute() else item
+        for item in run.outputs
+    ]
+    review_file = Path(run.workdir) / "review.json"
+    reviewers = None
+    if review_file.is_file():
+        try:
+            payload = json.loads(review_file.read_text(encoding="utf-8"))
+            reviewers = payload.get("reviewer_scores") if isinstance(payload, dict) else None
+        except json.JSONDecodeError:
+            reviewers = None
+    result = scoring.score_task(
+        task,
+        outputs,
+        out_dir=out,
+        metrics_path=Path(run.workdir) / "metrics.json",
+        reviewer_scores=reviewers,
+    )
+    return result["scorecard"]
 
 
 def run_references(
@@ -363,11 +395,6 @@ def _deck_plan(task: Mapping) -> str:
     return "pitch-12.json"
 
 
-def _gate_check(gates: Mapping, gate_id: str) -> dict:
-    status = gates.get(gate_id, "not_run")
-    return {"id": gate_id, "status": status, "evidence": f"deck gate {gate_id}={status}"}
-
-
 def run_reference(suite_path: str | Path, task_id: str, out_dir: str | Path) -> dict:
     """Run one reference answer through the deterministic checks.
 
@@ -398,11 +425,6 @@ def run_reference(suite_path: str | Path, task_id: str, out_dir: str | Path) -> 
     artifacts: list[str] = []
     fixtures_used: list[str] = []
 
-    def _suffixed(entries: Sequence[Mapping], suffix: str) -> list[dict]:
-        if not both:
-            return [dict(entry) for entry in entries]
-        return [{**entry, "id": f"{entry['id']}-{suffix}"} for entry in entries]
-
     if "xlsx" in deliverables:
         fixture = _workbook_fixture(task)
         workbook = out / f"{task_id}-reference.xlsx"
@@ -415,20 +437,15 @@ def run_reference(suite_path: str | Path, task_id: str, out_dir: str | Path) -> 
         )
         manifest = mf.load_manifest(workbook)
         audit = xlsx_audit.audit_workbook(workbook)
-        chart_check = (
-            ck.check_native_chart(workbook)
-            if task.get("native_chart")
-            else ck.CheckResult("native-charts", "pass", "not required for this task")
-        )
-        checks += _suffixed(
-            [
-                ck.check_openable(workbook, "xlsx").to_dict(),
-                ck.check_no_formula_errors(result["recalc"]).to_dict(),
-                ck.check_checks_tie(manifest).to_dict(),
-                ck.check_all_formulas(audit).to_dict(),
-                ck.check_as_of(manifest).to_dict(),
-                chart_check.to_dict(),
-            ],
+        checks += ck.suffixed(
+            ck.workbook_checklist(
+                workbook,
+                audit=audit,
+                recalc=result["recalc"],
+                manifest=manifest,
+                native_chart=bool(task.get("native_chart")),
+            ),
+            both,
             "xlsx",
         )
         artifacts.append(str(workbook))
@@ -451,24 +468,14 @@ def run_reference(suite_path: str | Path, task_id: str, out_dir: str | Path) -> 
         deck_as_of = str(plan_doc.get("as_of_cutoff") or plan_doc.get("as_of_date") or "")
         cutoff = str(task.get("as_of_cutoff") or "")
         as_of_ok = not cutoff or not deck_as_of or deck_as_of <= cutoff
-        chart_check = (
-            ck.check_native_chart(deck)
-            if task.get("native_chart")
-            else ck.CheckResult("native-charts", "pass", "not required for this task")
-        )
-        checks += _suffixed(
-            [
-                {"id": "as-of-respected", "status": "pass" if as_of_ok else "fail",
-                 "evidence": f"deck spec as_of {deck_as_of or 'not declared'} <= task cutoff {cutoff or 'not declared'}"},
-                ck.check_openable(deck, "pptx").to_dict(),
-                _gate_check(gates, "structure"),
-                _gate_check(gates, "deck-argument"),
-                _gate_check(gates, "source"),
-                _gate_check(gates, "design-conformance"),
-                _gate_check(gates, "number-consistency"),
-                _gate_check(gates, "traceability"),
-                chart_check.to_dict(),
-            ],
+        checks += ck.suffixed(
+            ck.deck_checklist(
+                deck,
+                gates=gates,
+                as_of=as_of_ok,
+                native_chart=bool(task.get("native_chart")),
+            ),
+            both,
             "pptx",
         )
         artifacts.append(str(deck))
@@ -477,6 +484,7 @@ def run_reference(suite_path: str | Path, task_id: str, out_dir: str | Path) -> 
     failed = [check["id"] for check in checks if check["status"] != "pass"]
     scorecard = {
         "task_id": task_id,
+        "run_type": "reference_only",
         "deterministic_checks": checks,
         "reviewer_scores": [],
         "total": 100.0 if not failed else 0.0,

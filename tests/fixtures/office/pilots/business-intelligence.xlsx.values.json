@@ -1,6 +1,6 @@
 {
   "model": "business-intelligence.xlsx",
-  "model_hash": "sha256:56a18a7238e884b854b7211a6d275225c90da9023d4ba0e54aa4d4ee48b30983",
+  "model_hash": "sha256:947302826230644071a7ad8ffcaaf6cca69a3ac507714bb362086f7f65d6e9f4",
   "truncated": false,
   "values": {
     "Cover!A1": "Agentii model",
@@ -18,11 +18,11 @@
     "Cover!A7": "Model kind",
     "Cover!B7": "scenario-sensitivity",
     "Cover!A8": "Template",
-    "Cover!B8": "house-scenario@1.0.0",
+    "Cover!B8": "vertical-bi-kpi@1.0.0",
     "Cover!A9": "Kernel",
     "Cover!B9": "1.0.0",
     "Cover!A10": "Built",
-    "Cover!B10": "2026-11-25T07:12:19Z",
+    "Cover!B10": "2026-11-25T13:37:05Z",
     "Cover!A11": "Construction notes",
     "Cover!B11": "supplied",
     "Cover!A12": "Compliance notice",

@@ -1,0 +1,35 @@
+{
+  "gate": "O-parity",
+  "spec": "tests/fixtures/office/slide-plans/pitch-12.json",
+  "model": "tests/fixtures/office/workbooks/deck-model.xlsx",
+  "threshold": 0.9,
+  "status": "rendered",
+  "reason": null,
+  "spec_hash": "sha256:657c414694a5894e3b7f85699abdf579a7b95b15fed6c6c55073b6287c0fc97a",
+  "deck_hash": "sha256:bffd5cc0c394a9c7db667ae99c49440be5027248528eac06ec28510b040bea59",
+  "template": "house-pitch-deck",
+  "tokens_version": "1.2.0",
+  "slide_count": 12,
+  "comparison": {
+    "ok": true,
+    "median": 0.9153,
+    "slides": 12,
+    "threshold": 0.9,
+    "scores": [
+      0.981,
+      0.9092,
+      0.9505,
+      0.8659,
+      0.8556,
+      0.9562,
+      0.8625,
+      0.8894,
+      0.9537,
+      0.8634,
+      0.9213,
+      0.9234
+    ],
+    "issues": []
+  },
+  "ok": true
+}

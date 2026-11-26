@@ -5,6 +5,8 @@
   "reference_tasks": 11,
   "selection": "Representative set: one PE task per workbook workflow (3-statement, DCF, LBO, trading comps, comps refresh, IC memo, extraction), one chart-bearing PE task, one dual-deliverable PE task, and two IC deck tasks.",
   "task_ids": [
+    "ic-001",
+    "ic-006",
     "pe-001",
     "pe-002",
     "pe-003",
@@ -13,13 +15,14 @@
     "pe-006",
     "pe-008",
     "pe-017",
-    "pe-041",
-    "ic-001",
-    "ic-006"
+    "pe-041"
   ],
   "caveats": [
     "Each deliverable is built by the Office kernel from the workflow fixture or deck plan that matches the task; the run validates the deterministic checks, not agent reasoning.",
     "Task-specific reference answers live in benchmarks/073/answers/<task>.md and are reviewed by humans, not scored by the runner.",
-    "Scores are 100 because the reference is kit-built and every objective check is satisfiable; an agent run must be recorded separately."
-  ]
+    "SC-024 is not_run until a full 119-task agent run is scored with the task rubric; the reference score is not an agent benchmark score."
+  ],
+  "run_type": "reference-only",
+  "coverage": "11/119",
+  "sc024": "not_run"
 }

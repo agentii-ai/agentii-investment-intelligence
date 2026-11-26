@@ -23,11 +23,17 @@ templates. The suite tests editable XLSX and native PPTX deliverables, not chat 
 .venv/bin/python scripts/office_cli.py benchmark run --suite benchmarks/073/suite.json \
   --reference --task pe-001 --out .office/bench --json
 .venv/bin/python scripts/office_cli.py benchmark score --results .office/bench \
-  --out .office/bench/scorecard.json --json
+  --suite benchmarks/073/suite.json --out .office/bench/scorecard.json --json
 ```
 
 Use a scratch output (`.office/` is gitignored). Writing to `benchmarks/073/results/`
 would overwrite the published evidence.
+
+An agent run adds `--score`: the runner writes deterministic checks, reviewer-weighted totals,
+cost, cache-hit rate and turns into `<task>.scorecard.json`. Every scorecard carries
+`run_type`; the aggregate derives `coverage` (scored tasks vs the suite) and `sc024` from the
+cards, so a reference run cannot be published as an agent benchmark. The published 11-task
+run is `run_type: reference_only`, `coverage: 11/119`, SC-024 `not_run`.
 
 The kit chooses the fixture by the task's `workflow_source` (3-statement, DCF, LBO, comps,
 statement-export, scenario) and the deck plan by its deliverable class (pitch, industry,
@@ -60,12 +66,14 @@ task's `as_of_cutoff` fails the task without running it.
 ## Scoring
 
 ```bash
-.venv/bin/python scripts/office_cli.py benchmark score \
-  --results benchmarks/073/results --out benchmarks/073/results/scorecard.json --json
-.venv/bin/python scripts/office_cli.py benchmark report \
-  --results benchmarks/073/results --out benchmarks/073/results/report.md --json
+.venv/bin/python scripts/office_cli.py benchmark evidence \
+  --suite benchmarks/073/suite.json --results benchmarks/073/results --json
 ```
 
-The aggregate reports PE/IC category scores, cost, cache hit rate, turns, failures and
-caveats. `results/reference-set.json` records which 11 of the 119 tasks were run as the
-published representative reference and why; the full agent run must be recorded separately.
+`benchmark evidence` regenerates `scorecard.json`, `report.md`, `gate-b.json` and
+`reference-set.json` from the suite and the scorecards, including `run_type`, coverage
+(`tasks_scored` / `suite_tasks` / percent) and `sc024`. `benchmark score|report` accept the
+same `--suite` if a single artifact is needed. The aggregate reports PE/IC category scores,
+cost, cache hit rate, turns, failures and caveats. `results/reference-set.json` records which
+11 of the 119 tasks were run as the published representative reference and why; the full
+agent run must be recorded separately.

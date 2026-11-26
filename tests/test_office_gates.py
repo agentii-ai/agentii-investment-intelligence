@@ -151,16 +151,16 @@ def test_checks_tie_fails_on_false_critical():
     assert any("bs" in finding for finding in result.findings)
 
 
-def test_deck_argument_rejects_label_title_and_missing_disclaimer():
-    spec = {
-        "slides": [
-            {"id": "s1", "kind": "content", "action_title": "Revenue", "body": [{"type": "bullets"}]},
-        ]
-    }
-    result = gates.gate_deck_argument(spec)
-    findings = " ".join(result.findings)
-    assert "last slide is not the disclaimer" in findings
-    assert "no trace" in findings
+def test_deck_argument_rejects_label_title_and_missing_notes():
+    from office import pptx_check
+
+    slides = [
+        {"index": 1, "title": "Cover", "texts": [], "notes": "Talk", "tables": 0, "charts": 0, "pictures": 0, "footer": ""},
+        {"index": 2, "title": "Revenue", "texts": ["Revenue"], "notes": "", "tables": 1, "charts": 0, "pictures": 0, "footer": "Source: model"},
+    ]
+    findings = " ".join(pptx_check.argument_issues(slides))
+    assert "label title" in findings
+    assert "speaker notes" in findings
 
 
 def test_require_pass_raises_gate_error():

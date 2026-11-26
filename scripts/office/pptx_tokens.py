@@ -133,6 +133,7 @@ def validate_usage(tokens: Mapping, *, fonts: list[str], colors: list[str], size
         if value.upper().lstrip("#") not in allowed_colors:
             issues.append(f"design-conformance: undeclared colour {value}")
     declared_sizes = set(tokens["deck"]["roles"].values()) | {tokens["deck"]["title_pt"], tokens["deck"]["body_pt"], tokens["deck"]["label_pt"]}
+    declared_sizes |= {value for value in (tokens.get("type_scale") or {}).values() if isinstance(value, (int, float))}
     scale = float(tokens["pptx"]["scale"])
     declared_sizes |= {round(value * scale, 2) for value in declared_sizes}
     allowed = {round(float(value), 1) for value in declared_sizes}

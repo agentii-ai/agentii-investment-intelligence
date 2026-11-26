@@ -4,7 +4,7 @@
 
 - Model: dcf for SMPL as of 2026-06-30
 - Workbook: pe-002-reference.xlsx
-- Sheets: Cover, Inputs, DCF, Charts, Dashboard, Checks, Sources, Audit
+- Sheets: Cover, Inputs, Valuation, Charts, Dashboard, Checks, Sources, Audit
 
 ## Checks run
 

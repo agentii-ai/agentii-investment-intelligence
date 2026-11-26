@@ -24,5 +24,27 @@ checks:
 - Peer count >= 3
 - Currency and date aligned
 source_note_convention: Each peer row carries ticker, as-of date and market-data source
-wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet values use named ranges; every
-  method change bumps the template version.
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet
+  values use named ranges; every method change bumps the template version.
+core_formula_cells:
+- cell_ref: Multiples!$B$2
+  formula: =Inputs!$B$3
+  category: comp_multiple
+- cell_ref: Multiples!$B$3
+  formula: =Inputs!$B$4
+  category: comp_multiple
+- cell_ref: Multiples!$B$4
+  formula: =MEDIAN(Multiples!$B$2:Multiples!$B$3)
+  category: ratio
+- cell_ref: Multiples!$B$5
+  formula: =Multiples!$B$4*Inputs!$B$2
+  category: subtotal
+core_checks:
+- id: range
+  label: Median inside peer range
+  formula: =AND(Multiples!$B$4>=Multiples!$B$2,Multiples!$B$4<=Multiples!$B$3)
+  severity: critical
+core_named_ranges:
+  ebitda: Inputs!$B$2
+  pa: Inputs!$B$3
+  pb: Inputs!$B$4

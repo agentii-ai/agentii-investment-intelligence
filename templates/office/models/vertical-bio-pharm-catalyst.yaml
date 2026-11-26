@@ -1,0 +1,46 @@
+id: vertical-bio-pharm-catalyst
+version: 1.0.0
+kind: xlsx
+tokens_version: 1.2.0
+sheets:
+- Cover
+- Inputs
+- Catalysts
+- Charts
+- Checks
+- Sources
+- Audit
+sections:
+- cover
+- inputs
+- statement
+- chart
+- checks
+- sources
+- audit
+core_formula_cells:
+- cell_ref: Catalysts!$B$2
+  formula: =Inputs!$B$2
+  category: label
+- cell_ref: Catalysts!$B$3
+  formula: =Inputs!$B$3
+  category: label
+- cell_ref: Catalysts!$B$4
+  formula: =Catalysts!$B$2+Catalysts!$B$3
+  category: subtotal
+- cell_ref: Catalysts!$B$5
+  formula: =Inputs!$B$4
+  category: label
+core_checks:
+- id: coverage
+  label: At least one catalyst and three assets
+  formula: =AND(Catalysts!$B$4>=1,Catalysts!$B$5>=3)
+  severity: critical
+core_named_ranges:
+  q3_readouts: Inputs!$B$2
+  q4_filings: Inputs!$B$3
+  assets: Inputs!$B$4
+source_note_convention: Every historical input carries source id + page/cell; every
+  assumption carries owner + rationale
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet
+  values use named ranges; every method change bumps the template version.

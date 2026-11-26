@@ -8,7 +8,7 @@
   "currency": "USD",
   "units": "usd_millions",
   "template": {
-    "id": "house-scenario",
+    "id": "vertical-bi-kpi",
     "version": "1.0.0"
   },
   "sheets": [

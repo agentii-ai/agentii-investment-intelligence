@@ -1,6 +1,6 @@
 {
   "model": "pe-001-reference.xlsx",
-  "model_hash": "sha256:f74067271e71cd75b9230c87c9b673737def5d706ee5f096a90220a737481ed0",
+  "model_hash": "sha256:70ab5daaadadc35875232bc11df1b85653f398a3d2b09ba7ffc33ea63cac8855",
   "truncated": false,
   "values": {
     "Cover!A1": "Agentii model",
@@ -22,7 +22,7 @@
     "Cover!A9": "Kernel",
     "Cover!B9": "1.0.0",
     "Cover!A10": "Built",
-    "Cover!B10": "2026-11-25T06:26:12Z",
+    "Cover!B10": "2026-11-25T13:37:28Z",
     "Cover!A11": "Construction notes",
     "Cover!B11": "supplied",
     "Cover!A12": "Compliance notice",

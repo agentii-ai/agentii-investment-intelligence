@@ -12,31 +12,33 @@
   },
   "spec": {
     "version": "2.0",
-    "hash": "sha256:dd4716bcad5eefbcf9792d115cd04654630677651deabd9829abbd2ee67f2217",
+    "hash": "sha256:4eee500b234681959656668844ef5aa6a46995a2d62f217e15ab5230db4e1afa",
     "model_kind": "comps"
   },
   "template": {
-    "id": "house-comps",
+    "id": "vertical-industry-peer",
     "version": "1.0.0",
     "profile_version": "1.0.0",
-    "source_hash": "sha256:b95066b262e723b4d7cfb1db6b21ea8fa11ce8842c5235ec2ab56df9cc70b06c",
-    "ingested": false
+    "source_hash": "sha256:00719ccafb0f4bb5443719c31d64d34ffcdb15f89230f14a51c47c08a7242680",
+    "ingested": true,
+    "injected_formulas": 0,
+    "skipped_formulas": []
   },
   "tokens": {
     "version": "1.2.0",
     "hash": "sha256:7a8689b05870583079ef629f40d891a6d9977741a5d83fbe3cdbeb74e51e62cd"
   },
   "profile": {
-    "id": "models-and-pitches",
+    "id": "industry-analysis",
     "version": "1.0.0"
   },
   "source_hashes": [
-    "sha256:dd4716bcad5eefbcf9792d115cd04654630677651deabd9829abbd2ee67f2217",
-    "sha256:b95066b262e723b4d7cfb1db6b21ea8fa11ce8842c5235ec2ab56df9cc70b06c",
-    "sha256:83ff4a8fd8f466d8162a12356b43adf9c3587e8643cd6f574e395ba6a27168b2"
+    "sha256:4eee500b234681959656668844ef5aa6a46995a2d62f217e15ab5230db4e1afa",
+    "sha256:00719ccafb0f4bb5443719c31d64d34ffcdb15f89230f14a51c47c08a7242680",
+    "sha256:0517e09aab6675bacf2f694c573f5511a88c7f3aa6f53fcfdc1e0dcc51e7ab54"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-25T07:12:19Z",
+  "generated_at": "2026-11-25T13:37:05Z",
   "recalc": {
     "status": "success",
     "total_formulas": 8,
@@ -112,8 +114,8 @@
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:54d6f0d784229a90db8095a1cd2589d5e189978399dc67ca1338b3688b09dc32",
-  "model_hash": "sha256:ca3d28fcd2b386940ce74c00aadb57c1d47a20863e73ba32a096e8163c6216d6",
+  "manifest_hash": "sha256:62fb06b13c528d2aea4221446128edbef2374b2672c7953cf6469babecee1cf5",
+  "model_hash": "sha256:279d04474f86acf5df985507516c0d4dce9ed6b932f2d5cbcfe1211cace94157",
   "as_of_cutoff": "2026-06-30",
   "as_of_gate": {
     "status": "pass",

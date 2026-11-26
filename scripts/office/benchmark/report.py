@@ -13,11 +13,26 @@ def _load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _coverage_line(coverage: dict | None) -> str:
+    coverage = coverage or {}
+    scored = coverage.get("tasks_scored")
+    declared = coverage.get("suite_tasks")
+    percent = coverage.get("percent")
+    if scored is None:
+        return "unknown"
+    if declared is None:
+        return f"{scored} tasks scored (suite size not declared)"
+    return f"{scored} / {declared} tasks ({percent}%)"
+
+
 def render_report(aggregate: dict, scorecards: list[dict]) -> str:
     lines = [
         "# 073 Office benchmark report",
         "",
         f"- Suite version: {aggregate.get('suite_version')}",
+        f"- Run type: {aggregate.get('run_type', 'unknown')}",
+        f"- Coverage: {_coverage_line(aggregate.get('coverage'))}",
+        f"- SC-024: {aggregate.get('sc024', 'not_run')}",
         f"- Tasks run: {aggregate.get('tasks_run')}",
         f"- Score: {aggregate.get('score')} / 100",
         f"- Cost: ${aggregate.get('cost', 0):.4f}",
@@ -50,7 +65,7 @@ def render_report(aggregate: dict, scorecards: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def report_results(results_dir: str | Path, out: str | Path) -> dict:
+def report_results(results_dir: str | Path, out: str | Path, *, suite: str | Path | None = None) -> dict:
     directory = Path(results_dir)
     aggregate_path = directory / "scorecard.json"
     if not aggregate_path.is_file():
@@ -61,6 +76,16 @@ def report_results(results_dir: str | Path, out: str | Path) -> dict:
         if path.name == "scorecard.json":
             continue
         cards.append(_load(path))
+    if suite is not None:
+        from . import score
+
+        suite_tasks, suite_version = score.suite_coverage(suite)
+        aggregate = score.aggregate(
+            cards,
+            suite_version=suite_version or aggregate.get("suite_version", "1.0.0"),
+            suite_tasks=suite_tasks,
+        )
     destination = Path(out)
+    destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(render_report(aggregate, cards), encoding="utf-8")
-    return {"report": str(destination), "tasks": len(cards)}
+    return {"report": str(destination), "tasks": len(cards), "aggregate": aggregate}

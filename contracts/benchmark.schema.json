@@ -248,6 +248,13 @@
         "task_id": {
           "type": "string"
         },
+        "run_type": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "reference_only"
+          ]
+        },
         "deterministic_checks": {
           "type": "array",
           "items": {
@@ -357,6 +364,51 @@
       "properties": {
         "suite_version": {
           "type": "string"
+        },
+        "run_type": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "reference_only",
+            "mixed"
+          ]
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tasks_scored",
+            "suite_tasks",
+            "percent"
+          ],
+          "properties": {
+            "tasks_scored": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "suite_tasks": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "percent": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "sc024": {
+          "type": "string",
+          "enum": [
+            "measured",
+            "not_run"
+          ]
         },
         "tasks_run": {
           "type": "integer",

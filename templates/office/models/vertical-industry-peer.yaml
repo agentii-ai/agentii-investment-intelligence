@@ -1,0 +1,46 @@
+id: vertical-industry-peer
+version: 1.0.0
+kind: xlsx
+tokens_version: 1.2.0
+sheets:
+- Cover
+- Inputs
+- PeerBook
+- Charts
+- Checks
+- Sources
+- Audit
+sections:
+- cover
+- inputs
+- calculation
+- chart
+- checks
+- sources
+- audit
+core_formula_cells:
+- cell_ref: PeerBook!$B$2
+  formula: =Inputs!$B$2
+  category: comp_multiple
+- cell_ref: PeerBook!$B$3
+  formula: =Inputs!$B$3
+  category: comp_multiple
+- cell_ref: PeerBook!$B$4
+  formula: =MEDIAN(PeerBook!$B$2:PeerBook!$B$3)
+  category: ratio
+- cell_ref: PeerBook!$B$5
+  formula: =COUNT(PeerBook!$B$2:PeerBook!$B$3)
+  category: ratio
+core_checks:
+- id: range
+  label: Median inside peer range
+  formula: =AND(PeerBook!$B$4>=MIN(PeerBook!$B$2:PeerBook!$B$3),PeerBook!$B$4<=MAX(PeerBook!$B$2:PeerBook!$B$3))
+  severity: critical
+core_named_ranges:
+  peer_a: Inputs!$B$2
+  peer_b: Inputs!$B$3
+  peer_c: Inputs!$B$4
+source_note_convention: Every historical input carries source id + page/cell; every
+  assumption carries owner + rationale
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet
+  values use named ranges; every method change bumps the template version.

@@ -19,8 +19,9 @@
     "id": "house-pitch-deck",
     "version": "1.0.0",
     "profile_version": "1.0.0",
-    "source_hash": "sha256:90ad897904a68a5af6212fa060004135939cddb6b73eb3bdefa1ddb56d6e347b",
-    "ingested": false
+    "source_hash": "sha256:63b5b30ac59d2d9b2b91a49431ca5561b5fedfd247d9e15b9d5013bc43e67f6d",
+    "profile_hash": "sha256:d9b3d6fdd48c19d38b26c58f5539338d4699aeb9aef6675b063e3dedb9b85213",
+    "ingested": true
   },
   "tokens": {
     "version": "1.2.0",
@@ -36,7 +37,7 @@
     "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-25T06:21:43Z",
+  "generated_at": "2026-11-25T13:37:14Z",
   "recalc": {
     "status": "not_run",
     "total_formulas": 0,
@@ -45,20 +46,20 @@
   },
   "render": {
     "status": "rendered",
-    "pdf": "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck.pdf",
+    "pdf": "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck.pdf",
     "pngs": [
-      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-01.png",
-      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-02.png",
-      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-03.png",
-      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-04.png",
-      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-05.png",
-      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-06.png",
-      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-07.png",
-      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-08.png",
-      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-09.png",
-      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-10.png",
-      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-11.png",
-      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-12.png"
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-01.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-02.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-03.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-04.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-05.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-06.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-07.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-08.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-09.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-10.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-11.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-12.png"
     ]
   },
   "qc": {
@@ -122,8 +123,8 @@
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:c4e450a540387f5c1ae6ce1766d86729d65b3ee89f33a2a8c0c3d709255a55b4",
+  "manifest_hash": "sha256:ab87b9942ce227d6202ba303e73d7a0af6b623806ae2ab0924515d088829a6a2",
   "model_hash": "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd",
-  "deck_hash": "sha256:ec92098430464b7844302ba6081275e10d76e017830dd09dbacc62661a0a8d39",
+  "deck_hash": "sha256:e985eabf9b405c88bfcaefdd02525f9a1c2154e866fbe165124a40cdb1985419",
   "as_of_cutoff": "2026-06-30"
 }

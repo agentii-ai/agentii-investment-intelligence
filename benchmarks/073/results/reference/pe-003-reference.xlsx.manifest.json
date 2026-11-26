@@ -12,15 +12,17 @@
   },
   "spec": {
     "version": "2.0",
-    "hash": "sha256:ba7e10a484d00d1933d49c8470a894c2b53b92f1c404a45d2ba6b733e9faf092",
+    "hash": "sha256:4ba5de8b2315ff32a3cb702ccbdb6decfebf348e799e9547c6b993ee40d20807",
     "model_kind": "lbo"
   },
   "template": {
     "id": "house-lbo",
     "version": "1.0.0",
     "profile_version": "1.0.0",
-    "source_hash": "sha256:7dff95643a07086b8b488d02f99e232680c9486750eccaeb77b2fe3e4de8c3d3",
-    "ingested": false
+    "source_hash": "sha256:2633cedd4fc3a659053f57b154dc98edb7ef3c0c62c982986882ba45eefb514d",
+    "ingested": true,
+    "injected_formulas": 0,
+    "skipped_formulas": []
   },
   "tokens": {
     "version": "1.2.0",
@@ -31,12 +33,12 @@
     "version": "1.0.0"
   },
   "source_hashes": [
-    "sha256:ba7e10a484d00d1933d49c8470a894c2b53b92f1c404a45d2ba6b733e9faf092",
-    "sha256:7dff95643a07086b8b488d02f99e232680c9486750eccaeb77b2fe3e4de8c3d3",
+    "sha256:4ba5de8b2315ff32a3cb702ccbdb6decfebf348e799e9547c6b993ee40d20807",
+    "sha256:2633cedd4fc3a659053f57b154dc98edb7ef3c0c62c982986882ba45eefb514d",
     "sha256:83ff4a8fd8f466d8162a12356b43adf9c3587e8643cd6f574e395ba6a27168b2"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-25T06:26:16Z",
+  "generated_at": "2026-11-25T13:37:33Z",
   "recalc": {
     "status": "success",
     "total_formulas": 8,
@@ -112,8 +114,8 @@
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:2f8e34832b12cf28c383ec52273e8f4065430cc1f54032f1bc088390d5b67754",
-  "model_hash": "sha256:4765214383001449dee5de75b3418f5461d121396f4a79287a0c368d9cc2c18c",
+  "manifest_hash": "sha256:9399f323d0c95f7ce1945b9e194ea0c99a4aef715c4bc345aa129e977760a019",
+  "model_hash": "sha256:a5818edd1132fc6063976c38990fae1e56856dac70fd9d7a0602b00ed16ab08a",
   "as_of_cutoff": "2026-06-30",
   "as_of_gate": {
     "status": "pass",

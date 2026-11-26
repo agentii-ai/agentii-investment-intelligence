@@ -13,9 +13,17 @@ from pptx import Presentation
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 
-from . import KERNEL_VERSION, manifest as mf, model_values, office_gates as og, pptx_check, pptx_objects, pptx_theme, pptx_tokens
+from . import KERNEL_VERSION, manifest as mf, model_values, office_gates as og, pptx_check, pptx_objects, pptx_theme, pptx_tokens, template_ingest
 from .office_gates import GateResult, GateRunner
-from .paths import GateError, UsageError, contracts_dir, kit_root, quarantine_dir
+from .paths import (
+    GateError,
+    UsageError,
+    contracts_dir,
+    ensure_within,
+    kit_root,
+    quarantine_dir,
+    workspace_root,
+)
 from .render import persist_render, render_artifact
 from .template_registry import TemplateRegistry
 
@@ -85,7 +93,38 @@ def validate_semantics(spec: Mapping) -> None:
                 raise UsageError(f"slide {slide['slide_index']} references unknown binding {binding}")
 
 
-def _resolve_template(spec: Mapping, template_ref: str | None, warnings: list[str]):
+def _resolve_template(
+    spec: Mapping,
+    template_ref: str | None,
+    warnings: list[str],
+    workspace: Path | None = None,
+):
+    if template_ref:
+        candidate = Path(template_ref)
+        if candidate.suffix.lower() in {".pptx", ".potx"}:
+            if candidate.is_absolute():
+                raise UsageError(f"absolute paths are rejected: {template_ref}")
+            root = (workspace or workspace_root()).resolve()
+            candidate = (root / candidate).resolve()
+            ensure_within(candidate, root)
+            if not candidate.is_file():
+                raise UsageError(f"supplied template does not exist: {template_ref}")
+            profile = template_ingest.ingest_pptx(candidate)
+            from .template_registry import TemplateEntry
+
+            warnings.append(f"template path supplied: {candidate.name}; profile extracted")
+            return TemplateEntry(
+                id=f"path-{candidate.stem}",
+                version="1.0.0",
+                kind="pptx",
+                owner="user",
+                vertical="firm",
+                tokens_version=str(spec.get("design_token_version", "1.2.0")),
+                path=str(candidate),
+                gates=[],
+                status="active",
+                description=f"supplied template profile: {len(profile.get('layouts') or [])} layouts",
+            )
     registry = TemplateRegistry.load()
     declared = spec.get("template") or {}
     template_id = declared.get("id", "house-research-deck")
@@ -127,21 +166,50 @@ def _footer_for(spec: Mapping, slide: Mapping) -> str:
     return ""
 
 
-def _fill_title_placeholder(slide, tokens: Mapping, title: str) -> bool:
+def _fill_title_placeholder(
+    slide,
+    tokens: Mapping,
+    title: str,
+    *,
+    color_role: str = "primary_foreground",
+    size_pt: float | None = None,
+) -> bool:
     if slide.shapes.title is None:
         return False
     slide.shapes.title.text = title
+    size = size_pt if size_pt is not None else tokens["deck"]["title_pt"]
     for paragraph in slide.shapes.title.text_frame.paragraphs:
         paragraph.alignment = PP_ALIGN.LEFT
         for run in paragraph.runs:
             run.font.name = pptx_tokens.font_major(tokens)
-            run.font.size = Pt(pptx_tokens.scaled_pt(tokens, tokens["deck"]["title_pt"]))
-            run.font.color.rgb = pptx_tokens.rgb(pptx_tokens.color(tokens, "primary_foreground"))
+            run.font.size = Pt(pptx_tokens.scaled_pt(tokens, size))
+            run.font.color.rgb = pptx_tokens.rgb(pptx_tokens.color(tokens, color_role))
             run.font.bold = True
     return True
 
 
-def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, tokens: Mapping, model_path, warnings, cached_values):
+def _paint_slide(slide, tokens: Mapping, color_role: str) -> None:
+    slide.background.fill.solid()
+    slide.background.fill.fore_color.rgb = pptx_tokens.rgb(pptx_tokens.color(tokens, color_role))
+
+
+def _fill_body_placeholder(slide, tokens: Mapping, message: str) -> bool:
+    """Fill a template body/object placeholder when the template supplies one."""
+    for placeholder in slide.placeholders:
+        if placeholder.placeholder_format.idx == 0:
+            continue
+        if not hasattr(placeholder, "text_frame"):
+            continue
+        placeholder.text_frame.text = message
+        for paragraph in placeholder.text_frame.paragraphs:
+            for run in paragraph.runs:
+                run.font.name = pptx_tokens.font_minor(tokens)
+                run.font.size = Pt(pptx_tokens.scaled_pt(tokens, tokens["deck"]["body_pt"]))
+        return True
+    return False
+
+
+def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, tokens: Mapping, model_path, warnings, cached_values, *, fill_placeholders: bool = False):
     slide = presentation.slides.add_slide(layout)
     kind = slide_spec["kind"]
     total = len(spec["slides"])
@@ -149,8 +217,23 @@ def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, token
     notes_text, note_traces = _notes_for(spec, index)
     traces = list(dict.fromkeys(list(slide_spec.get("trace_refs") or []) + note_traces))
     if kind in {"cover", "executive_summary", "divider", "appendix", "disclaimer"}:
-        _fill_title_placeholder(slide, tokens, slide_spec["title"])
+        _fill_title_placeholder(
+            slide,
+            tokens,
+            slide_spec["title"],
+            color_role=(
+                "accent_foreground"
+                if kind == "cover"
+                else ("accent" if kind == "divider" else "primary_foreground")
+            ),
+            size_pt=(
+                tokens["type_scale"]["cover_title_pt"]
+                if kind == "cover"
+                else tokens["deck"]["title_pt"]
+            ),
+        )
     if kind == "cover":
+        _paint_slide(slide, tokens, "accent")
         lede = str(slide_spec.get("message") or "").strip()
         if lede:
             for placeholder in slide.placeholders:
@@ -166,7 +249,7 @@ def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, token
                     for run in paragraph.runs:
                         run.font.name = pptx_tokens.font_major(tokens)
                         run.font.size = Pt(pptx_tokens.scaled_pt(tokens, tokens["type_scale"]["cover_lede_pt"]))
-                        run.font.color.rgb = pptx_tokens.rgb(pptx_tokens.color(tokens, "body_text"))
+                        run.font.color.rgb = pptx_tokens.rgb(pptx_tokens.color(tokens, "accent_foreground"))
                         run.font.bold = False
                 break
         pptx_objects.add_textbox(
@@ -178,22 +261,26 @@ def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, token
             slide, x=0.55, y=5.9, w=9.0, h=0.3,
             text=spec.get("primary_ticker", ""),
             font=pptx_tokens.font_minor(tokens), size_pt=pptx_tokens.role_pt(tokens, "cover_tickers_pt"),
-            color=pptx_tokens.color(tokens, "muted"),
+            color=pptx_tokens.color(tokens, "table_rule"),
         )
         pptx_objects.add_textbox(
             slide, x=0.55, y=6.25, w=9.0, h=0.3,
             text=spec.get("as_of_date", ""),
             font=pptx_tokens.font_minor(tokens), size_pt=pptx_tokens.role_pt(tokens, "cover_dateline_pt"),
-            color=pptx_tokens.color(tokens, "muted"),
+            color=pptx_tokens.color(tokens, "table_rule"),
         )
         pptx_objects.add_textbox(
             slide, x=0.55, y=6.6, w=12.0, h=0.5,
             text=spec.get("subtitle") or "Prepared with the Agentii Office kernel. Editable PowerPoint.",
             font=pptx_tokens.font_major(tokens), size_pt=pptx_tokens.role_pt(tokens, "cover_compliance_pt"),
-            color=pptx_tokens.color(tokens, "muted"),
+            color=pptx_tokens.color(tokens, "muted_on_dark"),
         )
     elif kind == "executive_summary":
-        pptx_objects.add_takeaway(slide, tokens, slide_spec["message"])
+        pptx_objects.add_nav_band(slide, tokens, "Executive summary", spec["title"])
+        if fill_placeholders and _fill_body_placeholder(slide, tokens, slide_spec["message"]):
+            pass
+        else:
+            pptx_objects.add_takeaway(slide, tokens, slide_spec["message"])
         pillars = []
         for section in spec["sections"][:3]:
             pillars.append({"title": section.get("pillar_ref") or section["id"].replace("_", " ").title(),
@@ -201,7 +288,9 @@ def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, token
         pptx_objects.add_pillar_tiles(slide, tokens, pillars)
         pptx_objects.add_page_number(slide, tokens, index, total)
     elif kind == "divider":
+        _paint_slide(slide, tokens, "paper_tint")
         section = _section(spec, slide_spec["section"])
+        pptx_objects.add_nav_band(slide, tokens, section["id"].replace("_", " "), spec["title"])
         number = [item["id"] for item in spec["sections"]].index(section["id"]) + 1
         title_shape = slide.shapes.title
         if title_shape is not None:
@@ -232,10 +321,13 @@ def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, token
             color=pptx_tokens.color(tokens, "body_text"),
         )
     elif kind == "content":
-        pptx_objects.add_nav_band(slide, tokens, slide_spec.get("section", ""))
+        pptx_objects.add_nav_band(slide, tokens, slide_spec.get("section", ""), spec["title"])
         if not _fill_title_placeholder(slide, tokens, slide_spec["title"]):
             pptx_objects.add_title(slide, tokens, slide_spec["title"])
-        pptx_objects.add_takeaway(slide, tokens, slide_spec["message"])
+        if fill_placeholders and _fill_body_placeholder(slide, tokens, slide_spec["message"]):
+            pass
+        else:
+            pptx_objects.add_takeaway(slide, tokens, slide_spec["message"])
         pptx_objects.add_exhibit_label(slide, tokens, slide_spec["exhibit_ref"])
         added = 0
         for table_id in slide_spec.get("table_ids") or []:
@@ -260,7 +352,7 @@ def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, token
         pptx_objects.add_source_footer(slide, tokens, _footer_for(spec, slide_spec))
         pptx_objects.add_page_number(slide, tokens, index, total)
     elif kind == "appendix":
-        pptx_objects.add_nav_band(slide, tokens, "Appendix")
+        pptx_objects.add_nav_band(slide, tokens, "Appendix", spec["title"])
         pptx_objects.add_textbox(
             slide, x=0.55, y=1.9, w=12.2, h=4.6, text=slide_spec["message"],
             font=pptx_tokens.font_major(tokens), size_pt=pptx_tokens.role_pt(tokens, "appendix_body_pt"),
@@ -268,7 +360,7 @@ def _build_slide(presentation, layout, spec: Mapping, slide_spec: Mapping, token
         )
         pptx_objects.add_page_number(slide, tokens, index, total)
     elif kind == "disclaimer":
-        pptx_objects.add_nav_band(slide, tokens, "Important information")
+        pptx_objects.add_nav_band(slide, tokens, "Important information", spec["title"])
         pptx_objects.add_disclaimer(slide, tokens, slide_spec["message"])
         pptx_objects.add_page_number(slide, tokens, index, total)
     pptx_objects.write_notes(slide, tokens, notes_text, traces)
@@ -279,10 +371,15 @@ def _deck_gate_report(spec: Mapping, slides: Sequence) -> list[str]:
     issues = []
     if spec["slides"][-1]["kind"] != "disclaimer":
         issues.append("deck-argument: last slide is not the disclaimer")
+    notes = {note["slide_index"]: note.get("text", "") for note in spec.get("speaker_notes") or []}
     for slide in spec["slides"]:
         if len(slide["title"].split()) > 20 and slide["kind"] == "content":
             issues.append(f"deck-argument: slide {slide['slide_index']} action title exceeds 20 words")
         if slide["kind"] == "content":
+            if pptx_check.is_label_title(slide["title"]):
+                issues.append(f"deck-argument: slide {slide['slide_index']} uses a label title: {slide['title']}")
+            if not str(notes.get(slide["slide_index"], "")).strip():
+                issues.append(f"deck-argument: slide {slide['slide_index']} has no speaker notes")
             if not slide.get("trace_refs"):
                 issues.append(f"traceability: slide {slide['slide_index']} has no trace_refs")
             if not slide.get("source_footer"):
@@ -296,6 +393,7 @@ def build_deck(
     out_path: str | Path,
     template_ref: str | None = None,
     model_path: str | Path | None = None,
+    workspace: Path | None = None,
     render: bool = True,
     overwrite: bool = False,
 ) -> dict:
@@ -312,11 +410,12 @@ def build_deck(
         raise GateError(
             f"token version mismatch: deck declares {spec['design_token_version']}, tokens are {tokens['version']}"
         )
-    template_entry = _resolve_template(spec, template_ref, warnings)
+    template_entry = _resolve_template(spec, template_ref, warnings, workspace)
     cached_values = model_values.load_values(model_path) if model_path is not None else {}
     template_path = kit_root() / template_entry.path
     if not template_path.is_file():
         raise GateError(f"template file missing: {template_entry.path}")
+    template_profile = template_ingest.ingest_pptx(template_path)
     presentation = Presentation(str(template_path))
     theme = pptx_theme.apply_theme(presentation, tokens)
     layouts = pptx_theme.layout_map(presentation)
@@ -327,7 +426,17 @@ def build_deck(
         if slide_spec.get("layout_name") in spec["slide_layouts"]:
             key = slide_spec["layout_name"]
         layout = layouts.get(key) or layouts.get("content")
-        _build_slide(presentation, layout, spec, slide_spec, tokens, model_path, warnings, cached_values)
+        _build_slide(
+            presentation,
+            layout,
+            spec,
+            slide_spec,
+            tokens,
+            model_path,
+            warnings,
+            cached_values,
+            fill_placeholders=template_entry.vertical == "firm",
+        )
 
     run_dir = quarantine_dir() / f"pptx-{uuid.uuid4().hex[:8]}"
     run_dir.mkdir(parents=True)
@@ -338,7 +447,17 @@ def build_deck(
     slide_texts = pptx_check.slide_texts(Presentation(temp_path))
     argument = _deck_gate_report(spec, slide_texts)
     numbers = pptx_check.number_issues(slide_texts)
-    design = pptx_check.design_issues(Presentation(temp_path), tokens) + pptx_check.overflow_issues(Presentation(temp_path))
+    deck_presentation = Presentation(temp_path)
+    design = (
+        pptx_check.design_issues(deck_presentation, tokens)
+        + pptx_check.zone_issues(deck_presentation, spec["title"])
+        + pptx_check.narrative_issues(slide_texts)
+        + pptx_check.contrast_issues(deck_presentation)
+        + pptx_check.typography_issues(deck_presentation)
+        + pptx_check.date_format_issues(slide_texts)
+        + pptx_check.overflow_issues(deck_presentation)
+        + pptx_check.overlap_issues(deck_presentation)
+    )
     traces = pptx_check.trace_issues(slide_texts)
     trace_resolution = None
     if model_path is not None:
@@ -429,7 +548,9 @@ def build_deck(
         deck_type=spec["deck_type"],
         template={"id": template_entry.id, "version": template_entry.version,
                   "profile_version": "1.0.0",
-                  "source_hash": mf.sha256_file(template_path), "ingested": False},
+                  "source_hash": mf.sha256_file(template_path),
+                  "profile_hash": mf.sha256_json(template_profile),
+                  "ingested": True},
         tokens={"version": tokens["version"], "hash": mf.sha256_file(pptx_tokens.token_path(spec.get("theme_mode", "default")))},
         profile=profile,
         source_hashes=source_hashes,

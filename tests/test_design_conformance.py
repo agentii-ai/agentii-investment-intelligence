@@ -48,24 +48,12 @@ def test_undeclared_font_and_colour_fail(tmp_path, deck):
 
 def test_required_zones_exist(deck):
     presentation = Presentation(deck["artifact"])
-    content = [slide for slide in presentation.slides if "/ 12" in " ".join(
-        run.text for shape in slide.shapes if getattr(shape, "has_text_frame", False) and shape.has_text_frame
-        for paragraph in shape.text_frame.paragraphs for run in paragraph.runs
-    )]
-    assert content
-    zones = set()
-    for slide in content:
-        for shape in slide.shapes:
-            if not getattr(shape, "has_text_frame", False) or not shape.has_text_frame:
-                continue
-            text = " ".join(run.text for paragraph in shape.text_frame.paragraphs for run in paragraph.runs)
-            if text.startswith("Source:"):
-                zones.add("source_footer")
-            if "/ 12" in text:
-                zones.add("page_number")
-            if text.isupper() and len(text.split()) <= 3:
-                zones.add("nav_band")
-    assert {"source_footer", "page_number", "nav_band"} <= zones
+    assert pptx_check.zone_issues(presentation, "Sample Co — Investment Case") == []
+    slides = pptx_check.slide_texts(presentation)
+    assert all(
+        "Sample Co — Investment Case" in " ".join(slide["texts"])
+        for slide in slides[1:]
+    )
 
 
 def test_aspect_ratio_and_4_3_scale():

@@ -8,12 +8,15 @@
   "data_rooms": 5,
   "data_room_documents": 500,
   "templates": 2,
-  "reference_checks": 81,
+  "reference_checks": 86,
   "reference_all_pass": true,
   "cost_regression_status": "no_baseline",
   "caveats": [
-    "Representative reference subset: 11/119 tasks \u2014 seven PE workbook workflows plus a chart-bearing task, a dual-deliverable task, and two IC decks.",
-    "Reference is kit-built; agent reasoning is scored separately."
+    "Reference subset: 11/119 tasks; not an agent benchmark.",
+    "SC-024 requires the full task run."
   ],
-  "reference_tasks": 11
+  "reference_tasks": 11,
+  "run_type": "reference_only",
+  "coverage": "11/119",
+  "sc024": "not_run"
 }

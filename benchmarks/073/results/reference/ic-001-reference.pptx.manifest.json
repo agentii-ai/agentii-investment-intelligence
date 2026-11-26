@@ -19,8 +19,9 @@
     "id": "house-pitch-deck",
     "version": "1.0.0",
     "profile_version": "1.0.0",
-    "source_hash": "sha256:90ad897904a68a5af6212fa060004135939cddb6b73eb3bdefa1ddb56d6e347b",
-    "ingested": false
+    "source_hash": "sha256:63b5b30ac59d2d9b2b91a49431ca5561b5fedfd247d9e15b9d5013bc43e67f6d",
+    "profile_hash": "sha256:d9b3d6fdd48c19d38b26c58f5539338d4699aeb9aef6675b063e3dedb9b85213",
+    "ingested": true
   },
   "tokens": {
     "version": "1.2.0",
@@ -36,7 +37,7 @@
     "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-25T06:26:30Z",
+  "generated_at": "2026-11-25T13:37:53Z",
   "recalc": {
     "status": "not_run",
     "total_formulas": 0,
@@ -122,8 +123,8 @@
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:63a2912bb9d887caa84841ef9b3742bb8932a0e79766edff1d96c41dd3f158f6",
+  "manifest_hash": "sha256:b6574865ea34d01bb02ef572173e4f3e82fe8a5e127463973b8d0d838e93de77",
   "model_hash": "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd",
-  "deck_hash": "sha256:3c1ccec2d716d79aa3029d14b47a40d1825d9edbde497f5d62c28de776105094",
+  "deck_hash": "sha256:cdb943ee9a48d11ade30fde341aa680125440c2c72fe99ae1e87bd230ee817c5",
   "as_of_cutoff": "2026-06-30"
 }

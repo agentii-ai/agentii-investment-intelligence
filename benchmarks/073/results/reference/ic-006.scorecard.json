@@ -1,11 +1,7 @@
 {
   "task_id": "ic-006",
+  "run_type": "reference_only",
   "deterministic_checks": [
-    {
-      "id": "as-of-respected",
-      "status": "pass",
-      "evidence": "deck spec as_of 2026-06-30 <= task cutoff 2026-06-30"
-    },
     {
       "id": "opens-without-repair",
       "status": "pass",
@@ -32,6 +28,11 @@
       "evidence": "deck gate design-conformance=pass"
     },
     {
+      "id": "visual-render",
+      "status": "pass",
+      "evidence": "deck gate visual-render=pass"
+    },
+    {
       "id": "number-consistency",
       "status": "pass",
       "evidence": "deck gate number-consistency=pass"
@@ -40,6 +41,11 @@
       "id": "traceability",
       "status": "pass",
       "evidence": "deck gate traceability=pass"
+    },
+    {
+      "id": "as-of-respected",
+      "status": "pass",
+      "evidence": "deck spec cutoff is on or before the task cutoff"
     },
     {
       "id": "native-charts",

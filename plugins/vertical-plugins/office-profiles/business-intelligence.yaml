@@ -22,6 +22,7 @@ output_profile:
   - erp-exports
   - market-data
   templates:
+  - vertical-bi-kpi
   - house-scenario
   - house-ic-deck
   gates:
@@ -41,7 +42,8 @@ output_profile:
   - visual-render
   - number-consistency
   companion_summary: business-intelligence-summary.md
-  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact install command'
+  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact
+    install command'
 office_enabled: true
 migration_checklist:
 - item: 'Pilot: one real business-intelligence task passes its declared gates'
@@ -56,7 +58,7 @@ migration_checklist:
 - item: Companion summary and degraded fallback exercised
   status: done
   evidence: tests/fixtures/office/pilots/business-intelligence.xlsx; tests/fixtures/office/pilots/business-intelligence-deck.pptx
-- item: "Benchmark coverage is kit-wide (spec 073 T167\u2013T181)"
+- item: Benchmark coverage is kit-wide (spec 073 T167–T181)
   status: not_applicable
   evidence: benchmarks/073/suite.json
 updated_at: '2026-11-23T00:00:00Z'

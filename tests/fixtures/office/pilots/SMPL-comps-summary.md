@@ -4,7 +4,7 @@
 
 - Model: comps for SMPL as of 2026-06-30
 - Workbook: quantitative-analysis.xlsx
-- Sheets: Cover, Inputs, Comps, Charts, Checks, Sources, Audit
+- Sheets: Cover, Inputs, Multiples, Charts, Checks, Sources, Audit
 
 ## Checks run
 

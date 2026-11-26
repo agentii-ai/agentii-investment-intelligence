@@ -27,5 +27,33 @@ checks:
 - EV = PV sum + terminal PV
 - Net debt bridge ties
 source_note_convention: Market inputs carry as-of; beta and Rf carry source
-wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet values use named ranges; every
-  method change bumps the template version.
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet
+  values use named ranges; every method change bumps the template version.
+core_formula_cells:
+- cell_ref: Valuation!$B$2
+  formula: =Inputs!$B$2
+  category: projection
+- cell_ref: Valuation!$B$3
+  formula: =Inputs!$B$3
+  category: ratio
+- cell_ref: Valuation!$B$4
+  formula: =1/(1+Valuation!$B$3)
+  category: discount_factor
+- cell_ref: Valuation!$B$5
+  formula: =Valuation!$B$2*Valuation!$B$4
+  category: pv
+- cell_ref: Valuation!$B$6
+  formula: =Valuation!$B$2*(1+Inputs!$B$4)/(Valuation!$B$3-Inputs!$B$4)
+  category: terminal_value
+- cell_ref: Valuation!$B$7
+  formula: =Valuation!$B$5+Valuation!$B$6
+  category: subtotal
+core_checks:
+- id: wacc-gt
+  label: WACC exceeds terminal growth
+  formula: =Valuation!$B$3>Inputs!$B$4
+  severity: critical
+core_named_ranges:
+  FCF_FY2026E: Inputs!$B$2
+  wacc: Inputs!$B$3
+  tg: Inputs!$B$4

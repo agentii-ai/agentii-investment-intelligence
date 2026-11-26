@@ -1,7 +1,7 @@
 {
-  "spec": "tests/fixtures/office/slide-plans/equity-research-core.json",
+  "spec": "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/slide-plans/equity-research-core.json",
   "template": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/office/decks/house-research-deck.pptx",
   "tokens": "/Users/frank/A/agenzym/agentii-investment-intelligence/templates/design-tokens.json",
   "profile": "/Users/frank/A/agenzym/agentii-investment-intelligence/plugins/vertical-plugins/office-profiles/equity-research-core.yaml",
-  "model": "tests/fixtures/office/workbooks/deck-model.xlsx"
+  "model": "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/workbooks/deck-model.xlsx"
 }

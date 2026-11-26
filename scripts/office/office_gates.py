@@ -346,32 +346,6 @@ def gate_template(template_entry: Mapping | None, spec: Mapping | None = None) -
 # Deck gates
 
 
-def gate_deck_argument(spec: Mapping) -> GateResult:
-    findings = []
-    slides = spec.get("slides") or []
-    if not slides:
-        return _unknown("deck-argument", "deck has no slides")
-    content_slides = [slide for slide in slides if slide.get("kind") == "content"]
-    if not content_slides:
-        findings.append("deck-argument: no content slides")
-    for slide in slides:
-        sid = slide.get("id") or "<unknown>"
-        title = slide.get("action_title") or ""
-        if slide.get("kind") == "content":
-            if not slide.get("action_title"):
-                findings.append(f"deck-argument: slide {sid} has no action title")
-            elif len(title.split()) > 20:
-                findings.append(f"deck-argument: slide {sid} action title exceeds 20 words")
-            if not slide.get("exhibit") and not slide.get("body"):
-                findings.append(f"deck-argument: slide {sid} has no exhibit")
-            notes = slide.get("notes") or {}
-            if not notes.get("trace_refs"):
-                findings.append(f"deck-argument: slide {sid} has no trace in speaker notes")
-    if slides[-1].get("kind") not in {"disclaimer", "appendix"}:
-        findings.append("deck-argument: last slide is not the disclaimer")
-    return _result("deck-argument", findings, {"slides": len(slides), "content": len(content_slides)})
-
-
 def gate_number_consistency(report: Mapping | None) -> GateResult:
     if not report:
         return _unknown("number-consistency", "no number-consistency report")

@@ -59,7 +59,7 @@ def add_textbox(
     return box
 
 
-def add_nav_band(slide, tokens: Mapping, section: str) -> None:
+def add_nav_band(slide, tokens: Mapping, section: str, deck_title: str = "") -> None:
     band = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, _emu(0), _emu(0), _emu(SLIDE_W_IN), _emu(0.34))
     band.fill.solid()
     band.fill.fore_color.rgb = pptx_tokens.rgb(pptx_tokens.color(tokens, "nav"))
@@ -71,7 +71,7 @@ def add_nav_band(slide, tokens: Mapping, section: str) -> None:
         y=0.07,
         w=9.0,
         h=0.22,
-        text=section.upper(),
+        text=((deck_title + "  ·  ") if deck_title else "") + section.upper(),
         font=pptx_tokens.font_minor(tokens),
         size_pt=pptx_tokens.role_pt(tokens, "nav_label_pt"),
         color=pptx_tokens.color(tokens, "accent_foreground"),
@@ -295,6 +295,15 @@ def add_chart(slide, definition: Mapping, data: CategoryChartData, tokens: Mappi
     if definition.get("title"):
         chart.has_title = True
         chart.chart_title.text_frame.text = definition["title"]
+    try:
+        if definition.get("x_axis_label"):
+            chart.category_axis.has_title = True
+            chart.category_axis.axis_title.text_frame.text = str(definition["x_axis_label"])
+        if definition.get("y_axis_label"):
+            chart.value_axis.has_title = True
+            chart.value_axis.axis_title.text_frame.text = str(definition["y_axis_label"])
+    except (AttributeError, ValueError):
+        pass
     chart.has_legend = len(definition.get("series") or []) > 1
     if chart.has_legend:
         chart.legend.position = XL_LEGEND_POSITION.BOTTOM

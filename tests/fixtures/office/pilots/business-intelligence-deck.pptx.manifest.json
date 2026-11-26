@@ -12,15 +12,16 @@
   },
   "spec": {
     "version": "2.0",
-    "hash": "sha256:5c31a7f64bd386401aa496898e77556193e3b9a8b82320f5966115d589cacf0c",
+    "hash": "sha256:a5e4bdd01441a3c45bb37b85f7ddc2962ad0a3437cd06d5748bcb13f7c66a87d",
     "deck_type": "ic-board-deck"
   },
   "template": {
     "id": "house-ic-deck",
     "version": "1.0.0",
     "profile_version": "1.0.0",
-    "source_hash": "sha256:23cc513fb55c20f1789d0932c649f8d31a1b10be6e703e37975568771e304489",
-    "ingested": false
+    "source_hash": "sha256:63b5b30ac59d2d9b2b91a49431ca5561b5fedfd247d9e15b9d5013bc43e67f6d",
+    "profile_hash": "sha256:8903048af5f03f59a14e819691295a2c42dcf899f1d48ff3411c1a994f62d893",
+    "ingested": true
   },
   "tokens": {
     "version": "1.2.0",
@@ -31,12 +32,12 @@
     "version": "1.0.0"
   },
   "source_hashes": [
-    "sha256:5c31a7f64bd386401aa496898e77556193e3b9a8b82320f5966115d589cacf0c",
+    "sha256:a5e4bdd01441a3c45bb37b85f7ddc2962ad0a3437cd06d5748bcb13f7c66a87d",
     "sha256:f03cd0708355093b66f13c4816012750f2fbb98b5fa9f2cfa5ea7c1fee90c0c1",
     "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-25T06:58:48Z",
+  "generated_at": "2026-11-25T13:37:24Z",
   "recalc": {
     "status": "not_run",
     "total_formulas": 0,
@@ -45,20 +46,20 @@
   },
   "render": {
     "status": "rendered",
-    "pdf": "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck.pdf",
+    "pdf": "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck.pdf",
     "pngs": [
-      "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-01.png",
-      "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-02.png",
-      "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-03.png",
-      "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-04.png",
-      "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-05.png",
-      "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-06.png",
-      "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-07.png",
-      "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-08.png",
-      "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-09.png",
-      "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-10.png",
-      "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-11.png",
-      "tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-12.png"
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-01.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-02.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-03.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-04.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-05.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-06.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-07.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-08.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-09.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-10.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-11.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/business-intelligence-deck-render/business-intelligence-deck-12.png"
     ]
   },
   "qc": {
@@ -122,8 +123,8 @@
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:5c0731ab3ee41cebeb1ae7bedac549e493503dc2e712d529b39fa280df92d61b",
+  "manifest_hash": "sha256:145637d296273cb84d38a6acbbb59766af14fdee7292916ef74d2c53aff034fc",
   "model_hash": "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd",
-  "deck_hash": "sha256:6d23d2b48941ace70b6bba99b3c72ac9f2daaf60f196c8ec90b7a03eea79a580",
+  "deck_hash": "sha256:af2400dd53f59bba8a94c90bb27a70e51b686e338b761d087985c648b6100f6b",
   "as_of_cutoff": "2026-06-30"
 }

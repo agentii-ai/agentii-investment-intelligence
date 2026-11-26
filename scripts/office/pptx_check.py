@@ -9,8 +9,10 @@ from typing import Mapping, Sequence
 from lxml import etree
 from pptx import Presentation
 
-from . import pptx_tokens
-from .paths import GateError, UsageError
+import json
+
+from . import manifest as mf, pptx_tokens
+from .paths import GateError, UsageError, kit_root
 
 NUMBER = re.compile(
     r"(?P<currency>\$)?(?P<number>\d[\d,]*(?:\.\d+)?)\s*(?P<suffix>%|x|bn|billion|m|million|k|thousand|B|M|K)?"
@@ -107,6 +109,7 @@ def slide_texts(presentation) -> list[dict]:
     slides = []
     for index, slide in enumerate(presentation.slides, start=1):
         texts = []
+        exhibit_texts = []
         tables = 0
         charts = 0
         pictures = 0
@@ -122,6 +125,7 @@ def slide_texts(presentation) -> list[dict]:
                     for cell in row.cells:
                         if cell.text.strip():
                             texts.append(cell.text)
+                            exhibit_texts.append(cell.text)
             if getattr(shape, "has_chart", False) and shape.has_chart:
                 charts += 1
                 for plot in shape.chart.plots:
@@ -129,6 +133,7 @@ def slide_texts(presentation) -> list[dict]:
                         for value in series.values:
                             if value is not None:
                                 texts.append(_print_number(value))
+                                exhibit_texts.append(_print_number(value))
             if shape.shape_type == 13:  # picture
                 pictures += 1
         notes = ""
@@ -140,6 +145,7 @@ def slide_texts(presentation) -> list[dict]:
                 "index": index,
                 "title": title,
                 "texts": texts,
+                "exhibit_text": " ".join(exhibit_texts),
                 "notes": notes,
                 "tables": tables,
                 "charts": charts,
@@ -190,6 +196,20 @@ def _normalise_form(form: str) -> str:
     return re.sub(r"[\s,$]", "", form).lower()
 
 
+LABEL_TITLES = {
+    "revenue", "margins", "risks", "execution", "valuation", "overview",
+    "summary", "investment case", "appendix", "important information",
+}
+
+
+def is_label_title(title: str) -> bool:
+    normalised = re.sub(r"[^a-z0-9 ]", "", str(title).lower()).strip()
+    if normalised in LABEL_TITLES:
+        return True
+    words = normalised.split()
+    return len(words) <= 2 and normalised not in {"key takeaways", "next steps"}
+
+
 def language_issues(slides: Sequence[Mapping]) -> list[str]:
     issues = []
     for slide in slides:
@@ -213,6 +233,133 @@ def date_issues(slides: Sequence[Mapping], as_of: str | None = None) -> list[str
     return issues
 
 
+def _numeric_values(text: str) -> list[float]:
+    values = []
+    for match in NUMBER.finditer(text):
+        value = float(match.group("number").replace(",", ""))
+        suffix = match.group("suffix")
+        values.append(value)
+        if suffix in SCALES:
+            values.append(value * SCALES[suffix])
+        if suffix == "%":
+            values.append(value / 100)
+    return values
+
+
+def narrative_issues(slides: Sequence[Mapping]) -> list[str]:
+    """Flag a title number with no counterpart in the exhibit or notes."""
+    issues = []
+    for slide in slides:
+        if not (slide["tables"] or slide["charts"]):
+            continue
+        exhibit_text = " ".join([slide.get("exhibit_text", "")] + [slide["notes"]])
+        exhibit_values = _numeric_values(exhibit_text)
+        for match in NUMBER.finditer(slide["title"]):
+            raw = match.group(0).strip()
+            if not raw:
+                continue
+            value = float(match.group("number").replace(",", ""))
+            suffix = match.group("suffix")
+            if not match.group("currency") and not suffix and value < 1000:
+                continue
+            if not match.group("currency") and not suffix and 1900 <= value <= 2100:
+                continue
+            candidates = {value}
+            if suffix in SCALES:
+                candidates.add(value * SCALES[suffix])
+            if suffix == "%":
+                candidates.add(value / 100)
+            matched = False
+            if exhibit_values:
+                matched = any(
+                    abs(candidate - actual) <= max(1e-6, abs(candidate) * 1e-4)
+                    for candidate in candidates
+                    for actual in exhibit_values
+                )
+                if not matched and suffix == "%":
+                    # A growth percentage can be implied by two level values.
+                    for left in exhibit_values:
+                        for right in exhibit_values:
+                            if left and abs((right - left) / left * 100 - value) <= 0.5:
+                                matched = True
+                                break
+                        if matched:
+                            break
+            if matched:
+                continue
+            issues.append(f"narrative: slide {slide['index']} title number {raw} is not in the exhibit or notes")
+    return issues
+
+
+def _relative_luminance(rgb: str) -> float:
+    value = str(rgb).lstrip("#")
+    if len(value) != 6:
+        return 1.0
+    channels = []
+    for index in (0, 2, 4):
+        channel = int(value[index:index + 2], 16) / 255
+        channels.append(channel / 12.92 if channel <= 0.03928 else ((channel + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+
+def contrast_issues(presentation) -> list[str]:
+    """Flag same-colour text on a solid fill; absence of a fill is not judged."""
+    issues = []
+    for index, slide in enumerate(presentation.slides, start=1):
+        for shape in slide.shapes:
+            if not getattr(shape, "has_text_frame", False) or not shape.has_text_frame:
+                continue
+            try:
+                if shape.fill.type is None or shape.fill.type != 1:
+                    continue
+                fill = str(shape.fill.fore_color.rgb)
+            except (AttributeError, ValueError, TypeError):
+                continue
+            for paragraph in shape.text_frame.paragraphs:
+                for run in paragraph.runs:
+                    if not run.text.strip():
+                        continue
+                    try:
+                        text = str(run.font.color.rgb)
+                    except (AttributeError, ValueError):
+                        continue
+                    if _relative_luminance(text) == _relative_luminance(fill):
+                        issues.append(f"contrast: slide {index} text and fill are the same colour ({text})")
+    return issues
+
+
+def typography_issues(presentation) -> list[str]:
+    issues = []
+    for index, slide in enumerate(presentation.slides, start=1):
+        for shape in slide.shapes:
+            if not getattr(shape, "has_text_frame", False) or not shape.has_text_frame:
+                continue
+            for paragraph in shape.text_frame.paragraphs:
+                sizes = {float(run.font.size.pt) for run in paragraph.runs if run.font.size}
+                fonts = {run.font.name for run in paragraph.runs if run.font.name}
+                if len(sizes) > 2 or len(fonts) > 1:
+                    issues.append(f"typography: slide {index} paragraph mixes {len(fonts)} font(s) and {len(sizes)} size(s)")
+    return issues
+
+
+def date_format_issues(slides: Sequence[Mapping]) -> list[str]:
+    patterns = [
+        re.compile(r"\b\d{4}-\d{2}-\d{2}\b"),
+        re.compile(r"\b\d{2}/\d{2}/\d{4}\b"),
+        re.compile(r"\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{4}\b", re.I),
+        re.compile(r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}, \d{4}\b", re.I),
+    ]
+    formats = set()
+    for slide in slides:
+        for text in slide["texts"]:
+            for pattern in patterns:
+                for match in pattern.finditer(text):
+                    formats.add(pattern.pattern)
+                    if len(formats) > 1:
+                        return [f"date-format: slide {slide['index']} uses more than one date format"]
+    return []
+
+
 def footer_issues(slides: Sequence[Mapping]) -> list[str]:
     issues = []
     for slide in slides:
@@ -225,9 +372,22 @@ def footer_issues(slides: Sequence[Mapping]) -> list[str]:
 def trace_issues(slides: Sequence[Mapping]) -> list[str]:
     issues = []
     for slide in slides:
-        has_exhibit = slide["tables"] or slide["charts"] or slide["pictures"]
-        if has_exhibit and "Trace:" not in slide["notes"]:
+        exhibits = slide["tables"] + slide["charts"] + slide["pictures"]
+        if not exhibits:
+            continue
+        notes = slide["notes"]
+        if "Trace:" not in notes:
             issues.append(f"traceability: slide {slide['index']} has no trace in its speaker notes")
+            continue
+        block = notes.split("Trace:", 1)[1]
+        if "not supplied" in block.lower():
+            issues.append(f"traceability: slide {slide['index']} has a placeholder trace")
+            continue
+        refs = [line for line in block.splitlines() if line.strip().startswith("-")]
+        if len(refs) < exhibits:
+            issues.append(
+                f"traceability: slide {slide['index']} has {exhibits} exhibit(s) but {len(refs)} trace(s)"
+            )
     return issues
 
 
@@ -249,11 +409,67 @@ def argument_issues(slides: Sequence[Mapping]) -> list[str]:
                 issues.append(f"deck-argument: slide {slide['index']} is bullets-only (no exhibit)")
         if not slide["notes"]:
             issues.append(f"deck-argument: slide {slide['index']} has no speaker notes")
+        if slide["tables"] or slide["charts"]:
+            if is_label_title(slide["title"]):
+                issues.append(f"deck-argument: slide {slide['index']} uses a label title: {slide['title']}")
+            if not slide["notes"].strip() or "not supplied" in slide["notes"].lower():
+                issues.append(f"deck-argument: slide {slide['index']} has no usable speaker notes")
     return issues
 
 
 # --------------------------------------------------------------------------
 # Design and render
+
+
+def deck_title_for(path: str | Path) -> str | None:
+    try:
+        sources = mf.read_sources(path)
+        spec_path = Path(sources.get("spec", ""))
+        if spec_path.is_file():
+            return str(json.loads(spec_path.read_text(encoding="utf-8")).get("title") or "")
+        candidate = kit_root() / spec_path
+        if candidate.is_file():
+            return str(json.loads(candidate.read_text(encoding="utf-8")).get("title") or "")
+    except Exception:
+        pass
+    return None
+
+
+def _all_text(slide) -> str:
+    texts: list[str] = []
+    for shape in slide.shapes:
+        if getattr(shape, "has_text_frame", False) and shape.has_text_frame:
+            texts.append(shape.text_frame.text)
+        if getattr(shape, "has_table", False) and shape.has_table:
+            texts.extend(cell.text for row in shape.table.rows for cell in row.cells)
+    return " ".join(texts)
+
+
+def zone_issues(presentation, deck_title: str | None = None) -> list[str]:
+    """Required zones on every slide after the cover (FR-075/FR-152)."""
+    slides = list(presentation.slides)
+    if not slides:
+        return ["design-conformance: deck has no slides"]
+    title = deck_title
+    if not title and slides[0].shapes.title is not None:
+        title = slides[0].shapes.title.text
+    issues: list[str] = []
+    for index, slide in enumerate(slides, start=1):
+        if index == 1:
+            continue
+        text = _all_text(slide).lower()
+        if title and title.lower() not in text:
+            issues.append(f"design-conformance: slide {index} has no deck title in the nav band")
+        if not re.search(r"\b\d+\s*/\s*\d+\b", text):
+            issues.append(f"design-conformance: slide {index} has no page number")
+        has_exhibit = any(
+            getattr(shape, "has_table", False) or getattr(shape, "has_chart", False)
+            or shape.shape_type == 13
+            for shape in slide.shapes
+        )
+        if has_exhibit and "source:" not in text:
+            issues.append(f"design-conformance: slide {index} has an exhibit but no source zone")
+    return issues
 
 
 def design_issues(presentation, tokens: Mapping) -> list[str]:
@@ -276,15 +492,43 @@ def design_issues(presentation, tokens: Mapping) -> list[str]:
                             colors.append(str(run.font.color.rgb))
                     except (AttributeError, ValueError):
                         pass
+        try:
+            if shape.fill is not None and shape.fill.type is not None:
+                colors.append(str(shape.fill.fore_color.rgb))
+        except (AttributeError, ValueError, TypeError):
+            pass
+        try:
+            if shape.line is not None and shape.line.color is not None:
+                colors.append(str(shape.line.color.rgb))
+        except (AttributeError, ValueError, TypeError):
+            pass
         if getattr(shape, "has_table", False) and shape.has_table:
             for row in shape.table.rows:
                 for cell in row.cells:
+                    try:
+                        if cell.fill is not None and cell.fill.type is not None:
+                            colors.append(str(cell.fill.fore_color.rgb))
+                    except (AttributeError, ValueError, TypeError):
+                        pass
                     for paragraph in cell.text_frame.paragraphs:
                         for run in paragraph.runs:
                             if run.font.name:
                                 fonts.append(run.font.name)
                             if run.font.size:
                                 sizes.append(float(run.font.size.pt))
+        if getattr(shape, "has_chart", False) and shape.has_chart:
+            for plot in shape.chart.plots:
+                for series in plot.series:
+                    try:
+                        if series.format.line.color.rgb is not None:
+                            colors.append(str(series.format.line.color.rgb))
+                    except (AttributeError, ValueError, TypeError):
+                        pass
+                    try:
+                        if series.format.fill.type is not None:
+                            colors.append(str(series.format.fill.fore_color.rgb))
+                    except (AttributeError, ValueError, TypeError):
+                        pass
 
     for slide in presentation.slides:
         for shape in slide.shapes:
@@ -420,21 +664,26 @@ def check_deck(
     numbers = number_issues(slides)
     manifest_issues = [f"manifest: {token_problem}"] if token_problem else []
     design = design_issues(presentation, tokens)
+    zones = zone_issues(presentation, deck_title_for(path))
     overflow = overflow_issues(presentation) + overlap_issues(presentation)
     checks = {
         "structure": structure,
         "manifest": {"issues": manifest_issues},
         "deck-argument": {"issues": argument_issues(slides)},
         "number-consistency": {"issues": numbers},
-        "design-conformance": {"issues": design + overflow},
+        "design-conformance": {"issues": design + zones + overflow},
         "visual-render": visual,
         "traceability": {"issues": trace_issues(slides)},
         "source": {"issues": footer_issues(slides)},
         "language": {"issues": language_issues(slides)},
         "date": {"issues": date_issues(slides, as_of)},
+        "narrative": {"issues": narrative_issues(slides)},
+        "contrast": {"issues": contrast_issues(presentation)},
+        "typography": {"issues": typography_issues(presentation)},
+        "date-format": {"issues": date_format_issues(slides)},
     }
     blocking = []
-    for gate in ("structure", "manifest", "deck-argument", "number-consistency", "design-conformance", "visual-render", "traceability"):
+    for gate in ("structure", "manifest", "deck-argument", "number-consistency", "design-conformance", "visual-render", "traceability", "narrative", "contrast", "typography", "date-format"):
         if gate == "structure":
             if not structure["ok"]:
                 blocking.extend(structure["issues"])

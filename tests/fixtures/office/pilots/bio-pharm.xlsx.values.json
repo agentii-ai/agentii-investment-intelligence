@@ -1,6 +1,6 @@
 {
   "model": "bio-pharm.xlsx",
-  "model_hash": "sha256:7291fe7e6b8a52683681d31f5c5dd242a6c4a16378dbec2d55b28310e0f42cea",
+  "model_hash": "sha256:a8f7d616f99b18885ac5906cb28ad5d8803735c1913ebd1999763e8e4b713ef6",
   "truncated": false,
   "values": {
     "Cover!A1": "Agentii model",
@@ -18,11 +18,11 @@
     "Cover!A7": "Model kind",
     "Cover!B7": "statement-export",
     "Cover!A8": "Template",
-    "Cover!B8": "house-statement-export@1.0.0",
+    "Cover!B8": "vertical-bio-pharm-catalyst@1.0.0",
     "Cover!A9": "Kernel",
     "Cover!B9": "1.0.0",
     "Cover!A10": "Built",
-    "Cover!B10": "2026-11-25T07:12:20Z",
+    "Cover!B10": "2026-11-25T13:37:09Z",
     "Cover!A11": "Construction notes",
     "Cover!B11": "supplied",
     "Cover!A12": "Compliance notice",

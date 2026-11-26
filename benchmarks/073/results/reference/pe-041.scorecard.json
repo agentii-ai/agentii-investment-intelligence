@@ -1,5 +1,6 @@
 {
   "task_id": "pe-041",
+  "run_type": "reference_only",
   "deterministic_checks": [
     {
       "id": "opens-without-repair-xlsx",
@@ -12,14 +13,19 @@
       "evidence": "0 errors"
     },
     {
-      "id": "checks-tie-xlsx",
+      "id": "no-critical-audit-findings-xlsx",
       "status": "pass",
-      "evidence": "pass"
+      "evidence": "0 critical"
     },
     {
       "id": "no-pasted-model-values-xlsx",
       "status": "pass",
       "evidence": "0 pasted"
+    },
+    {
+      "id": "checks-tie-xlsx",
+      "status": "pass",
+      "evidence": "pass"
     },
     {
       "id": "as-of-respected-xlsx",
@@ -30,11 +36,6 @@
       "id": "native-charts-xlsx",
       "status": "pass",
       "evidence": "1 charts"
-    },
-    {
-      "id": "as-of-respected-pptx",
-      "status": "pass",
-      "evidence": "deck spec as_of 2026-06-30 <= task cutoff 2026-06-30"
     },
     {
       "id": "opens-without-repair-pptx",
@@ -62,6 +63,11 @@
       "evidence": "deck gate design-conformance=pass"
     },
     {
+      "id": "visual-render-pptx",
+      "status": "pass",
+      "evidence": "deck gate visual-render=pass"
+    },
+    {
       "id": "number-consistency-pptx",
       "status": "pass",
       "evidence": "deck gate number-consistency=pass"
@@ -70,6 +76,11 @@
       "id": "traceability-pptx",
       "status": "pass",
       "evidence": "deck gate traceability=pass"
+    },
+    {
+      "id": "as-of-respected-pptx",
+      "status": "pass",
+      "evidence": "deck spec cutoff is on or before the task cutoff"
     },
     {
       "id": "native-charts-pptx",

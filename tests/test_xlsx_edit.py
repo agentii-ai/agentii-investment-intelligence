@@ -38,7 +38,7 @@ def test_single_cell_edit_applies_directly(dcf, tmp_path):
     assert hashlib.sha256(dcf.read_bytes()).hexdigest() == source_hash
     workbook = openpyxl.load_workbook(out, data_only=False)
     assert workbook["Inputs"]["B2"].value == 125.0
-    assert workbook["DCF"]["B2"].value == "=Inputs!$B$2"
+    assert workbook["Valuation"]["B2"].value == "=Inputs!$B$2"
     workbook.close()
     assert result["receipt"]["reopen_ok"] is True
     assert "charts" in result["receipt"]["preserved"]
@@ -51,8 +51,8 @@ def test_edit_recalculates_dependent_cached_values(dcf, tmp_path):
     assert result["applied"] is True
     values = openpyxl.load_workbook(out, data_only=True)
     assert values["Inputs"]["B2"].value == 125.0
-    assert values["DCF"]["B2"].value == 125.0
-    assert values["DCF"]["B5"].value == pytest.approx(125.0 * values["DCF"]["B4"].value)
+    assert values["Valuation"]["B2"].value == 125.0
+    assert values["Valuation"]["B5"].value == pytest.approx(125.0 * values["Valuation"]["B4"].value)
     values.close()
 
 

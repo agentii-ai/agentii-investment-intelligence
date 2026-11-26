@@ -3,7 +3,7 @@
 <p align="center">
   <strong>5 minutes to your first institutional-grade equity research report.</strong><br>
   No Rust toolchain. No Python virtualenv. No backend install.<br>
-  One API key. One MCP server. 80 skills. All six CLI agents.
+  One API key. One MCP server. 81 skills. All six CLI agents.
 </p>
 
 ---
@@ -68,7 +68,7 @@ Writes to `~/.claude.json`. Restart Claude Code.
 
 ## 4. Install Skills (Primary: Local Copy)
 
-All 80 skills register under a **single flat namespace, `/agentii:skill-name`**. There is no `/equity-research-core:*` or `/models-and-pitches:*` surface — every skill is reached the same way regardless of which vertical authored it.
+All 81 skills register under a **single flat namespace, `/agentii:skill-name`**. There is no `/equity-research-core:*` or `/models-and-pitches:*` surface — every skill is reached the same way regardless of which vertical authored it.
 
 ```bash
 # From the agentii-investment-intelligence directory:
@@ -302,7 +302,7 @@ All valuation skills support `--mode=scenario` for Bear/Base/Bull probability-we
 ---
 
 <p align="center">
-  <strong>One API key. One MCP server. 80 skills. Zero infrastructure.</strong><br>
+  <strong>One API key. One MCP server. 81 skills. Zero infrastructure.</strong><br>
   <a href="https://agentii.ai">agentii.ai</a>
 </p>
 
@@ -320,7 +320,8 @@ python scripts/office_cli.py check-pptx --path deck.pptx --render-dir render/ --
 python scripts/office_cli.py route --request "build an editable xlsx model" --json
 python scripts/office_cli.py profiles validate --json
 python scripts/office_cli.py benchmark validate --suite benchmarks/073/suite.json --json
-python scripts/office_cli.py benchmark run --suite benchmarks/073/suite.json --all --reference
+python scripts/office_cli.py benchmark run --suite benchmarks/073/suite.json --reference --task pe-001 --out /tmp/agentii-bench
+python scripts/office_cli.py benchmark evidence --suite benchmarks/073/suite.json --results benchmarks/073/results
 # Large perf fixtures are generated on demand, never committed:
 python scripts/office/perf_fixtures.py --out /tmp/agentii-perf
 AGENTII_PERF_FIXTURES=/tmp/agentii-perf .venv/bin/python -m pytest tests/test_office_perf.py

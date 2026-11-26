@@ -12,15 +12,16 @@
   },
   "spec": {
     "version": "2.0",
-    "hash": "sha256:ff359f08ae7723f687d5b5c9423b505a5406a96fa80ecfed3275348e0765d915",
+    "hash": "sha256:2d0ed881bcec28c91bd3808a2e69706e4309354cf398d59c7c22ab6d99c144e9",
     "deck_type": "earnings-preview"
   },
   "template": {
     "id": "house-research-deck",
     "version": "1.0.0",
     "profile_version": "1.0.0",
-    "source_hash": "sha256:348370c25ce8d710f5994d26323d6841810076c8b01a199839f642009bb66dbb",
-    "ingested": false
+    "source_hash": "sha256:63b5b30ac59d2d9b2b91a49431ca5561b5fedfd247d9e15b9d5013bc43e67f6d",
+    "profile_hash": "sha256:8e5e3995a655616ef6fa85f6f17aefc4d7f94e0a6c15bb640299f70b22ceeea3",
+    "ingested": true
   },
   "tokens": {
     "version": "1.2.0",
@@ -31,12 +32,12 @@
     "version": "1.0.0"
   },
   "source_hashes": [
-    "sha256:ff359f08ae7723f687d5b5c9423b505a5406a96fa80ecfed3275348e0765d915",
+    "sha256:2d0ed881bcec28c91bd3808a2e69706e4309354cf398d59c7c22ab6d99c144e9",
     "sha256:f03cd0708355093b66f13c4816012750f2fbb98b5fa9f2cfa5ea7c1fee90c0c1",
     "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-25T06:58:50Z",
+  "generated_at": "2026-11-25T13:37:17Z",
   "recalc": {
     "status": "not_run",
     "total_formulas": 0,
@@ -45,20 +46,20 @@
   },
   "render": {
     "status": "rendered",
-    "pdf": "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck.pdf",
+    "pdf": "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck.pdf",
     "pngs": [
-      "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-01.png",
-      "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-02.png",
-      "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-03.png",
-      "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-04.png",
-      "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-05.png",
-      "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-06.png",
-      "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-07.png",
-      "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-08.png",
-      "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-09.png",
-      "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-10.png",
-      "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-11.png",
-      "tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-12.png"
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-01.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-02.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-03.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-04.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-05.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-06.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-07.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-08.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-09.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-10.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-11.png",
+      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/equity-research-core-deck-render/equity-research-core-deck-12.png"
     ]
   },
   "qc": {
@@ -122,8 +123,8 @@
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:be1fa29020b5d480eaf64e924d173be0d79fcdb451172c062e23b5222f80285c",
+  "manifest_hash": "sha256:b389d55a9be9b279304e07c7594b340db63b3e33a1743ec2ccf1676b1aa5f1a9",
   "model_hash": "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd",
-  "deck_hash": "sha256:dbb16ea9a095e8ce44e91f44ec29afb9f36b125bd927018d706e07b359100db8",
+  "deck_hash": "sha256:fb9b3f576d11a6f77395851694994928a9c13c3245df748a98a14e3c65825067",
   "as_of_cutoff": "2026-06-30"
 }

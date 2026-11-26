@@ -1,5 +1,6 @@
 {
   "task_id": "pe-005",
+  "run_type": "reference_only",
   "deterministic_checks": [
     {
       "id": "opens-without-repair",
@@ -12,9 +13,9 @@
       "evidence": "0 errors"
     },
     {
-      "id": "checks-tie",
+      "id": "no-critical-audit-findings",
       "status": "pass",
-      "evidence": "pass"
+      "evidence": "0 critical"
     },
     {
       "id": "no-pasted-model-values",
@@ -22,14 +23,14 @@
       "evidence": "0 pasted"
     },
     {
-      "id": "as-of-respected",
+      "id": "checks-tie",
       "status": "pass",
       "evidence": "pass"
     },
     {
-      "id": "native-charts",
+      "id": "as-of-respected",
       "status": "pass",
-      "evidence": "not required for this task"
+      "evidence": "pass"
     }
   ],
   "reviewer_scores": [],

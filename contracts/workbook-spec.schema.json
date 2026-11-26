@@ -924,6 +924,53 @@
         "not_supplied"
       ],
       "description": "not_supplied records an analyst/firm model with no rationale; the manifest must carry a warning."
+    },
+    "template_overrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cell_ref",
+          "template_version",
+          "reason"
+        ],
+        "properties": {
+          "cell_ref": {
+            "type": "string"
+          },
+          "template_version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "source_values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cell_ref",
+          "value"
+        ],
+        "properties": {
+          "cell_ref": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        }
+      }
     }
   }
 }

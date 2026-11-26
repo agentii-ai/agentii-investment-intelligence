@@ -68,8 +68,11 @@ def token_palette() -> list[str]:
                 return [str(color) for color in palette]
         if isinstance(section, list) and section:
             return [str(color) for color in section]
-    colors = (tokens.get("colors") or {}) if isinstance(tokens.get("colors"), dict) else {}
-    derived = [colors.get(key) for key in ("gold", "navy", "cream", "slate", "muted", "positive", "negative")]
+    pptx = tokens.get("pptx") or {}
+    if isinstance(pptx, dict) and pptx.get("chart_palette"):
+        return [str(color) for color in pptx["chart_palette"]]
+    color_section = (tokens.get("color") or {}) if isinstance(tokens.get("color"), dict) else {}
+    derived = [color_section.get(key) for key in ("primary", "accent", "secondary", "muted", "positive", "negative")]
     palette = [color for color in derived if color]
     return palette or list(DEFAULT_PALETTE)
 
@@ -373,9 +376,23 @@ def validate_chart(workbook, definition: Mapping) -> list[str]:
         issues.append(f"{cid}: no title")
     if not definition.get("source"):
         issues.append(f"{cid}: no source")
+    allowed_palette = {color.upper().lstrip("#") for color in token_palette()}
+    requested_palette = definition.get("palette")
+    if requested_palette:
+        undeclared = [
+            color for color in requested_palette
+            if str(color).upper().lstrip("#") not in allowed_palette
+        ]
+        if undeclared:
+            issues.append(f"{cid}: undeclared chart palette colour(s): {', '.join(map(str, undeclared))}")
     if not definition.get("data_range"):
         issues.append(f"{cid}: no data range")
         return issues
+    if definition.get("type") in {"line", "column", "bar", "stacked_bar", "stacked_column", "combo", "scatter", "area"}:
+        if not definition.get("x_axis_title"):
+            issues.append(f"{cid}: no x-axis title/unit")
+        if not definition.get("y_axis_title"):
+            issues.append(f"{cid}: no y-axis title/unit")
     try:
         values = _range_values(workbook, definition["data_range"])
     except (UsageError, GateError) as exc:
@@ -499,6 +516,13 @@ def add_dashboard(workbook, spec: Mapping) -> dict:
         validation = DataValidation(type="list", formula1=selector.get("options", '"Base,Bull,Bear"'), allow_blank=False)
         worksheet.add_data_validation(validation)
         validation.add(selector.get("range", "B20"))
+    not_applied = []
     if dashboard.get("sparklines"):
-        worksheet["A1"].comment = None  # sparklines are not supported by openpyxl; recorded as not applied
-    return {"ok": True, "dashboard": dashboard_name, "kpis": kpis + len(dashboard.get("kpis") or [])}
+        worksheet["A1"].comment = None
+        not_applied.append("sparklines: not supported by openpyxl; substitute a native chart or table")
+    return {
+        "ok": True,
+        "dashboard": dashboard_name,
+        "kpis": kpis + len(dashboard.get("kpis") or []),
+        "not_applied": not_applied,
+    }

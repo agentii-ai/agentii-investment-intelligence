@@ -37,7 +37,7 @@
       ]
     },
     {
-      "name": "Comps",
+      "name": "Multiples",
       "role": "calculation",
       "rows": [
         {
@@ -174,23 +174,23 @@
   ],
   "formula_cells": [
     {
-      "cell_ref": "Comps!$B$2",
+      "cell_ref": "Multiples!$B$2",
       "formula": "=Inputs!$B$3",
       "category": "comp_multiple"
     },
     {
-      "cell_ref": "Comps!$B$3",
+      "cell_ref": "Multiples!$B$3",
       "formula": "=Inputs!$B$4",
       "category": "comp_multiple"
     },
     {
-      "cell_ref": "Comps!$B$4",
-      "formula": "=MEDIAN(Comps!$B$2:Comps!$B$3)",
+      "cell_ref": "Multiples!$B$4",
+      "formula": "=MEDIAN(Multiples!$B$2:Multiples!$B$3)",
       "category": "ratio"
     },
     {
-      "cell_ref": "Comps!$B$5",
-      "formula": "=Comps!$B$4*Inputs!$B$2",
+      "cell_ref": "Multiples!$B$5",
+      "formula": "=Multiples!$B$4*Inputs!$B$2",
       "category": "subtotal"
     }
   ],
@@ -199,7 +199,7 @@
     {
       "id": "range",
       "label": "Median inside peer range",
-      "formula": "=AND(Comps!$B$4>=Comps!$B$2,Comps!$B$4<=Comps!$B$3)",
+      "formula": "=AND(Multiples!$B$4>=Multiples!$B$2,Multiples!$B$4<=Multiples!$B$3)",
       "severity": "critical"
     }
   ],

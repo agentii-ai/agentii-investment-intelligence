@@ -131,9 +131,33 @@ def _iter_runs(slide):
                             yield "table", f"{shape.name}[{row_index},{col_index}]", run
 
 
+def _axis_runs(shape):
+    try:
+        axes = (shape.chart.category_axis, shape.chart.value_axis)
+    except (AttributeError, ValueError):
+        return
+    for axis in axes:
+        if axis is None:
+            continue
+        try:
+            if not axis.has_title:
+                continue
+            text_frame = axis.axis_title.text_frame
+        except (AttributeError, ValueError):
+            continue
+        for paragraph in text_frame.paragraphs:
+            for run in paragraph.runs:
+                yield "chart-axis", f"{shape.name} axis title", run
+
+
 def plan_refresh(deck_path: str | Path, mapping: Mapping) -> list[dict]:
     presentation = Presentation(str(deck_path))
     changes = list(mapping.get("changes") or [])
+    changes += [
+        {"find": item["find"], "replace": item["replace"]}
+        for item in mapping.get("derived") or []
+        if item.get("action", "recalculate") == "recalculate" and "find" in item and "replace" in item
+    ]
     standard = mapping.get("standard")
     if not changes:
         raise UsageError("mapping declares no changes")
@@ -150,6 +174,10 @@ def plan_refresh(deck_path: str | Path, mapping: Mapping) -> list[dict]:
                 plan.append({"slide_index": index, "kind": "notes", "location": "speaker notes", "old": old, "new": new})
         for shape in slide.shapes:
             if getattr(shape, "has_chart", False) and shape.has_chart:
+                for kind, location, run in _axis_runs(shape):
+                    _, applied = _replace_in_text(run.text, changes, standard)
+                    for old, new in applied:
+                        plan.append({"slide_index": index, "kind": kind, "location": location, "old": old, "new": new})
                 for series_index, series in enumerate(shape.chart.plots[0].series):
                     for point_index, value in enumerate(series.values):
                         if value is None:
@@ -181,6 +209,8 @@ def _apply_plan(presentation, mapping: Mapping) -> None:
                     run.text, _ = _replace_in_text(run.text, changes, standard)
         for shape in slide.shapes:
             if getattr(shape, "has_chart", False) and shape.has_chart:
+                for _, _, run in _axis_runs(shape):
+                    run.text, _ = _replace_in_text(run.text, changes, standard)
                 chart = shape.chart
                 plot = chart.plots[0]
                 data = CategoryChartData()
@@ -216,6 +246,11 @@ def refresh_deck(
         f"number-consistency: derived metric '{item.get('figure')}' was left stale by choice"
         for item in derived
         if item.get("action", "recalculate") == "leave"
+    ]
+    leave_issues += [
+        f"number-consistency: derived metric '{item.get('figure')}' was not recalculated (no replacement supplied)"
+        for item in derived
+        if item.get("action", "recalculate") == "recalculate" and not ("find" in item and "replace" in item)
     ]
     if not plan:
         return {"ok": True, "applied": False, "plan": [], "summary": "no occurrence found; nothing to change", "derived_issues": leave_issues}

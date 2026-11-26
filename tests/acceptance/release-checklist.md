@@ -16,19 +16,31 @@
 | US5 | refresh/QC, every scale variant, atomic apply | PASS | `gate-q-refresh.json` |
 | US6 | comments/markups, trace report, model sync | PASS | `gate-q3-review-sync.json` |
 | US0b | 11 pilots pass; 6 verticals enabled; V2/V3 migration paths | PASS | `gate-v-verticals.json` |
-| Benchmark | 119 tasks (58 PE / 61 IC), 5 rooms, 2 templates, rubric, task-aware reference 100% | PASS | `benchmarks/073/results/gate-b.json`; `report.md` and `reference-set.json` (11/119 representative set) |
-| Polish | security, perf, contracts, packaging, quickstart, automated acceptance, licence | **PASS (automated)** — Microsoft Office acceptance **not run** | this directory; `tests/test_office_*`; `office-acceptance.md` |
+| Benchmark | 119 tasks (58 PE / 61 IC), 5 rooms, 2 templates, rubric, task-aware reference 100% | **PARTIAL — reference-check only; SC-024 not_run** | `benchmarks/073/results/gate-b.json`; `report.md` and `reference-set.json` (11/119 representative set) |
+| Polish | security, perf, contracts, packaging, quickstart, automated acceptance, licence | **PASS for automated scope** — analyst pilot (SC-018), agent benchmark (SC-024) and Microsoft Office acceptance **not run** | this directory; `tests/test_office_*`; `office-acceptance.md` |
+
+## Measurement status (2026-11-25)
+
+| Criterion | Status | Evidence / gap |
+|---|---|---|
+| SC-001 Excel/PowerPoint compatibility | **not_run** | No Microsoft Office on this workstation; `office-acceptance.md` records the automated substitute. |
+| SC-006/SC-007/SC-019 performance and time-to-output | **measured for deterministic budgets; SC-019 not measured** | `tests/fixtures/office/gates/gate-x-perf.json`; no end-to-end analyst timing study. |
+| SC-011 deck compatibility | **not_run** | LibreOffice render + structural validation only; no PowerPoint repair test. |
+| SC-012 PowerPoint fidelity | **not_run** | `render_similarity.py` exists; no PowerPoint reference render set. |
+| SC-026 design consistency with 072 | **measured (072 HTML ↔ 073 PPTX)** | `tests/fixtures/office/gates/gate-o-parity.json`: 12 slides, median 0.915 against the 0.90 cross-format floor, 0 undeclared styles. |
+| SC-018 analyst usability | **not_run** | `tests/acceptance/analyst-pilot-protocol.md`; no participants yet. |
+| SC-024 benchmark score | **not_run** | The published 11/119 result is a kit-built reference-check, not an agent run. |
 
 ## Release gates
 
 - [x] `python scripts/check.py` — 0 issues (44 sections, non-trivial surface)
-- [x] Full `pytest` suite — `1239 passed, 16 skipped, 16 xfailed`, 0 failed (10:16). No environmental failure in this run.
+- [x] Full `pytest` suite — `1299 passed, 16 skipped, 16 xfailed`, 0 failed (13:12). The four large-fixture performance tests skip by default; the generated-fixture run is `6 passed` and records `gate-x-perf.json`.
 - [x] Contract mirror: six schemas byte-identical to `specs/073-financial-xlsx-pptx/contracts/`
 - [x] Packaging mirrors: `3-statement`, `dcf`, `comps`, `lbo`, `xlsx-financials`, `pitch-deck`, `earnings-preview` → 0 stale
 - [x] No stale artifact delivered as current: `manifest verify` exits 7 on a changed model/template/token
 - [x] Degraded modes: exit 2 with exact remediation; no file claimed
 - [x] Licence boundary: no GPL/AGPL/EUPL/unlicensed code in the MIT core; PyMuPDF is test-only
-- [x] Branch is `main`; the implementation is committed locally (see `git log --oneline --grep 'spec 073'`) and not pushed
+- [x] Branch is `main`; the earlier spec-073 implementation is committed locally (`git log --oneline --grep 'spec 073'`); the 2026-11-25 remediation working tree is uncommitted and not pushed
 
 ## Skill registry note
 
@@ -66,8 +78,6 @@ Applied after the deep analysis pass, each driven by a failing test:
 **Model→deck handoff** (surfaced by the skill integration test): the delivered workbook keeps deterministic openpyxl charts; `xlsx_cached.py` now injects the LibreOffice-computed values into that package and sets `fullCalcOnLoad`, so a deck chart or sync reads a just-built model directly. A bounded `<model>.values.json` sidecar remains the fallback when a formula has no computed value. Covered by `test_skill_office_integration.py::test_pitch_deck_skill_builds_from_a_just_built_model`.
 
 **Skill integration evidence**: 12 CLI tests invoke the kernel exactly as the skills do — 3-statement, DCF, comps, LBO, SOTP, statement-export, scenario-sensitivity, audit, update, pitch deck from a just-built model, refresh, and check-with-comments.
-
-SC-001 remains **not verified**: no Microsoft Excel/PowerPoint on this machine; the LibreOffice/structural evidence and the explicit “not run” record stand.
 
 ## Second deep-pass fixes (2026-11-23)
 
@@ -129,5 +139,34 @@ PowerPoint-side SC-001/SC-011/SC-012 acceptance remains **not run**; the automat
 | Markup detection accepted any arrow shape | markup evidence requires an annotation name, non-empty text, or a highlight fill | `test_review_markup.py::test_plain_arrow_is_not_a_markup_but_a_highlight_is` |
 | Benchmark resume skipped changed tasks | resume is keyed on a task-file hash | `test_benchmark.py::test_resume_reruns_a_changed_task` |
 | Benchmark as-of only checked the index and fixture JSON | every data-room document now carries `As of: YYYY-MM-DD`; `_as_of_violation` scans the documents, and the executor `metrics.json` contract is documented in `benchmarks/073/README.md` | `test_benchmark.py::test_as_of_enforcement_scans_data_room_documents`, `test_data_room_documents_state_their_as_of_date` |
+
+## Remediation pass — 2026-11-25 (T193–T217)
+
+| Workstream | Evidence | Status |
+|---|---|---|
+| R1 workbook/deck templates | `test_workbook_templates.py`, `test_firm_template_build.py`; pilots rebuilt with `template.ingested: true` | PASS |
+| R2 benchmark scoring | `test_benchmark_scoring.py`; agent `run_suite(score_outputs=True)` writes checks, metrics and scorecards | PASS |
+| R3 performance evidence | `gate-x-perf.json`: 24 MB 23.8 s / 66-corpus 0.7 s / 10-sheet 0.31 s / 20-slide 0.0 s / parallel 4.62 s; `test_office_perf.py` 6 passed with fixtures | PASS |
+| R4 deck gates | `test_design_gates.py`, `test_design_parity_render.py`, `test_pptx_check.py`, `test_pptx_refresh.py`; zones, deck title, notes, traces, fills, narrative/contrast/typography/date-format | PASS |
+| R5 workbook gates | `test_workbook_gates.py`; formula survival, token palette, source values, critical-audit block, conventions | PASS |
+| R6 review loop | `test_review_markup.py`; explicit comment → change → result on workbook and deck | PASS |
+| R7 acceptance records | `analyst-pilot-protocol.md`; benchmark labelled reference-only; SC-018/SC-024/SC-001/SC-011/SC-012 `not_run` where applicable | PASS for records; measurements not run |
+| R8 integration/release | office-marked suite green; full pytest `1299 passed, 16 skipped, 16 xfailed`; `check.py` 0 issues | PASS |
+
+## Residual remediation pass — 2026-11-25 (T218–T228)
+
+| Workstream | Evidence | Status |
+|---|---|---|
+| R9.1 template contracts | all 10 YAML contracts inject a removed core formula; `xlsx_templates.py` regenerates the `.xlsx` skeletons from the contracts; manifest records `injected_formulas`/`skipped_formulas`; `test_workbook_templates.py` 17 passed | PASS |
+| R9.2 template path guard | `test_firm_template_build.py::test_supplied_template_outside_the_workspace_is_refused` | PASS |
+| R9.3 house template geometry | `pptx_templates.py`; `test_house_templates.py` 6 passed; house decks at 13.333 × 7.5 in with logical layouts | PASS |
+| R9.4 adopted-model recalc | `test_workbook_gates.py::test_adopt_refuses_a_model_with_live_formula_errors`, `test_adopt_marks_an_unrecalculated_model_unverified` | PASS |
+| R9.5 real 072↔073 parity | `gate-o-parity.json`: 12 slides, median 0.915 vs 0.90; `test_design_parity_render.py` 3 passed | PASS |
+| R9.6 chart fill conformance | `test_design_gates.py::test_undeclared_chart_series_fill_fails_design_gate` | PASS |
+| R9.7 comment resolution integrity | `test_review_markup.py::test_resolution_rejects_an_unknown_comment_id`, `test_resolution_rejects_a_cell_that_the_comment_does_not_cover` | PASS |
+| R9.8 benchmark publication | `benchmark evidence` regenerates `scorecard.json`, `report.md`, `gate-b.json`, `reference-set.json` as `reference_only`, coverage 11/119, SC-024 `not_run` | PASS |
+| R9.9 shared check registry | `test_benchmark_scoring.py::test_reference_run_is_labelled_and_shares_the_check_registry`; dead `CHECKS` map removed | PASS |
+| R9.10 deck scoring render | `test_benchmark_scoring.py::test_deck_scoring_renders_before_it_scores` | PASS |
+| R9.11 documentation/counts | README/QUICKSTART 81 skills; acceptance 6 workbook + 5 deck pilots; active-template file validation; pilots and 11-task reference publication rebuilt | PASS |
 
 SC-001 remains **not verified**: no Microsoft Excel/PowerPoint on this machine; the LibreOffice/structural evidence and the explicit “not run” record stand.

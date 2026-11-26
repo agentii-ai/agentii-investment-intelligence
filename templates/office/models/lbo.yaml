@@ -25,5 +25,27 @@ checks:
 - Debt never negative
 - Exit equity positive
 source_note_convention: Financing terms carry lender/assumption rationale
-wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet values use named ranges; every
-  method change bumps the template version.
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet
+  values use named ranges; every method change bumps the template version.
+core_formula_cells:
+- cell_ref: Returns!$B$2
+  formula: =Inputs!$B$2+Inputs!$B$3
+  category: subtotal
+- cell_ref: Returns!$B$3
+  formula: =Inputs!$B$2+Inputs!$B$3
+  category: subtotal
+- cell_ref: Returns!$B$4
+  formula: =Inputs!$B$4*5
+  category: projection
+- cell_ref: Returns!$B$5
+  formula: =Returns!$B$3+Returns!$B$4-Inputs!$B$3
+  category: subtotal
+core_checks:
+- id: sources-uses
+  label: Sources equal uses
+  formula: =ABS(Returns!$B$2-Returns!$B$3)<0.001
+  severity: critical
+core_named_ranges:
+  equity: Inputs!$B$2
+  debt: Inputs!$B$3
+  fcf: Inputs!$B$4

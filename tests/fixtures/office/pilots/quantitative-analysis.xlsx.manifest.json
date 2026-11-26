@@ -12,15 +12,17 @@
   },
   "spec": {
     "version": "2.0",
-    "hash": "sha256:7bac6a5fd2915a17e18db7e502860edc3c8de76e9880dca315a34b2d523b9591",
+    "hash": "sha256:5988363a82df9efb9c7c5e15eee4820404afda8bbc8fbd0d680119f4d16045e2",
     "model_kind": "comps"
   },
   "template": {
     "id": "house-comps",
     "version": "1.0.0",
     "profile_version": "1.0.0",
-    "source_hash": "sha256:b95066b262e723b4d7cfb1db6b21ea8fa11ce8842c5235ec2ab56df9cc70b06c",
-    "ingested": false
+    "source_hash": "sha256:f2b06cda401bf8880da406b2d9f3b746c367be3abfeaeb7f3b804f283652be3a",
+    "ingested": true,
+    "injected_formulas": 0,
+    "skipped_formulas": []
   },
   "tokens": {
     "version": "1.2.0",
@@ -31,12 +33,12 @@
     "version": "1.0.0"
   },
   "source_hashes": [
-    "sha256:7bac6a5fd2915a17e18db7e502860edc3c8de76e9880dca315a34b2d523b9591",
-    "sha256:b95066b262e723b4d7cfb1db6b21ea8fa11ce8842c5235ec2ab56df9cc70b06c",
+    "sha256:5988363a82df9efb9c7c5e15eee4820404afda8bbc8fbd0d680119f4d16045e2",
+    "sha256:f2b06cda401bf8880da406b2d9f3b746c367be3abfeaeb7f3b804f283652be3a",
     "sha256:83ff4a8fd8f466d8162a12356b43adf9c3587e8643cd6f574e395ba6a27168b2"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-25T06:24:27Z",
+  "generated_at": "2026-11-25T13:37:04Z",
   "recalc": {
     "status": "success",
     "total_formulas": 8,
@@ -112,8 +114,8 @@
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:3273bf34d164ca76a4db67599eb125fb5858d900a660daa62e498e0804c98ce9",
-  "model_hash": "sha256:fdfe62a72f79883bbce32a03aa35295f9cb2a939dfd6ac479c4e73a7a37bd6a7",
+  "manifest_hash": "sha256:3fe512c57f8e1a537b723aa7f8985c6dd3ef4db4692445c8a1a01cd29d692d89",
+  "model_hash": "sha256:b28551718ed529173bc20d91733dbdd071c9639855ba0daa4f0380886fc84f5f",
   "as_of_cutoff": "2026-06-30",
   "as_of_gate": {
     "status": "pass",

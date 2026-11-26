@@ -27,6 +27,7 @@ output_profile:
   - sec-filings
   - market-data
   templates:
+  - vertical-bio-pharm-catalyst
   - house-scenario
   - house-statement-export
   - house-sector-deck
@@ -47,7 +48,8 @@ output_profile:
   - visual-render
   - number-consistency
   companion_summary: bio-pharm-summary.md
-  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact install command'
+  degraded_fallback: 'Markdown tables with data_availability: degraded and the exact
+    install command'
 office_enabled: true
 migration_checklist:
 - item: 'Pilot: one real bio-pharm task passes its declared gates'
@@ -62,7 +64,7 @@ migration_checklist:
 - item: Companion summary and degraded fallback exercised
   status: done
   evidence: tests/fixtures/office/pilots/bio-pharm.xlsx; tests/fixtures/office/pilots/bio-pharm-deck.pptx
-- item: "Benchmark coverage is kit-wide (spec 073 T167\u2013T181)"
+- item: Benchmark coverage is kit-wide (spec 073 T167–T181)
   status: not_applicable
   evidence: benchmarks/073/suite.json
 updated_at: '2026-11-23T00:00:00Z'
