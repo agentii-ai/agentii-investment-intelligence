@@ -581,6 +581,10 @@
             "type": "string",
             "pattern": "^'?[^'!]+'?!\\$?[A-Z]{1,3}\\$?\\d+(:\\$?[A-Z]{1,3}\\$?\\d+)?$"
           },
+          "categories": {
+            "type": "string",
+            "pattern": "^'?[^'!]+'?!\\$?[A-Z]{1,3}\\$?\\d+(:\\$?[A-Z]{1,3}\\$?\\d+)?$"
+          },
           "series": {
             "type": "array",
             "items": {

@@ -72,15 +72,15 @@ Production data-plane grounding (scale, locators) is in `references/methodology.
 
 ## Data Source Priority (mandatory order)
 
-1. **XBRL FIRST (grounding truth)** — `search_xbrl_facts` with the detailed/segment view for revenue & margins broken down by product line, segment, geography, and distribution channel (concepts `Revenues`, `GrossProfit`, `OperatingIncomeLoss`, `SegmentReportingInformation`). Retrieve XBRL BEFORE any document discovery.
-2. **SEC filings** — `search_documents` / `search_sec_filings` for the 10-K (annual, richest business overview), trailing 10-Q, and 20-F for foreign issuers → `read_source_pages` enrichment.
-3. **Web search = LAST RESORT** — only when SEC/XBRL coverage is genuinely insufficient (e.g., third-party TAM estimates, very recent unfiled events), and it MUST be flagged in Coverage Gaps. Web search is NOT an MCP tool and is never a substitute for filings.
+See `references/methodology.md` § Data Source Priority: XBRL first, SEC filings second, web search last
+resort and flagged in Coverage Gaps.
 
 ## Methodology
 
 ### 1. Retrieval Scope
 
-This skill performs **unstructured document search at scale** (10-K, 10-Q, 8-K filings and earnings call transcripts). The three-layer agent-use-ready retrieval protocol applies (Layer 1 → Layer 2 → Layer 3). For foreign issuers, use 20-F (annual) and 6-K (material events) instead of 10-K and 8-K respectively.
+This skill performs **unstructured document search at scale** (10-K/10-Q/8-K and transcripts) under the
+three-layer protocol; foreign issuers use 20-F/6-K.
 
 ### 2. Retrieval Strategy
 
@@ -109,7 +109,8 @@ Retrieval: `search_documents`/`search_sec_filings` for discovery; `read_source_o
 
 Step-by-step execution detail is in `references/methodology.md`.
 
-**Moat Assessment**: When evaluating competitive advantage durability, apply the Sustainable Value Creation framework in `references/moat-methodology.md`. Quantify the ROIC−WACC spread magnitude, calibrate sustainability using sector-level ROIC autocorrelation data (Consumer Staples r=0.46 → Energy r=0.15), classify industry structure (Fragmented/Oligopoly/Dominant/Network/Commodity), and apply the 67-item Moat Checklist. High current ROIC in a rapid-mean-reversion industry is not a moat.
+**Moat Assessment**: apply the Sustainable Value Creation framework and 67-item checklist in
+`references/moat-methodology.md`; high current ROIC in a rapid-mean-reversion industry is not a moat.
 
 **Temporal routing (spec 070).** Call `resolve_period` first; carry `period_id`, `period_role`,
 `horizon`. Route on `(form_type, period_id, period_role)`. Actuals: `search_documents` +
@@ -131,9 +132,40 @@ Per-tool failure modes and fallback actions are tabulated in `references/tool-fa
 
 ## Output File
 
+**Deterministic gate (spec 067).** Before writing the deliverable, resolve the kit root
+(`contracts/kit-root.md`) and run the gate:
+
+```bash
+# --- resolve the agentii kit root (contracts/kit-root.md) ---
+KIT=""
+for c in "${AGENTII_KIT_ROOT:-}" \
+         "$(cat "$HOME/.claude/skills/agentii/.kit-root" 2>/dev/null)" \
+         "${CLAUDE_PLUGIN_ROOT:-}"; do
+  [ -n "$c" ] && [ -f "$c/scripts/agentii_cmd.py" ] && { KIT="$c"; break; }
+done
+if [ -z "$KIT" ]; then
+  d="$PWD"
+  while [ "$d" != "/" ]; do
+    [ -f "$d/scripts/agentii_cmd.py" ] && { KIT="$d"; break; }
+    d="$(dirname "$d")"
+  done
+fi
+[ -n "$KIT" ] || { echo "agentii kit not found — see contracts/kit-root.md" >&2; exit 1; }
+[ -f "$KIT/scripts/validation_gate.py" ] || {
+  echo "validation_gate.py missing from $KIT." >&2
+  echo "That checkout is stale — $KIT/scripts/ should hold the current kit." >&2
+  exit 1
+}
+python3 "$KIT/scripts/validation_gate.py" --artifact <draft-path> --json
+```
+
+If the gate reports `withheld: true`, do **not** write the deliverable, `agentii.md`, the snapshot, or the
+session archive; record the failure and stop. A gate that did not run records `VACUOUS`, not a pass.
+
 Write the final deliverable to `{ticker}/{YYYY-MM-DD_HHMM}_business-model_{affix}.md`.
 
-**Output Directory Rule**: write to `{ticker}/` (e.g. `NVDA/`) — NEVER `{ticker}-recent-quarter/` or any dimension-suffixed variant. The directory is the bare uppercase ticker; the skill name appears only in the filename, never the directory.
+**Output Directory Rule**: write to the bare uppercase `{ticker}/`; never a skill- or dimension-suffixed
+directory. The skill name appears only in the filename.
 
 ## Output Structure
 

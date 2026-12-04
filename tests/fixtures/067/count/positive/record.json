@@ -1,0 +1,10 @@
+{
+  "number": 43,
+  "population": "067 kit tests",
+  "n": 43,
+  "measured_at": "2026-12-03",
+  "record": {
+    "unit": "tests",
+    "scope": "agentii-investment-intelligence/tests/test_*067.py"
+  }
+}

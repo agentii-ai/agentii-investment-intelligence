@@ -91,11 +91,9 @@ Retrieval layers: `search_documents` discovers transcripts and filings; `read_so
 
 ### 5. Protocol
 
-1. **Resolve first**: call `resolve_period(ticker, "last quarter" or the user's period, as_of?)`; keep its fiscal `period_id`, then `get_ticker_coverage/{ticker}` .
-2. **XBRL retrieval**: `search_xbrl_facts(ticker, concept=["Revenues","GrossProfit","OperatingIncomeLoss","NetIncomeLoss","EarningsPerShareDiluted"], period_id=<fiscal period_id>)` — returns `is_primary: true` rows by default.
-3. **Earnings calendar**: `search_earnings_calendar(ticker, fiscal_year=<resolved fiscal year>)` for EPS actuals, estimates, and surprise percentages; `date_basis`/`fiscal_source` are provenance, not a period boundary.
-4. **Financial highlights**: `get_company_financials(ticker, fiscal_year=<resolved fiscal year>, fiscal_period=<resolved fiscal period>)` for IS/BS/CF summary data.
-5. **Output**: produce P&L progression table with QoQ and YoY growth rates, margin trend chart data, and earnings-vs-consensus comparison; attach `temporal_frame` and use a typed absence instead of widening.
+Follow the five-step retrieval sequence above; produce the P&L progression table with QoQ/YoY growth,
+margin trend data, and the earnings-vs-consensus comparison, attaching `temporal_frame`. A typed absence
+still applies where the period is not resolved.
 
 **Temporal routing (spec 070).** Call `resolve_period` first; carry `period_id`, `period_role`,
 `horizon`. Route on `(form_type, period_id, period_role)`. Actuals: `search_documents` +
@@ -116,6 +114,36 @@ This skill exposes addressable analysis modes (`--mode=<slug>` / `--modes=<s1>,<
 Per-tool failure modes and fallback actions are tabulated in `references/tool-fallbacks.md`.
 
 ## Output File
+
+**Deterministic gate (spec 067).** Before writing the deliverable, resolve the kit root
+(`contracts/kit-root.md`) and run the gate:
+
+```bash
+# --- resolve the agentii kit root (contracts/kit-root.md) ---
+KIT=""
+for c in "${AGENTII_KIT_ROOT:-}" \
+         "$(cat "$HOME/.claude/skills/agentii/.kit-root" 2>/dev/null)" \
+         "${CLAUDE_PLUGIN_ROOT:-}"; do
+  [ -n "$c" ] && [ -f "$c/scripts/agentii_cmd.py" ] && { KIT="$c"; break; }
+done
+if [ -z "$KIT" ]; then
+  d="$PWD"
+  while [ "$d" != "/" ]; do
+    [ -f "$d/scripts/agentii_cmd.py" ] && { KIT="$d"; break; }
+    d="$(dirname "$d")"
+  done
+fi
+[ -n "$KIT" ] || { echo "agentii kit not found — see contracts/kit-root.md" >&2; exit 1; }
+[ -f "$KIT/scripts/validation_gate.py" ] || {
+  echo "validation_gate.py missing from $KIT." >&2
+  echo "That checkout is stale — $KIT/scripts/ should hold the current kit." >&2
+  exit 1
+}
+python3 "$KIT/scripts/validation_gate.py" --artifact <draft-path> --json
+```
+
+If the gate reports `withheld: true`, do **not** write the deliverable, `agentii.md`, the snapshot, or the
+session archive; record the failure and stop. A gate that did not run records `VACUOUS`, not a pass.
 
 Write the final deliverable to `{ticker}/{YYYY-MM-DD_HHMM}_recent-quarter_{affix}.md` . Example affixes: `consolidated-p-and-l`, `margin-trends`, `earnings-vs-consensus`.
 

@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+import re
 import zipfile
 from pathlib import Path
 
 import openpyxl
 import pytest
+from lxml import etree
 
 from office import xlsx_charts
 from office.office_gates import gate_chart
@@ -229,3 +231,64 @@ def test_charts_get_a_chart_sheet_when_the_spec_has_none(tmp_path):
     xlsx_charts.add_charts(workbook, spec)
     assert "Charts" in workbook.sheetnames
     assert workbook["Charts"]._charts
+
+
+@pytest.mark.parametrize("kind", ["line", "column", "pie"])
+def test_chart_categories_default_to_the_label_column(tmp_path, kind):
+    """A chart with yearly labels in column A must not use its value range as categories."""
+    workbook = openpyxl.load_workbook(_workbook(tmp_path))
+    spec = {"sheets": [{"name": "Data", "role": "statement", "rows": []}], "charts": [_definition(kind)]}
+    xlsx_charts.add_charts(workbook, spec)
+    out = tmp_path / f"categories-{kind}.xlsx"
+    workbook.save(out)
+    chart_ns = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
+    with zipfile.ZipFile(out) as archive:
+        root = etree.fromstring(archive.read("xl/charts/chart1.xml"))
+    category = root.find(f".//{chart_ns}cat")
+    formula = category.find(f".//{chart_ns}f")
+    assert formula is not None
+    assert formula.text == "'Data'!$A$2:$A$4"
+
+
+def test_pinned_axis_ids_and_cross_references_are_consistent(tmp_path):
+    """Excel repairs a chart whose crossAx points at an axis id that does not exist."""
+    workbook = openpyxl.load_workbook(_workbook(tmp_path))
+    combo = _definition(
+        "combo",
+        id="combo-chart",
+        data_range="'Data'!$B$1:$C$4",
+        series=[
+            {"name": "Revenue", "range": "'Data'!$B$2:$B$4"},
+            {"name": "Margin", "range": "'Data'!$C$2:$C$4", "chart_type": "line"},
+        ],
+    )
+    spec = {"sheets": [{"name": "Data", "role": "statement", "rows": []}], "charts": [_definition("line"), combo]}
+    xlsx_charts.add_charts(workbook, spec)
+    out = tmp_path / "charts.xlsx"
+    workbook.save(out)
+    chart_ns = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
+    drawing_ns = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+    with zipfile.ZipFile(out) as archive:
+        parts = [name for name in archive.namelist() if name.startswith("xl/charts/chart")]
+        assert len(parts) == 2
+        seen_colors = 0
+        for part in parts:
+            root = etree.fromstring(archive.read(part))
+            axis_ids: list[str] = []
+            cross_ids: list[str] = []
+            for tag in ("catAx", "valAx", "dateAx", "serAx"):
+                for axis in root.iter(chart_ns + tag):
+                    axis_ids.append(axis.find(chart_ns + "axId").get("val"))
+                    cross_ids.append(axis.find(chart_ns + "crossAx").get("val"))
+            assert len(axis_ids) == len(set(axis_ids)), f"{part}: duplicate axis ids {axis_ids}"
+            for cross in cross_ids:
+                assert cross in axis_ids, f"{part}: crossAx {cross} is not a declared axis in {axis_ids}"
+            for chart_tag in ("barChart", "lineChart", "scatterChart", "areaChart", "pieChart", "doughnutChart"):
+                for plot in root.iter(chart_ns + chart_tag):
+                    for ax_id in plot.findall(chart_ns + "axId"):
+                        assert ax_id.get("val") in axis_ids, f"{part}: plot references unknown axis {ax_id.get('val')}"
+            # DrawingML srgbClr is RRGGBB; an 8-digit ARGB value makes Excel repair the workbook.
+            for color in root.iter(drawing_ns + "srgbClr"):
+                seen_colors += 1
+                assert re.fullmatch(r"[0-9A-Fa-f]{6}", color.get("val") or ""), f"{part}: bad chart colour {color.get('val')}"
+        assert seen_colors >= 2

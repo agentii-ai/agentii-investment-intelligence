@@ -188,8 +188,14 @@ def test_review_comments_markups_and_sync(tmp_path):
     model = Path(__file__).resolve().parent / "fixtures" / "office" / "workbooks" / "deck-model.xlsx"
     model_copy = tmp_path / "deck-model.xlsx"
     shutil.copyfile(model, model_copy)
+    plan = json.loads((plans / "pitch-12.json").read_text(encoding="utf-8"))
+    for slide in plan["slides"]:
+        if slide["slide_index"] == 4:
+            slide["title"] = "Revenue compounds 8% through FY2026E"
+    plan_path = tmp_path / "pitch-neutral-title.json"
+    plan_path.write_text(json.dumps(plan), encoding="utf-8")
     deck = pptx_build.build_deck(
-        spec_path=plans / "pitch-12.json", out_path=tmp_path / "deck.pptx", model_path=model_copy
+        spec_path=plan_path, out_path=tmp_path / "deck.pptx", model_path=model_copy
     )
     deck_path = Path(deck["artifact"])
     commented = tmp_path / "commented.pptx"

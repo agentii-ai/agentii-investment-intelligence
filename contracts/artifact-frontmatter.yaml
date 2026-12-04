@@ -34,6 +34,7 @@ gates:
   - thesis_status.py
   - portfolio_aggregate.py
   - dispatch.py
+  - validation_gate.py
 
 # A tuple of field names read in a loop. Declared so the detector resolves
 # `for pin in FIVE_PINS: fm.get(pin)` — without this, five fields would be invisible to
@@ -141,6 +142,27 @@ fields:
     read_for: value
   - name: tickers_covered
     read_by: [synthesize_report.py]
+    read_for: value
+  - name: claims
+    read_by: [g1_gate.py, validation_gate.py]
+    read_for: value
+  - name: source_evidence
+    read_by: [validation_gate.py]
+    read_for: value
+  - name: figures
+    read_by: [validation_gate.py]
+    read_for: value
+  - name: sources
+    read_by: [validation_gate.py]
+    read_for: value
+  - name: period
+    read_by: [validation_gate.py]
+    read_for: value
+  - name: measured_at
+    read_by: [validation_gate.py]
+    read_for: value
+  - name: ticker
+    read_by: [validation_gate.py]
     read_for: value
 
 # Read paths whose field names this kit CANNOT enumerate, because the workspace supplies

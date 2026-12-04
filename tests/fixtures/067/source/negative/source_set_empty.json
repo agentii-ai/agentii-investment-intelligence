@@ -1,0 +1,4 @@
+[
+  {"source_id": "doc-a", "readable": false},
+  {"source_id": "doc-b", "malformed": true}
+]

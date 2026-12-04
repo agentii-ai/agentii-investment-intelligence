@@ -123,7 +123,10 @@ def build_house_decks(out_dir: str | Path | None = None) -> list[Path]:
     tokens = pptx_tokens.load_tokens()
     target = Path(out_dir) if out_dir else kit_root() / "templates" / "office" / "decks"
     written = [build_house_deck(target / f"{name}.pptx", tokens) for name in HOUSE_DECKS]
-    legacy = kit_root() / "templates" / "office" / "deck-house.pptx"
+    if out_dir:
+        legacy = target / "deck-house.pptx"
+    else:
+        legacy = kit_root() / "templates" / "office" / "deck-house.pptx"
     written.append(build_house_deck(legacy, tokens))
     return written
 

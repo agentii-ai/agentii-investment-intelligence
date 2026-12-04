@@ -296,7 +296,6 @@ def _write_checks(workbook, spec: Mapping) -> None:
         worksheet.cell(row=row_index, column=1, value=check["id"])
         worksheet.cell(row=row_index, column=2, value=xlsx_format.sanitize_cell_text(check["label"]))
         expected = worksheet.cell(row=row_index, column=3, value=True)
-        expected.number_format = "BOOLEAN"
         actual = worksheet.cell(row=row_index, column=4, value=check["formula"])
         actual.font = xlsx_format.font_for("formula", formatting)
         status = worksheet.cell(
@@ -786,8 +785,9 @@ def adopt_existing_model(
     if not unverified:
         try:
             model_values.write_values(out_path, out_path)
-        except Exception:
-            pass
+        except Exception as exc:  # the sidecar is a fallback, not a delivery gate
+            warnings.append(f"model values sidecar not written: {type(exc).__name__}: {exc}")
+    manifest["warnings"] = list(warnings)
     mf.write_manifest(
         out_path,
         manifest,

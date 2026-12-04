@@ -40,6 +40,11 @@ statement-export, scenario) and the deck plan by its deliverable class (pitch, i
 BI, equity, bio-pharma). It builds both artifacts when a task asks for both. A reference run
 proves the deterministic checks are satisfiable; it does not score agent reasoning.
 
+A full reference sweep on 2026-11-26 (`benchmark run --suite benchmarks/073/suite.json
+--all --reference`) passed **119/119** task-aware reference checks. It was written to a
+scratch directory, not to `results/`; it remains `run_type: reference_only` and does not
+satisfy SC-024, which requires a real executor/agent run.
+
 ## Executor contract
 
 `run_suite(executor=...)` calls `executor(task, workdir) -> iterable[str]`. The executor is
@@ -62,6 +67,10 @@ the agent harness. It must:
 a post-run elapsed check elsewhere. Before the executor runs, `_as_of_violation` checks the
 data-room index, every dated data-room document, and every JSON fixture; any date after the
 task's `as_of_cutoff` fails the task without running it.
+
+Resuming is the default: a completed task leaves `<task>.done.json` beside its output, and a
+rerun with the same output directory skips it. A task is removed from the resume set only
+when its artifacts are intentionally deleted or the output directory is recreated.
 
 ## Scoring
 

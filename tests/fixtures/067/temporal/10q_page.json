@@ -1,0 +1,8 @@
+[
+  {"role": "reported", "period_key": "2026Q3", "page_no": 4, "page_from": 4, "page_to": 4,
+   "node_id": "p4-t2", "source_quote": "three months ended September 30, 2026"},
+  {"role": "comparative", "period_key": "2025Q3", "page_no": 4, "page_from": 4, "page_to": 4,
+   "node_id": "p4-t2", "source_quote": "three months ended September 30, 2025"},
+  {"role": "guidance", "period_key": "2026Q4", "page_no": 9, "page_from": 9, "page_to": 9,
+   "node_id": "p9-t1", "source_quote": "we expect fourth quarter revenue"}
+]

@@ -1,9 +1,9 @@
 # Negative fixtures — every blocking gate has a failing case
 
 Large binary fixtures are intentionally not committed. Each gate is exercised by an
-inline fixture in the named test file; the chart fixtures in `chart/` are the only
-committed negative artifacts. `tests/test_negative_fixtures.py` keeps this map
-honest.
+inline fixture in the named test file; the chart fixtures in `chart/` and
+`injection.json` are the only committed negative artifacts.
+`tests/test_negative_fixtures.py` keeps this map honest.
 
 | Gate | Seeded by | What fails |
 |---|---|---|
@@ -19,6 +19,12 @@ honest.
 | `template` | `tests/test_xlsx_build.py`, `tests/test_template_registry.py` | unregistered template; version mismatch; missing construction notes |
 | `deck-argument` | `tests/test_design_gates.py`, `tests/test_pptx_check.py` | label title; missing speaker notes; bullets-only; no disclaimer |
 | `number-consistency` | `tests/test_pptx_check.py` | `$485M` vs `$485.0 million` |
+| `language` | `tests/test_pptx_check.py`, `tests/test_design_gates.py` | first-person text or a contraction in a slide |
+| `date` | `tests/test_pptx_check.py`, `tests/test_design_gates.py` | a figure dated after the as-of cutoff |
+| `narrative` | `tests/test_pptx_check.py` | a title number absent from the exhibit and notes |
+| `contrast` | `tests/test_design_gates.py` | low-contrast text or fill |
+| `typography` | `tests/test_design_gates.py` | undeclared font/size or mixed typography |
+| `date-format` | `tests/test_design_gates.py` | mixed date formats |
 | `visual-render` | `tests/test_pptx_check.py` | overflowing text box; missing render |
 | `design-conformance` | `tests/test_design_conformance.py`, `tests/test_design_gates.py` | undeclared font/colour/fill; missing zone |
 | `traceability` | `tests/test_review_markup.py`, `tests/test_design_gates.py` | orphan figure; `Trace: not supplied` |

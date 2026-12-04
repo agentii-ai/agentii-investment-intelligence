@@ -1,6 +1,7 @@
 """Manifest schema, hashes, staleness and quarantine (FR-100–FR-107)."""
 from __future__ import annotations
 
+import copy
 import json
 import zipfile
 from pathlib import Path
@@ -64,6 +65,38 @@ def _manifest(tmp_path: Path, artifact: Path, inputs: dict[str, Path]) -> dict:
         recalc={"status": "success", "total_formulas": 3, "total_errors": 0, "not_computed": []},
         qc={"status": "passed", "findings_summary": {"critical": 0, "important": 0, "minor": 0}},
     )
+
+
+def test_manifest_records_environment_versions(tmp_path):
+    artifact = _write_xlsx(tmp_path / "model.xlsx")
+    manifest = _manifest(tmp_path, artifact, _inputs(tmp_path))
+    mf.validate_manifest(manifest)
+    environment = manifest["environment"]
+    assert environment["python"]
+    assert environment["versions"]["openpyxl"]
+    assert environment["versions"]["python-pptx"]
+    assert isinstance(environment["renderer"], str)
+
+
+def test_new_manifest_is_version_1_1_and_requires_environment(tmp_path):
+    artifact = _write_xlsx(tmp_path / "model.xlsx")
+    manifest = _manifest(tmp_path, artifact, _inputs(tmp_path))
+    assert manifest["manifest_version"] == "1.1"
+    assert manifest["environment"]["versions"]["openpyxl"]
+    broken = copy.deepcopy(manifest)
+    del broken["environment"]
+    broken["manifest_hash"] = mf.manifest_digest(broken)
+    with pytest.raises(GateError):
+        mf.validate_manifest(broken)
+
+
+def test_legacy_1_0_manifest_without_environment_still_validates(tmp_path):
+    artifact = _write_xlsx(tmp_path / "model.xlsx")
+    manifest = _manifest(tmp_path, artifact, _inputs(tmp_path))
+    manifest["manifest_version"] = "1.0"
+    del manifest["environment"]
+    manifest["manifest_hash"] = mf.manifest_digest(manifest)
+    mf.validate_manifest(manifest)
 
 
 def test_manifest_roundtrip_and_hash(tmp_path):
@@ -189,3 +222,15 @@ def test_missing_render_evidence_fails_verification(tmp_path):
     result = mf.verify_manifest(Path(deck["artifact"]))
     assert result["ok"] is False
     assert any("render" in error for error in result["errors"])
+
+
+def test_language_and_date_gates_are_blocking_in_manifests():
+    manifest = {
+        "artifact": {"type": "pptx"},
+        "gates": [
+            {"id": "language", "status": "fail"},
+            {"id": "date", "status": "fail"},
+            {"id": "narrative", "status": "pass"},
+        ],
+    }
+    assert set(mf.failing_blocking_gates(manifest)) == {"language", "date"}

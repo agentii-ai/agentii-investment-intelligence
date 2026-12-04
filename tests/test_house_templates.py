@@ -44,3 +44,12 @@ def test_house_templates_are_reproducible_from_tokens(tmp_path):
     assert len(written) == len(pptx_templates.HOUSE_DECKS) + 1
     for path in written:
         _assert_house_geometry(path)
+
+
+def test_building_house_templates_does_not_touch_the_kit_tree(tmp_path):
+    """An out_dir build is a test/build scratch operation; it must not rewrite a tracked template."""
+    tracked = KIT / "templates" / "office" / "deck-house.pptx"
+    before = tracked.read_bytes()
+    written = pptx_templates.build_house_decks(tmp_path)
+    assert tracked.read_bytes() == before
+    assert (tmp_path / "deck-house.pptx") in written

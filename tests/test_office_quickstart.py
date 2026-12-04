@@ -93,7 +93,13 @@ def test_scenario_9_sync_deck_with_model(tmp_path):
 
     model = tmp_path / "deck-model.xlsx"
     shutil.copyfile(DECK_MODEL, model)
-    deck = pptx_build.build_deck(spec_path=PLANS, out_path=tmp_path / "deck.pptx", model_path=model)
+    plan = json.loads(PLANS.read_text(encoding="utf-8"))
+    for slide in plan["slides"]:
+        if slide["slide_index"] == 4:
+            slide["title"] = "Revenue compounds 8% through FY2026E"
+    plan_path = tmp_path / "pitch-neutral-title.json"
+    plan_path.write_text(json.dumps(plan), encoding="utf-8")
+    deck = pptx_build.build_deck(spec_path=plan_path, out_path=tmp_path / "deck.pptx", model_path=model)
     workbook = openpyxl.load_workbook(model)
     workbook["Deck Data"]["B4"] = 520.0
     workbook.save(model)

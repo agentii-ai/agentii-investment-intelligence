@@ -70,6 +70,22 @@ def test_missing_font_is_declared(monkeypatch):
     assert any("Georgia" in item for item in report["remediation"])
 
 
+def test_probe_reports_libraries_and_renderer_versions(monkeypatch):
+    monkeypatch.setattr(deps.importlib.util, "find_spec", _fake_find_spec(set()))
+    monkeypatch.setattr(
+        deps.shutil,
+        "which",
+        lambda name: f"/opt/homebrew/bin/{name}" if name in {"soffice", "pdftoppm"} else None,
+    )
+    monkeypatch.setattr(deps, "_font_list", lambda: "Arial\nGeorgia\nCourier New\n")
+    monkeypatch.setattr(deps, "_soffice_version", lambda path: "LibreOffice 26.8.0.2")
+    report = deps.probe()
+    assert report["versions"]["openpyxl"]
+    assert report["versions"]["python-pptx"]
+    assert report["renderer"] == "LibreOffice 26.8.0.2"
+    assert report["python"]
+
+
 def test_require_raises_typed_error(monkeypatch):
     monkeypatch.setattr(deps.importlib.util, "find_spec", _fake_find_spec({"pptx"}))
     with pytest.raises(DependencyError) as excinfo:

@@ -284,6 +284,7 @@ All valuation skills support `--mode=scenario` for Bear/Base/Bull probability-we
 | `.xlsx` not produced | `openpyxl` not installed | `pip install openpyxl` — skill produces `.md` fallback with exact command |
 | `.pptx` not produced | `python-pptx` not installed | `pip install python-pptx` — skill produces `.md` slide spec with exact command |
 | LibreOffice recalc fails | LibreOffice not installed or wrong version | `brew install --cask libreoffice` (macOS) or `apt install libreoffice-calc` (Linux) |
+| Excel prompts to repair a generated workbook | Workbook built before the 2026-11-26 check/chart fix (BOOLEAN number format, 8-digit DrawingML colours, stale chart `crossAx`) | Rebuild from the spec with the current kernel; all 11 model fixtures and 10 active templates open in Excel 16.95.1 without repair |
 | `data_freshness` warning on ticker | < 100% coverage in launch cohort | Partial data surfaced transparently; no fabrication |
 | Sector/domain mismatch | Clinical skill invoked on a tech ticker | Skill refuses with a structured explanation — by design |
 

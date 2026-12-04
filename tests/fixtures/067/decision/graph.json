@@ -1,0 +1,41 @@
+{
+  "run_id": "run-1",
+  "agent": "skill:recent-quarter",
+  "nodes": [
+    {
+      "decision_id": "dec_AAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "category": "figure",
+      "valid_at": "2026-09-08",
+      "recorded_at": "2026-12-04T00:00:00Z"
+    },
+    {
+      "decision_id": "dec_BBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "category": "table",
+      "valid_at": "2026-09-08",
+      "recorded_at": "2026-12-04T00:00:00Z"
+    },
+    {
+      "decision_id": "dec_CCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "category": "claim",
+      "valid_at": "2026-09-08",
+      "recorded_at": "2026-12-04T00:00:00Z"
+    }
+  ],
+  "edges": [
+    {
+      "source": "dec_AAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "target": "dec_BBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "edge_type": "CAUSED"
+    },
+    {
+      "source": "dec_BBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "target": "dec_CCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "edge_type": "INFLUENCED"
+    },
+    {
+      "source": "dec_AAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "target": "dec_CCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "edge_type": "PRECEDENT_FOR"
+    }
+  ]
+}

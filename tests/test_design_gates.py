@@ -69,6 +69,25 @@ def test_label_title_fails_build(tmp_path):
         pptx_build.build_deck(spec_path=bad, out_path=tmp_path / "bad.pptx", model_path=MODEL)
 
 
+def test_first_person_fails_build(tmp_path):
+    spec = json.loads((PLANS / "pitch-12.json").read_text(encoding="utf-8"))
+    spec["slides"][3]["title"] = "We believe the company can win"
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps(spec), encoding="utf-8")
+    with pytest.raises(GateError, match="language"):
+        pptx_build.build_deck(spec_path=bad, out_path=tmp_path / "bad.pptx", model_path=MODEL)
+
+
+def test_future_date_fails_build(tmp_path):
+    spec = json.loads((PLANS / "pitch-12.json").read_text(encoding="utf-8"))
+    spec["as_of_date"] = "2026-06-30"
+    spec["slides"][3]["message"] = "Revenue reaches 2028"
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps(spec), encoding="utf-8")
+    with pytest.raises(GateError, match="date"):
+        pptx_build.build_deck(spec_path=bad, out_path=tmp_path / "bad.pptx", model_path=MODEL)
+
+
 def test_undeclared_shape_fill_fails_design_gate(deck):
     presentation = Presentation(deck)
     shape = presentation.slides[3].shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(1), Inches(1), Inches(1), Inches(1))

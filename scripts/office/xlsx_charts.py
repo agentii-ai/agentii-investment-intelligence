@@ -77,9 +77,10 @@ def token_palette() -> list[str]:
     return palette or list(DEFAULT_PALETTE)
 
 
-def _argb(hex_color: str) -> str:
-    value = str(hex_color).lstrip("#")
-    return ("FF" + value.upper()) if len(value) == 6 else value.upper()
+def _rgb(hex_color: str) -> str:
+    """DrawingML srgbClr is RRGGBB, unlike SpreadsheetML's 8-digit ARGB."""
+    value = str(hex_color).lstrip("#").upper()
+    return value[-6:] if len(value) >= 6 else value
 
 
 def _split_ref(reference: str) -> tuple[str, str]:
@@ -157,6 +158,58 @@ def _title_text(definition: Mapping) -> str:
     return f"{title} ({units})" if units and units not in title else title
 
 
+def _default_categories(
+    workbook, definition: Mapping, *, skip_header: bool = False, use_series_rows: bool = True
+) -> str:
+    """Resolve categories from the chart's label column when the spec omits them.
+
+    Financial model sheets put row labels in column A; using ``data_range`` as
+    categories silently labels years with revenue values. Prefer the nearest text
+    column (normally A) on the series' rows, and fall back to the data range only
+    when no text label column exists.
+    """
+    explicit = definition.get("categories")
+    if explicit:
+        return str(explicit)
+    data_range = definition.get("data_range")
+    if not data_range:
+        raise UsageError("chart requires a data range")
+    sheet_name, cells = _split_ref(data_range)
+    min_col, min_row, max_col, max_row = range_boundaries(cells)
+    row_bounds = []
+    if use_series_rows:
+        for spec in definition.get("series") or []:
+            reference = spec.get("range")
+            if not reference:
+                continue
+            series_sheet, series_cells = _split_ref(reference)
+            if series_sheet != sheet_name:
+                continue
+            _, series_min_row, _, series_max_row = range_boundaries(series_cells)
+            row_bounds.append((series_min_row, series_max_row))
+    if row_bounds:
+        min_row = min(bound[0] for bound in row_bounds)
+        max_row = max(bound[1] for bound in row_bounds)
+    if skip_header:
+        min_row += 1
+    if min_row > max_row or sheet_name not in workbook.sheetnames:
+        return data_range
+    worksheet = workbook[sheet_name]
+    candidates = [1]
+    if min_col > 1 and min_col - 1 != 1:
+        candidates.append(min_col - 1)
+    for column in candidates:
+        labels = [worksheet.cell(row=row, column=column).value for row in range(min_row, max_row + 1)]
+        if labels and all(
+            (isinstance(label, str) and label.strip())
+            or (isinstance(label, (int, float)) and not isinstance(label, bool))
+            for label in labels
+        ):
+            letter = get_column_letter(column)
+            return f"'{sheet_name}'!${letter}${min_row}:${letter}${max_row}"
+    return data_range
+
+
 def build_chart(workbook, definition: Mapping):
     """Build one native chart from its definition and return it."""
     kind = definition.get("type")
@@ -172,6 +225,12 @@ def build_chart(workbook, definition: Mapping):
         data_ref = _reference(workbook, definition["data_range"])
         if kind in {"pie", "doughnut"}:
             chart.add_data(data_ref, titles_from_data=True)
+            chart.set_categories(
+                _reference(
+                    workbook,
+                    _default_categories(workbook, definition, skip_header=True, use_series_rows=False),
+                )
+            )
         elif kind == "scatter":
             x_ref = series_specs[0].get("x_range") if series_specs else None
             y_ref = series_specs[0].get("range") if series_specs else definition["data_range"]
@@ -186,12 +245,10 @@ def build_chart(workbook, definition: Mapping):
         elif series_specs:
             for spec in series_specs:
                 chart.series.append(_series_from_reference(workbook, spec["range"], spec.get("name")))
-            categories = definition.get("categories") or definition.get("data_range")
-            chart.set_categories(_reference(workbook, categories))
+            chart.set_categories(_reference(workbook, _default_categories(workbook, definition)))
         else:
             chart.add_data(data_ref, titles_from_data=True)
-            categories = definition.get("categories") or definition["data_range"]
-            chart.set_categories(_reference(workbook, categories))
+            chart.set_categories(_reference(workbook, _default_categories(workbook, definition, skip_header=True)))
 
     chart.title = _title_text(definition)
     if definition.get("x_axis_title") and hasattr(chart, "x_axis") and chart.x_axis is not None:
@@ -205,7 +262,7 @@ def build_chart(workbook, definition: Mapping):
         chart.dataLabels.showVal = True
     palette = definition.get("palette") or token_palette()
     for index, series in enumerate(chart.series or []):
-        color = _argb(palette[index % len(palette)])
+        color = _rgb(palette[index % len(palette)])
         series.graphicalProperties.solidFill = color
         series.graphicalProperties.line.solidFill = color
     apply_chart_flags(chart, definition.get("flags"))
@@ -221,8 +278,7 @@ def _combo_chart(workbook, definition: Mapping):
     for index, spec in enumerate(series_specs):
         target = secondary if spec.get("chart_type") == "line" else primary
         target.series.append(_series_from_reference(workbook, spec["range"], spec.get("name")))
-    categories = definition.get("categories") or definition.get("data_range")
-    primary.set_categories(_reference(workbook, categories))
+    primary.set_categories(_reference(workbook, _default_categories(workbook, definition)))
     secondary.y_axis.axId = 200
     secondary.y_axis.crosses = "max"
     primary += secondary
@@ -324,11 +380,31 @@ def add_charts(workbook, spec: Mapping) -> dict:
 
 
 def _deterministic_axes(chart, index: int) -> None:
-    """Pin axis ids so an identical spec rebuilds an identical chart part."""
-    if hasattr(chart, "x_axis") and chart.x_axis is not None:
-        chart.x_axis.axId = 1000 + index * 10
-    if hasattr(chart, "y_axis") and chart.y_axis is not None:
-        chart.y_axis.axId = 2000 + index * 10
+    """Pin axis ids and cross references so an identical spec rebuilds an identical chart part.
+
+    openpyxl assigns the default ids (x=10, y=100) to both axes and writes
+    ``crossAx`` from those defaults. Renumbering an axis without renumbering the
+    partner leaves ``crossAx`` pointing at an axis that does not exist, which
+    makes Excel 16 prompt to repair the whole workbook. Combo charts share the
+    category axis and get a separate secondary value axis.
+    """
+    x_id = 1000 + index * 10
+    y_id = 2000 + index * 10
+    charts = list(getattr(chart, "_charts", None) or [chart])
+    for position, current in enumerate(charts):
+        x_axis = getattr(current, "x_axis", None)
+        y_axis = getattr(current, "y_axis", None)
+        if x_axis is not None:
+            x_axis.axId = x_id
+        if y_axis is not None:
+            y_axis.axId = y_id if position == 0 else y_id + 5 * position
+    for current in charts:
+        x_axis = getattr(current, "x_axis", None)
+        y_axis = getattr(current, "y_axis", None)
+        if x_axis is not None:
+            x_axis.crossAx = y_id
+        if y_axis is not None:
+            y_axis.crossAx = x_id
     if chart.legend is not None:
         chart.legend.position = "b"
 

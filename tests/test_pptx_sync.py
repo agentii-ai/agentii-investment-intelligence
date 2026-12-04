@@ -17,10 +17,21 @@ PLANS = Path(__file__).resolve().parent / "fixtures" / "office" / "slide-plans"
 MODEL = Path(__file__).resolve().parent / "fixtures" / "office" / "workbooks" / "deck-model.xlsx"
 
 
+def _neutral_title_plan(tmp_path: Path) -> Path:
+    """A pitch plan whose revenue action title does not hardcode the synced figure."""
+    spec = json.loads((PLANS / "pitch-12.json").read_text(encoding="utf-8"))
+    for slide in spec["slides"]:
+        if slide["slide_index"] == 4:
+            slide["title"] = "Revenue compounds 8% through FY2026E"
+    path = tmp_path / "pitch-neutral-title.json"
+    path.write_text(json.dumps(spec), encoding="utf-8")
+    return path
+
+
 def _built(tmp_path: Path):
     model = tmp_path / "deck-model.xlsx"
     shutil.copyfile(MODEL, model)
-    deck = pptx_build.build_deck(spec_path=PLANS / "pitch-12.json", out_path=tmp_path / "deck.pptx", model_path=model)
+    deck = pptx_build.build_deck(spec_path=_neutral_title_plan(tmp_path), out_path=tmp_path / "deck.pptx", model_path=model)
     return Path(deck["artifact"]), model
 
 

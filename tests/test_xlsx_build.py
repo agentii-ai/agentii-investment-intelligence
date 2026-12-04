@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
+import zipfile
 from pathlib import Path
 
 import openpyxl
@@ -35,6 +36,29 @@ def test_build_three_statement(tmp_path, sample_workbook_spec):
     assert "Revenue_FY2025" in workbook.defined_names
     assert workbook["Checks"]["E2"].value.startswith("=IF(")
     assert "Revenue build" in [workbook["Audit"][f"A{row}"].value for row in range(1, 10)]
+    workbook.close()
+
+
+def test_workbook_schema_accepts_explicit_chart_categories(tmp_path):
+    """A valid spec can override the label-column default with an explicit categories range."""
+    spec = json.loads((FIXTURES / "3-statement.json").read_text(encoding="utf-8"))
+    spec["charts"][0]["categories"] = "'Charts'!$A$2:$A$4"
+    path = _write(tmp_path, spec)
+    loaded = xlsx_build.load_spec(path)
+    assert loaded["charts"][0]["categories"] == "'Charts'!$A$2:$A$4"
+
+
+def test_workbook_has_no_excel_repair_number_format(tmp_path, sample_workbook_spec):
+    """Excel 16.95 prompts to repair a workbook whose styles use the pseudo-format BOOLEAN."""
+    spec_path = _write(tmp_path, sample_workbook_spec)
+    out = tmp_path / "out" / "SMPL-model.xlsx"
+    assert xlsx_build.build_workbook(spec_path=spec_path, out_path=out)["ok"] is True
+    with zipfile.ZipFile(out) as archive:
+        styles = archive.read("xl/styles.xml").decode("utf-8")
+    assert 'formatCode="BOOLEAN"' not in styles
+    workbook = openpyxl.load_workbook(out)
+    assert workbook["Checks"]["C2"].value is True
+    assert workbook["Checks"]["C2"].number_format == "General"
     workbook.close()
 
 

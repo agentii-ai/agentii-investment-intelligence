@@ -62,6 +62,23 @@ def test_date_drift():
     assert any("2028" in issue for issue in issues)
 
 
+def test_narrative_mismatch_is_detected():
+    slides = [
+        {
+            "index": 4,
+            "title": "Revenue reaches $540M",
+            "texts": ["Revenue reaches $540M"],
+            "notes": "Revenue reaches $500M.",
+            "tables": 1,
+            "charts": 0,
+            "pictures": 0,
+            "footer": "Source: 10-K",
+        },
+    ]
+    issues = pptx_check.narrative_issues(slides)
+    assert any("540" in issue for issue in issues)
+
+
 def test_missing_footer_and_trace():
     slides = [
         {"index": 1, "title": "Revenue build", "texts": ["Revenue"], "notes": "", "tables": 1, "charts": 0, "pictures": 0, "footer": ""},
@@ -116,3 +133,24 @@ def test_us_is_not_first_person():
         {"index": 1, "title": "T", "texts": ["US market revenue and US$ pricing."], "notes": "", "tables": 1, "charts": 0, "pictures": 0, "footer": "Source: 10-K"},
     ]
     assert pptx_check.language_issues(slides) == []
+
+
+@pytest.mark.parametrize("gate", ["source", "language", "date"])
+def test_language_source_and_date_gates_block_delivery(gate):
+    checks = {name: {"issues": []} for name in pptx_check.BLOCKING_GATES}
+    checks["structure"] = {"ok": True, "issues": []}
+    checks[gate] = {"issues": [f"{gate}: seeded"]}
+    ok, blocking, statuses = pptx_check._aggregate(checks)
+    assert ok is False
+    assert f"{gate}: seeded" in blocking
+    assert statuses[gate] == "fail"
+
+
+def test_clean_gates_aggregate_to_ok():
+    checks = {name: {"issues": []} for name in pptx_check.BLOCKING_GATES}
+    checks["structure"] = {"ok": True, "issues": []}
+    ok, blocking, statuses = pptx_check._aggregate(checks)
+    assert ok is True
+    assert blocking == []
+    assert set(statuses) == set(pptx_check.BLOCKING_GATES)
+    assert all(status == "pass" for status in statuses.values())

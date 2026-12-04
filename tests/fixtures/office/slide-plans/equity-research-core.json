@@ -48,7 +48,7 @@
     },
     {
       "id": "estimates",
-      "conclusion": "Our estimates sit 2% above consensus on revenue and 5% on EPS",
+      "conclusion": "Estimates sit 2% above consensus on revenue and 5% on EPS",
       "pillar_ref": "Estimates"
     },
     {
@@ -72,7 +72,7 @@
       "slide_index": 2,
       "kind": "executive_summary",
       "layout_name": "executive-summary",
-      "title": "We sit 2% above consensus on revenue and 5% on EPS",
+      "title": "Estimates sit 2% above consensus on revenue and 5% on EPS",
       "message": "Setup, estimates and risks frame the print",
       "exemption": "executive_summary",
       "trace_refs": []
@@ -110,7 +110,7 @@
       "slide_index": 5,
       "kind": "content",
       "layout_name": "content",
-      "title": "Our revenue estimate is 2% above consensus",
+      "title": "The revenue estimate is 2% above consensus",
       "message": "Pricing and volume drive the 12 of upside",
       "section": "estimates",
       "exhibit_ref": "Exhibit 2 \u2014 Estimates",
@@ -131,7 +131,7 @@
       "kind": "divider",
       "layout_name": "section",
       "title": "Estimates",
-      "message": "Where we differ from the street",
+      "message": "Where estimates differ from consensus",
       "section": "estimates",
       "trace_refs": []
     },
@@ -474,7 +474,7 @@
     },
     {
       "slide_index": 5,
-      "text": "Bridge our revenue estimate.",
+      "text": "Bridge the revenue estimate.",
       "trace_refs": [
         "Source p.5"
       ]

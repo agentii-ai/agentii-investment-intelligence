@@ -1,7 +1,9 @@
 """Dependency probe for the Office kernel (spec 073 FR-130–FR-135)."""
 from __future__ import annotations
 
+import importlib.metadata
 import importlib.util
+import platform
 import shutil
 import subprocess
 from pathlib import Path
@@ -44,6 +46,37 @@ def _find_soffice() -> str:
     return ""
 
 
+def _soffice_version(soffice: str) -> str:
+    if not soffice:
+        return "unavailable"
+    try:
+        result = subprocess.run(
+            [soffice, "--version"], capture_output=True, text=True, timeout=20
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return "unknown"
+    first_line = (result.stdout or result.stderr or "").strip().splitlines()
+    return first_line[0] if first_line else "unknown"
+
+
+def version_report(soffice: str = "") -> dict:
+    """Library, Python and renderer versions for reproducible build records."""
+    if not soffice:
+        soffice = _find_soffice()
+    versions: dict[str, str] = {}
+    for label in MODULES:
+        try:
+            versions[label] = importlib.metadata.version(label)
+        except importlib.metadata.PackageNotFoundError:
+            versions[label] = "missing"
+    return {
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "versions": versions,
+        "renderer": _soffice_version(soffice),
+    }
+
+
 def probe() -> dict:
     """Return a machine-readable dependency report."""
     missing: list[str] = []
@@ -73,6 +106,7 @@ def probe() -> dict:
         "pdftoppm": pdftoppm,
         "fonts": {f: (not fonts or f.lower() in fonts.lower()) for f in FONT_FAMILIES},
         "missing_fonts": missing_fonts,
+        **version_report(soffice),
     }
 
 

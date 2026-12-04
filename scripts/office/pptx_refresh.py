@@ -21,6 +21,30 @@ from .pptx_check import NUMBER, SCALES
 
 BINDINGS_SUFFIX = ".bindings.json"
 
+QC_BLOCKING = (
+    "structure",
+    "number-consistency",
+    "language",
+    "date",
+    "source",
+    "traceability",
+    "design-conformance",
+    "visual-render",
+    "narrative",
+    "contrast",
+    "typography",
+    "date-format",
+)
+
+
+def _enforce_qc(qc: Mapping) -> None:
+    """A refresh/sync must not deliver a deck whose blocking QC gates failed."""
+    gates = qc.get("gates") or {}
+    failed = [gate for gate in QC_BLOCKING if gates.get(gate) == "fail"]
+    if failed:
+        details = "; ".join(qc.get("issues") or []) or ", ".join(failed)
+        raise GateError(f"deck QC failed: {details}")
+
 
 def bindings_path(deck_path: str | Path) -> Path:
     deck = Path(deck_path)
@@ -110,8 +134,12 @@ def _replace_in_text(text: str, changes: Sequence[Mapping], standard: Mapping | 
         for change in changes:
             if abs(value - float(change["find"])) <= max(1e-6, abs(float(change["find"])) * 1e-9):
                 replacement = _format_like(match, float(change["replace"]), standard)
-                applied.append((match.group(0), replacement))
-                return replacement
+                raw = match.group(0)
+                leading = raw[: len(raw) - len(raw.lstrip())]
+                trailing = raw[len(raw.rstrip()) :]
+                final = f"{leading}{replacement}{trailing}"
+                applied.append((raw, final))
+                return final
         return match.group(0)
 
     return NUMBER.sub(substitute, text), applied
@@ -269,6 +297,9 @@ def refresh_deck(
     run_dir.mkdir(parents=True, exist_ok=True)
     target = run_dir / out.name
     shutil.copyfile(deck, target)
+    source_sidecar = deck.with_name(deck.name + ".sources.json")
+    if source_sidecar.is_file():
+        shutil.copyfile(source_sidecar, target.with_name(target.name + ".sources.json"))
     presentation = Presentation(str(target))
     _apply_plan(presentation, mapping)
     presentation.save(target)
@@ -276,6 +307,11 @@ def refresh_deck(
     render_dir = run_dir / "render"
     render_result = render_artifact(target, format="png", out_dir=render_dir)
     qc = pptx_check.check_deck(target, render_dir=render_dir, tokens=pptx_check.tokens_for_deck(deck))
+    try:
+        _enforce_qc(qc)
+    except GateError:
+        shutil.rmtree(run_dir, ignore_errors=True)
+        raise
     runner = GateRunner(("number-consistency", "traceability", "design-conformance", "visual-render", "manifest"))
     runner.run_sequence(
         {
@@ -285,7 +321,7 @@ def refresh_deck(
                 qc["numbers"] + leave_issues,
                 {},
             ),
-            "traceability": lambda: GateResult("traceability", "pass" if not qc.get("issues") else "warn", [], {}),
+            "traceability": lambda: GateResult("traceability", (qc.get("gates") or {}).get("traceability", "fail"), [], {}),
             "design-conformance": lambda: GateResult("design-conformance", "pass" if not qc["design"] else "fail", qc["design"], {}),
             "visual-render": lambda: GateResult(
                 "visual-render",
@@ -323,9 +359,12 @@ def refresh_deck(
             "pdf": render_result.get("pdf"),
             "pngs": render_result.get("pngs") or [],
         }
-        mf.record_gate(manifest, "number-consistency", "pass" if not qc["numbers"] else "fail")
-        mf.record_gate(manifest, "visual-render", "pass" if render_result.get("ok") else "fail")
-        mf.record_gate(manifest, "design-conformance", "pass" if not qc["design"] else "fail")
+        for gate_id, status in (qc.get("gates") or {}).items():
+            if gate_id == "deck-argument" and status == "fail":
+                status = "warn"
+            mf.record_gate(manifest, gate_id, status)
+        if leave_issues and not qc["numbers"]:
+            mf.record_gate(manifest, "number-consistency", "warn", leave_issues)
         mf.record_gate(manifest, "manifest", "pass")
         mf.write_manifest(out, manifest)
     return {
@@ -440,6 +479,9 @@ def sync_deck(*, deck: str | Path, model: str | Path, approve: bool = False, out
     run_dir.mkdir(parents=True, exist_ok=True)
     target = run_dir / out.name
     shutil.copyfile(deck, target)
+    source_sidecar = deck.with_name(deck.name + ".sources.json")
+    if source_sidecar.is_file():
+        shutil.copyfile(source_sidecar, target.with_name(target.name + ".sources.json"))
     presentation = Presentation(str(target))
     bound_payload = result["bound_payload"]
     for item in plan:
@@ -471,12 +513,17 @@ def sync_deck(*, deck: str | Path, model: str | Path, approve: bool = False, out
                 run.text = run.text.replace(change["find"], change["replace"])
     presentation.save(target)
     render_result = render_artifact(target, format="png", out_dir=run_dir / "render")
+    qc = pptx_check.check_deck(target, render_result=render_result, tokens=pptx_check.tokens_for_deck(deck))
+    try:
+        _enforce_qc(qc)
+    except GateError:
+        shutil.rmtree(run_dir, ignore_errors=True)
+        raise
 
     shutil.move(str(target), str(out))
     if render_result.get("ok"):
         render_result = persist_render(run_dir / "render", out, render_result)
     shutil.rmtree(run_dir, ignore_errors=True)
-    qc = pptx_check.check_deck(out, render_result=render_result, tokens=pptx_check.tokens_for_deck(deck))
     payload = result["bound_payload"]
     payload["model_hash"] = result["model_hash"]
     for binding in payload["bindings"]:
@@ -499,8 +546,10 @@ def sync_deck(*, deck: str | Path, model: str | Path, approve: bool = False, out
             "pdf": render_result.get("pdf"),
             "pngs": render_result.get("pngs") or [],
         }
-        mf.record_gate(manifest, "number-consistency", "pass")
-        mf.record_gate(manifest, "visual-render", "pass" if render_result.get("ok") else "fail")
+        for gate_id, status in (qc.get("gates") or {}).items():
+            if gate_id == "deck-argument" and status == "fail":
+                status = "warn"
+            mf.record_gate(manifest, gate_id, status)
         mf.record_gate(manifest, "manifest", "pass")
         mf.write_manifest(out, manifest)
     return {
@@ -520,18 +569,13 @@ def _manifest_from_check(out_deck: Path, source_deck: Path, qc: Mapping, render_
     token_file = pptx_tokens.token_path("default")
     template_file = kit_root() / "templates" / "office" / "decks" / "house-research-deck.pptx"
     gate_status = dict(qc.get("gates") or {})
-    required = {
-        "structure": gate_status.get("structure", "fail"),
-        "deck-argument": gate_status.get("deck-argument", "fail"),
-        "source": gate_status.get("source", "fail"),
-        "template": "pass",
-        "design-conformance": gate_status.get("design-conformance", "fail"),
-        "visual-render": gate_status.get("visual-render", "fail"),
-        "number-consistency": gate_status.get("number-consistency", "fail"),
-        "traceability": gate_status.get("traceability", "fail"),
-        "manifest": "pass",
-        "office-compat": gate_status.get("structure", "fail"),
-    }
+    required = dict(gate_status)
+    required.pop("manifest", None)
+    if required.get("deck-argument") == "fail":
+        required["deck-argument"] = "warn"
+    required.setdefault("template", "pass")
+    required["manifest"] = "pass"
+    required.setdefault("office-compat", gate_status.get("structure", "fail"))
     gates = [mf.make_gate(gate, status) for gate, status in required.items()]
     manifest = mf.new_manifest(
         artifact_path=out_deck,

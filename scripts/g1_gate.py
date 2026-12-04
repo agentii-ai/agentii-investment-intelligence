@@ -132,6 +132,55 @@ def check_frontmatter(fm: dict) -> list[str]:
     return problems
 
 
+def recount_claims(claims: list[dict]) -> dict[str, int]:
+    """Check 45: recompute the declared counts from `claims[]` itself.
+
+    A declaration that is not recomputed is a declaration like any other. The
+    function is production code (not a test helper) so the gate can wire it.
+    """
+    out = {"facts_count": 0, "deducted_count": 0, "views_count": 0}
+    key = {"FACT": "facts_count", "DEDUCTED": "deducted_count", "VIEW": "views_count"}
+    for claim in claims:
+        out[key[claim["claim_class"]]] += 1
+    return out
+
+
+def check_claim_counts(fm: dict) -> list[str]:
+    """Compare declared counts with a recomputation from `claims[]` (Check 45)."""
+    claims = fm.get("claims")
+    if not isinstance(claims, list):
+        return []
+    try:
+        actual = recount_claims(claims)
+    except (KeyError, TypeError):
+        return ["SCHEMA_MISMATCH: claims[] entry missing claim_class"]
+    problems: list[str] = []
+    for field, count in actual.items():
+        if field in fm and fm[field] != count:
+            problems.append(
+                f"VALUE_MISMATCH: {field}={fm[field]} but claims[] recomputes to {count} "
+                f"(Check 45)"
+            )
+    return problems
+
+
+def check_claim_citations(fm: dict) -> list[str]:
+    """FR-003: an unclassed or uncited claim is inadmissible."""
+    claims = fm.get("claims")
+    if not isinstance(claims, list):
+        return []
+    problems: list[str] = []
+    for index, claim in enumerate(claims):
+        if not isinstance(claim, dict):
+            problems.append(f"SCHEMA_MISMATCH: claims[{index}] is not an object")
+            continue
+        if not claim.get("claim_class"):
+            problems.append(f"SCHEMA_MISMATCH: claims[{index}].claim_class is missing")
+        if not claim.get("citation"):
+            problems.append(f"CITATION_MISSING: claims[{index}].citation is empty")
+    return problems
+
+
 def check_artifact(path: Path) -> list[str]:
     """Frontmatter problems for one artifact.
 
@@ -519,6 +568,7 @@ def check_artifact_full(path: Path, *, constitution_path: Path | None = None,
                           and isinstance(c.get("value"), (int, float))):
                     problems.append(f"SCHEMA_MISMATCH: entity_claims[{i}] missing "
                                     f"entity/metric/value (Q20)")
+    problems += check_claim_citations(fm)
     if constitution_path and constitution_path.is_file():
         try:
             constitution = yaml.safe_load(constitution_path.read_text(encoding="utf-8")) or {}
@@ -537,9 +587,14 @@ def check_artifact_full(path: Path, *, constitution_path: Path | None = None,
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="G1 deterministic gate (S1-minimal)")
     p.add_argument("--artifact", required=True, help="artifact .md file to check")
+    p.add_argument("--json", action="store_true",
+                   help="emit the spec-067 GateResult JSON (delegates to validation_gate)")
     args = p.parse_args(argv)
 
     path = Path(args.artifact)
+    if args.json:
+        import validation_gate  # lazy: avoids a circular import at module load
+        return validation_gate.main(["--artifact", str(path), "--json"])
     if not path.is_file():
         print(f"G1 FAIL — artifact not found: {path}", file=sys.stderr)
         return 1

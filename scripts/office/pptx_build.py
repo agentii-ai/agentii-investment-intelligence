@@ -447,6 +447,8 @@ def build_deck(
     slide_texts = pptx_check.slide_texts(Presentation(temp_path))
     argument = _deck_gate_report(spec, slide_texts)
     numbers = pptx_check.number_issues(slide_texts)
+    language = pptx_check.language_issues(slide_texts)
+    dates = pptx_check.date_issues(slide_texts, spec.get("as_of_date"))
     deck_presentation = Presentation(temp_path)
     design = (
         pptx_check.design_issues(deck_presentation, tokens)
@@ -482,6 +484,8 @@ def build_deck(
             "design-conformance",
             "visual-render",
             "number-consistency",
+            "language",
+            "date",
             "traceability",
             "manifest",
             "office-compat",
@@ -501,6 +505,8 @@ def build_deck(
                 {},
             ),
             "number-consistency": lambda: GateResult("number-consistency", "pass" if not numbers else "fail", numbers, {}),
+            "language": lambda: GateResult("language", "pass" if not language else "fail", language, {}),
+            "date": lambda: GateResult("date", "pass" if not dates else "fail", dates, {}),
             "traceability": lambda: GateResult(
                 "traceability",
                 "pass" if not traces else "fail",
@@ -563,8 +569,8 @@ def build_deck(
         render={"status": "rendered" if render_result and render_result.get("ok") else "not_run",
                 "pdf": render_result.get("pdf") if render_result else None,
                 "pngs": render_result.get("pngs") if render_result else []},
-        qc={"status": "passed" if not numbers and not design else "warnings",
-            "findings_summary": {"critical": len(argument) + len(traces), "important": len(numbers) + len(design), "minor": len(footers)}},
+        qc={"status": "passed" if not numbers and not design and not language and not dates else "warnings",
+            "findings_summary": {"critical": len(argument) + len(traces), "important": len(numbers) + len(design) + len(language) + len(dates), "minor": len(footers)}},
     )
     token_source = pptx_tokens.token_path(spec.get("theme_mode", "default"))
     source_files = {"spec": spec_path, "template": template_path, "tokens": token_source, "profile": profile_path}

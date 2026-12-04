@@ -59,6 +59,30 @@ All notable changes to `agentii-investment-intelligence`.
   rebuilt.
 
 ### Fixed
+- **Excel repair prompts on generated workbooks (spec 073, 2026-11-26).** Excel 16.95.1 warned that
+  generated `.xlsx` files had a problem and offered to repair them. Three OOXML constructs caused it:
+  check cells used openpyxl's pseudo number format `BOOLEAN`; chart series colours were written as
+  8-digit ARGB inside DrawingML `<a:srgbClr>`, which requires `RRGGBB`; and pinned chart axis ids left
+  `crossAx` pointing at the removed default ids (`100`/`10`). Check cells now use General, chart colours
+  are 6-digit RGB, and axis ids/`crossAx` are updated together (combo charts share the category axis).
+  All 11 workbook models and 10 active registered templates now open in Excel 16.95.1 with no repair prompt;
+  the 3-statement and DCF Checks recalculate to TRUE/PASS on load, and PowerPoint 16.95.1 opens all five
+  pilot decks without repair. Regression tests:
+  `test_workbook_has_no_excel_repair_number_format`,
+  `test_pinned_axis_ids_and_cross_references_are_consistent`.
+- **Chart categories no longer reuse the value range.** A yearly revenue chart labelled its category
+  axis with 420/500/540 instead of FY2024/FY2025/FY2026E. Categories now default to the label column on
+  the series' rows, including pie/doughnut; an explicit `categories` range is now accepted by
+  `workbook-spec.schema.json` and still wins (`test_chart_categories_default_to_the_label_column`,
+  `test_workbook_schema_accepts_explicit_chart_categories`).
+- **Spec 073 acceptance records now separate measured evidence from declared gaps.** Excel/PowerPoint
+  open/no-repair evidence, the 10 active workbook templates, and the SC-012/018/024 `not_run` exceptions
+  are locked by `tests/test_acceptance_records.py`; plan/task status no longer claims Office was
+  unmeasured.
+- **Build manifests now record the reproducible environment.** `deps.probe()` reports Python, library and
+  renderer versions, and every new manifest carries an `environment` block (openpyxl, python-pptx, lxml,
+  PyYAML, jsonschema, Pillow, PyMuPDF, LibreOffice) satisfying FR-135. Manifest version **1.1** requires
+  the block; version 1.0 remains valid for previously generated manifests.
 - **X-Agentii-Trace contract pair reconciled with the deployed behaviour** — `contracts/x-agentii-trace-header.md`
   and `contracts/x-agentii-trace-delivery.md` to v1.1 (spec 060). v1.0 described a mechanism that was
   never running: a Redis-counter `run_id` mint (the MCP runs with **no environment variables** and no

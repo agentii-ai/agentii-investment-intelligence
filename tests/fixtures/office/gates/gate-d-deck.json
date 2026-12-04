@@ -13,6 +13,8 @@
     "design-conformance": "pass",
     "visual-render": "pass",
     "number-consistency": "pass",
+    "language": "pass",
+    "date": "pass",
     "traceability": "pass",
     "manifest": "pass",
     "office-compat": "pass"

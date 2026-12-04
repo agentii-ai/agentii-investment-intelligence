@@ -1,0 +1,4 @@
+[
+  {"source_id": "doc-a", "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "document_id": "doc-a"},
+  {"source_id": "doc-b", "content_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "document_id": "doc-b"}
+]

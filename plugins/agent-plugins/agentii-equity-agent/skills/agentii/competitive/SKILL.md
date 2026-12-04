@@ -116,6 +116,36 @@ Per-tool failure modes and fallback actions are tabulated in `references/tool-fa
 
 ## Output File
 
+**Deterministic gate (spec 067).** Before writing the deliverable, resolve the kit root
+(`contracts/kit-root.md`) and run the gate:
+
+```bash
+# --- resolve the agentii kit root (contracts/kit-root.md) ---
+KIT=""
+for c in "${AGENTII_KIT_ROOT:-}" \
+         "$(cat "$HOME/.claude/skills/agentii/.kit-root" 2>/dev/null)" \
+         "${CLAUDE_PLUGIN_ROOT:-}"; do
+  [ -n "$c" ] && [ -f "$c/scripts/agentii_cmd.py" ] && { KIT="$c"; break; }
+done
+if [ -z "$KIT" ]; then
+  d="$PWD"
+  while [ "$d" != "/" ]; do
+    [ -f "$d/scripts/agentii_cmd.py" ] && { KIT="$d"; break; }
+    d="$(dirname "$d")"
+  done
+fi
+[ -n "$KIT" ] || { echo "agentii kit not found — see contracts/kit-root.md" >&2; exit 1; }
+[ -f "$KIT/scripts/validation_gate.py" ] || {
+  echo "validation_gate.py missing from $KIT." >&2
+  echo "That checkout is stale — $KIT/scripts/ should hold the current kit." >&2
+  exit 1
+}
+python3 "$KIT/scripts/validation_gate.py" --artifact <draft-path> --json
+```
+
+If the gate reports `withheld: true`, do **not** write the deliverable, `agentii.md`, the snapshot, or the
+session archive; record the failure and stop. A gate that did not run records `VACUOUS`, not a pass.
+
 Write the final deliverable to `{ticker}/{YYYY-MM-DD_HHMM}_competitive_peer-positioning.md` .
 
 ## Output Structure

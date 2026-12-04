@@ -192,7 +192,18 @@ def test_refresh_skill_updates_deck_numbers_atomically(tmp_path):
     (workspace / "specs" / "deck.json").write_text(json.dumps(deck_spec), encoding="utf-8")
     assert _run(workspace, "build-pptx", "--spec", "specs/deck.json", "--out", "outputs/deck.pptx", "--model", "outputs/model.xlsx").returncode == 0
     mapping = workspace / "specs" / "mapping.json"
-    mapping.write_text(json.dumps({"changes": [{"find": 540, "replace": 560}], "standard": {"suffix": "", "decimals": 0}}), encoding="utf-8")
+    mapping.write_text(
+        json.dumps(
+            {
+                "changes": [
+                    {"find": 540_000_000, "replace": 560_000_000},
+                    {"find": 540, "replace": 560},
+                    {"find": 8, "replace": 12},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
     preview = _run(
         workspace,
         "refresh-pptx",

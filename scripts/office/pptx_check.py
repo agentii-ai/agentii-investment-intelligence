@@ -631,6 +631,41 @@ def tokens_for_deck(path: str | Path) -> dict:
     return token_source_for_deck(path)[0]
 
 
+BLOCKING_GATES = (
+    "structure",
+    "manifest",
+    "deck-argument",
+    "number-consistency",
+    "design-conformance",
+    "visual-render",
+    "traceability",
+    "source",
+    "language",
+    "date",
+    "narrative",
+    "contrast",
+    "typography",
+    "date-format",
+)
+
+
+def _aggregate(checks: Mapping[str, Mapping]) -> tuple[bool, list[str], dict[str, str]]:
+    """Every named QC gate is blocking: a gate marked fail must also fail delivery."""
+    blocking: list[str] = []
+    for gate in BLOCKING_GATES:
+        report = checks[gate]
+        if gate == "structure":
+            if not report.get("ok"):
+                blocking.extend(report.get("issues") or [])
+        elif report.get("issues"):
+            blocking.extend(report["issues"])
+    statuses = {
+        gate: ("pass" if not report.get("issues") and report.get("ok", True) else "fail")
+        for gate, report in checks.items()
+    }
+    return not blocking, blocking, statuses
+
+
 def check_deck(
     path: str | Path,
     render_dir: str | Path | None = None,
@@ -682,16 +717,10 @@ def check_deck(
         "typography": {"issues": typography_issues(presentation)},
         "date-format": {"issues": date_format_issues(slides)},
     }
-    blocking = []
-    for gate in ("structure", "manifest", "deck-argument", "number-consistency", "design-conformance", "visual-render", "traceability", "narrative", "contrast", "typography", "date-format"):
-        if gate == "structure":
-            if not structure["ok"]:
-                blocking.extend(structure["issues"])
-        elif checks[gate]["issues"]:
-            blocking.extend(checks[gate]["issues"])
+    ok, blocking, gates = _aggregate(checks)
     return {
-        "ok": not blocking,
-        "gates": {gate: ("pass" if not report.get("issues") and report.get("ok", True) else "fail") for gate, report in checks.items()},
+        "ok": ok,
+        "gates": gates,
         "issues": blocking,
         "numbers": numbers,
         "design": design,

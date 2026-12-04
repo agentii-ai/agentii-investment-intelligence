@@ -1,6 +1,6 @@
 # Spec 073 release checklist
 
-**Date**: 2026-11-25 · **Branch**: `main` (no feature branch) · **Kernel**: 1.0.0
+**Date**: 2026-11-27 · **Branch**: `main` (no feature branch) · **Kernel**: 1.0.0
 
 ## Phase exit criteria
 
@@ -17,30 +17,40 @@
 | US6 | comments/markups, trace report, model sync | PASS | `gate-q3-review-sync.json` |
 | US0b | 11 pilots pass; 6 verticals enabled; V2/V3 migration paths | PASS | `gate-v-verticals.json` |
 | Benchmark | 119 tasks (58 PE / 61 IC), 5 rooms, 2 templates, rubric, task-aware reference 100% | **PARTIAL — reference-check only; SC-024 not_run** | `benchmarks/073/results/gate-b.json`; `report.md` and `reference-set.json` (11/119 representative set) |
-| Polish | security, perf, contracts, packaging, quickstart, automated acceptance, licence | **PASS for automated scope** — analyst pilot (SC-018), agent benchmark (SC-024) and Microsoft Office acceptance **not run** | this directory; `tests/test_office_*`; `office-acceptance.md` |
+| Polish | security, perf, contracts, packaging, quickstart, automated acceptance, licence | **PASS for automated scope** — analyst pilot (SC-018), agent benchmark (SC-024) and Office interactive acceptance **not run**; Excel 11/11 and PowerPoint 5/5 open/no-repair measured | this directory; `tests/test_office_*`; `office-acceptance.md` |
 
-## Measurement status (2026-11-25)
+## Measurement status (measured 2026-11-26; analysis remediation 2026-11-27)
 
 | Criterion | Status | Evidence / gap |
 |---|---|---|
-| SC-001 Excel/PowerPoint compatibility | **not_run** | No Microsoft Office on this workstation; `office-acceptance.md` records the automated substitute. |
+| SC-001 Excel/PowerPoint compatibility | **partially measured** | Excel 16.95.1 opens 11/11 generated models and 10/10 active workbook templates with no repair prompt after the 2026-11-26 fixes (BOOLEAN number format, 8-digit chart colours, stale chart `crossAx`); the 3-statement and DCF Checks sheets recalculated to TRUE/PASS on load (and after an input change to `Inputs!B2`). PowerPoint 16.95.1 opens 5/5 pilot decks with no repair prompt. Interactive save/edit and native object edits remain `not_run` (AppleScript `-600`). |
 | SC-006/SC-007/SC-019 performance and time-to-output | **measured for deterministic budgets; SC-019 not measured** | `tests/fixtures/office/gates/gate-x-perf.json`; no end-to-end analyst timing study. |
-| SC-011 deck compatibility | **not_run** | LibreOffice render + structural validation only; no PowerPoint repair test. |
+| SC-011 deck compatibility | **partially measured** | PowerPoint 16.95.1 opened all five 12-slide pilot decks with no repair prompt (window-level open check, 2026-11-26); native edit and speaker-notes interaction remain `not_run` because PowerPoint AppleScript returns `-600`. |
 | SC-012 PowerPoint fidelity | **not_run** | `render_similarity.py` exists; no PowerPoint reference render set. |
 | SC-026 design consistency with 072 | **measured (072 HTML ↔ 073 PPTX)** | `tests/fixtures/office/gates/gate-o-parity.json`: 12 slides, median 0.915 against the 0.90 cross-format floor, 0 undeclared styles. |
 | SC-018 analyst usability | **not_run** | `tests/acceptance/analyst-pilot-protocol.md`; no participants yet. |
-| SC-024 benchmark score | **not_run** | The published 11/119 result is a kit-built reference-check, not an agent run. |
+| SC-024 benchmark score | **not_run** | The published 11/119 result is a kit-built reference-check, not an agent run. A full 119/119 reference sweep also passed on 2026-11-26; it remains `run_type: reference_only` and does not satisfy SC-024. |
+
+**2026-11-27 automated rebuild**: the three release artifacts were regenerated from the current kernel (`/tmp/office-073-release-2026-11-27`), and a broader final suite build (`/tmp/office-073-final-2026-11-27`) produced all 10 active workbook templates and all 5 slide plans. Every workbook audits 0 critical/important/minor; every deck reports 0 issues and 14/14 gates pass; all manifests are 1.1 with an environment block; the Checks cells read `D2=True`, `E2=PASS`, `E4=PASS`. This is automated verification, not a new Office GUI acceptance; the 2026-11-26 Excel/PowerPoint open evidence above stands.
+
+**2026-11-29 re-verification**: a fresh suite at `/tmp/office-073-final-2026-11-29` rebuilt all 10 active workbook templates and all 5 slide plans with the same code; 10/10 workbooks audit 0 findings, 5/5 decks report 0 issues and 14/14 gates pass, and all manifests verify at 1.1. No code changes since 2026-11-27.
+
+**QC aggregation fix (2026-11-27)**: `check_deck` marked `source`, `language` and `date` gates but did not include their issues in `ok`/`issues`; a deck could report `ok=true` with `language=fail`. All 14 gates are now blocking, the equity-research-core plan's first-person wording was neutralized, and regression tests cover the aggregation. The deck build path also runs `language`/`date` gates now, refresh/sync enforce the same blocking QC gates before writing a manifest, the manifest schema enum carries all 14 QC gate ids, and the pitch deck rebuilt with 12/12 build gates pass. Refresh replacement also preserves the whitespace the number regex consumes. A pre-existing `deck-argument` finding on an edited deck is recorded as a warning; delivery still requires a `check-pptx` pass.
 
 ## Release gates
 
-- [x] `python scripts/check.py` — 0 issues (44 sections, non-trivial surface)
-- [x] Full `pytest` suite — `1299 passed, 16 skipped, 16 xfailed`, 0 failed (13:12). The four large-fixture performance tests skip by default; the generated-fixture run is `6 passed` and records `gate-x-perf.json`.
+- [x] `python scripts/check.py` — 0 issues, 10,406 examinations, 44 sections (non-trivial surface)
+- [x] Full `pytest` suite — `1333 passed, 15 skipped, 16 xfailed`, 0 failed (16:38 on 2026-11-27, kit `.venv` Python 3.14.6), including the Excel repair, chart-category, explicit-categories, acceptance-record, adopt-sidecar-warning, deck-QC-aggregation, refresh/sync-QC, negative-fixture-map, version-reporting and house-template isolation regressions. The large-fixture performance tests skip by default; the generated-fixture run is `6 passed` and records `gate-x-perf.json`.
+- [x] Spec 073 analysis remediation Phase 15 — acceptance-record test, explicit chart-categories schema, plan/task status reconciliation; post-remediation analysis has 0 CRITICAL/HIGH spec findings (the shared feature-pointer mismatch is an environment blocker, not an artifact defect).
+- [x] 073 feature-pointer preflight — `bash tests/acceptance/preflight_073.sh` asserts the pointer is 073 and runs `AGENTII_REQUIRE_FEATURE_073=1 ./.venv/bin/python -m pytest tests/test_acceptance_records.py::test_active_feature_pointer_targets_spec_073`; passed on 2026-11-27 on every activation (10 passed). Rerun immediately before release: another session repeatedly reset the shared pointer to 041 during this session and it was re-activated before each preflight (currently 073 for the release window), and the wrapper exits 2 on mismatch.
+- [x] Release runbook — `tests/acceptance/release-runbook-073.md` covers pointer activation, preflight, full suite, artifact build, Office acceptance, SC-012 reference render and the SC-018/SC-024 gaps.
 - [x] Contract mirror: six schemas byte-identical to `specs/073-financial-xlsx-pptx/contracts/`
 - [x] Packaging mirrors: `3-statement`, `dcf`, `comps`, `lbo`, `xlsx-financials`, `pitch-deck`, `earnings-preview` → 0 stale
+- [x] New manifests are version 1.1 and require the `environment` block; version 1.0 remains valid for previously generated manifests.
 - [x] No stale artifact delivered as current: `manifest verify` exits 7 on a changed model/template/token
 - [x] Degraded modes: exit 2 with exact remediation; no file claimed
 - [x] Licence boundary: no GPL/AGPL/EUPL/unlicensed code in the MIT core; PyMuPDF is test-only
-- [x] Branch is `main`; the earlier spec-073 implementation is committed locally (`git log --oneline --grep 'spec 073'`); the 2026-11-25 remediation working tree is uncommitted and not pushed
+- [x] Branch is `main`; the earlier spec-073 implementation is committed locally (`git log --oneline --grep 'spec 073'`); the 2026-11-26/27 analysis-remediation working tree is uncommitted and not pushed
 
 ## Skill registry note
 
@@ -52,10 +62,12 @@ bijection and is rejected by Check 30.
 
 ## Acceptance note
 
-Microsoft Office is not installed on this machine. Excel/PowerPoint acceptance is recorded
-as **not run** in `office-acceptance.md`; LibreOffice recalc/render, structural validation
-and programmatic reopen provide the automated evidence. No artifact is claimed to have been
-opened in Excel or PowerPoint.
+Microsoft Office 16.95.1 is installed. Excel opened 11/11 generated models and 10 active
+workbook templates with no repair prompt and recalculated the 3-statement/DCF Checks to
+TRUE/PASS; PowerPoint opened all five pilot decks with no repair prompt (2026-11-26). The
+interactive edit/save checks and the PowerPoint reference render remain **not_run** because
+Office AppleScript returns `-600`; see `office-acceptance.md` for the exact evidence and the
+SC-012 review checklist.
 
 ## Post-analysis fixes (2026-11-23)
 
@@ -119,7 +131,7 @@ SC-001 remains **not verified**: no Microsoft Excel/PowerPoint on this machine; 
 | Benchmark aggregate could not find reference scorecards | score discovery is recursive | `test_benchmark.py::test_score_finds_scorecards_in_the_reference_subdirectory` |
 | Quickstart commands were not runnable | actual fixture paths, template ids and workspace-relative outputs; all commands executed end to end | quickstart run 2026-11-25 |
 
-PowerPoint-side SC-001/SC-011/SC-012 acceptance remains **not run**; the automated substitute is LibreOffice render + structural validation + programmatic reopen.
+PowerPoint interactive edit/save and the SC-012 reference render remain **not run**; PowerPoint open/no-repair is measured 5/5, and the automated substitute for the unperformed parts is LibreOffice render + structural validation + programmatic reopen.
 
 ## Fourth deep-pass fixes (2026-11-25)
 

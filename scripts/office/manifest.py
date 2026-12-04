@@ -10,7 +10,7 @@ from typing import Any, Iterable, Mapping, Sequence
 from . import KERNEL_VERSION
 from .paths import GateError, StaleError, UsageError, contracts_dir
 
-MANIFEST_VERSION = "1.0"
+MANIFEST_VERSION = "1.1"
 SPEC_VERSION = "2.0"
 MANIFEST_SUFFIX = ".manifest.json"
 SOURCES_SUFFIX = ".sources.json"
@@ -59,6 +59,12 @@ BLOCKING_GATE_IDS = {
     "visual-render",
     "design-conformance",
     "traceability",
+    "language",
+    "date",
+    "narrative",
+    "contrast",
+    "typography",
+    "date-format",
     "manifest",
     "preservation",
     "edit-checkpoint",
@@ -148,6 +154,8 @@ def new_manifest(
         raise UsageError(f"unsupported artifact type: {artifact_type}")
     if not source_hashes:
         raise UsageError("a manifest requires at least one source hash")
+    from .deps import version_report
+
     artifact = Path(artifact_path)
     manifest: dict[str, Any] = {
         "manifest_version": MANIFEST_VERSION,
@@ -158,6 +166,7 @@ def new_manifest(
             "status": status,
         },
         "producer": {"name": "agentii-office-kernel", "version": KERNEL_VERSION},
+        "environment": version_report(),
         "spec": {"version": spec_version, "hash": spec_hash},
         "template": dict(template),
         "tokens": dict(tokens),

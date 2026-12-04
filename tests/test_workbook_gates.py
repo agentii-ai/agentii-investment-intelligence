@@ -135,6 +135,27 @@ def test_adopt_marks_an_unrecalculated_model_unverified(tmp_path, monkeypatch):
     assert any("unverified" in warning for warning in manifest["warnings"])
 
 
+def test_adopt_warns_when_model_values_sidecar_cannot_be_written(tmp_path, monkeypatch):
+    model = _build(tmp_path)
+    monkeypatch.setattr(
+        xlsx_build,
+        "recalc_report",
+        lambda path: {"status": "success", "total_formulas": 0, "total_errors": 0, "not_computed": []},
+    )
+
+    def fail(*_args, **_kwargs):
+        raise OSError("sidecar path unavailable")
+
+    monkeypatch.setattr(xlsx_build.model_values, "write_values", fail)
+    result = xlsx_build.adopt_existing_model(
+        model_path=model, out_path=tmp_path / "adopted.xlsx", as_of_date="2026-06-30"
+    )
+    assert result["unverified"] is False
+    assert any("model values sidecar not written" in warning for warning in result["warnings"])
+    manifest = mf.load_manifest(tmp_path / "adopted.xlsx")
+    assert any("model values sidecar not written" in warning for warning in manifest["warnings"])
+
+
 def test_edit_preserves_existing_cell_conventions(tmp_path):
     model = _build(tmp_path)
     before = __import__("openpyxl").load_workbook(model)

@@ -54,6 +54,21 @@ def append_entry(shard_path: Path, entry: dict) -> None:
         os.close(fd)
 
 
+def append_json_line(path: Path, payload: dict) -> None:
+    """Append one arbitrary NDJSON record with the same O_APPEND discipline.
+
+    Promotion batches are not per-subagent journal entries (they do not carry
+    `skill_id`), but they must use the same single-write append primitive.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(payload, ensure_ascii=False) + "\n"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+    try:
+        os.write(fd, line.encode("utf-8"))
+    finally:
+        os.close(fd)
+
+
 def read_shard(shard_path: Path) -> list[dict]:
     if not shard_path.is_file():
         return []
