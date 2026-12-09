@@ -237,11 +237,13 @@ def cmd_check_pptx(args) -> dict:
     )
     from office.pptx_check import check_deck
 
+    model = resolve_workspace_path(args.model, must_exist=True) if args.model else None
     result = check_deck(
         path,
         render_dir=render_dir,
         reference_render_dir=reference_render_dir,
         pitch=bool(getattr(args, "pitch", False)),
+        model=model,
     )
     if getattr(args, "comments", False):
         from office.review import review_report
@@ -411,6 +413,7 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--reference-render-dir", help="PowerPoint reference renders for SC-012 similarity")
     check.add_argument("--comments", action="store_true", help="include native comments and shape markups")
     check.add_argument("--pitch", action="store_true", help="evaluate the pitch-deck grammar and record the pitch rubric")
+    check.add_argument("--model", help="workbook used to resolve model trace refs")
     check.set_defaults(func=cmd_check_pptx)
 
     trace = add("trace", "deck model/citation trace report")

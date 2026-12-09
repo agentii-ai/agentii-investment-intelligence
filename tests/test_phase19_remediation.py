@@ -76,7 +76,7 @@ def test_spec_status_records_gate_u_pass():
 def test_plan_task_total_is_current_or_marked_historical():
     text = (SPEC / "plan.md").read_text(encoding="utf-8")
     line = next(line for line in text.splitlines() if "bringing the total to" in line)
-    assert "295" in line or "at that time" in line.lower(), line
+    assert "301" in line or "at that time" in line.lower(), line
     assert "Gate V status (2026-12-07" in text
 
 

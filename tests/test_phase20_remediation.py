@@ -221,7 +221,7 @@ def test_plan_total_includes_phase_19():
         line for line in (SPEC / "plan.md").read_text(encoding="utf-8").splitlines()
         if "bringing the total to" in line
     )
-    assert "295" in line, line
+    assert "301" in line, line
 
 
 def test_t212_reports_the_full_reference_sweep():

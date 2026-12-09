@@ -219,7 +219,7 @@ def _values_equal(first: object, second: object) -> bool:
     return str(first) == str(second)
 
 
-def binding_issues(spec: Mapping, model_path: str | Path | None) -> list[str]:
+def binding_issues(spec: Mapping, model_path: str | Path | None, deck_path: str | Path | None = None) -> list[str]:
     """Resolve every declared binding against the supplied model or citation.
 
     A named range must exist and its target cell(s) must carry a value; a cell
@@ -240,10 +240,34 @@ def binding_issues(spec: Mapping, model_path: str | Path | None) -> list[str]:
         kind = target.get("kind")
         label = binding.get("id")
         if kind == "citation":
-            if not str(target.get("citation_url") or "").strip():
+            url = str(target.get("citation_url") or "").strip()
+            if not url:
                 issues.append(f"traceability: binding {label} has an empty citation_url")
+            elif not url.startswith(("http://", "https://", "/v/")):
+                issues.append(f"traceability: binding {label} citation_url is not a valid citation URL")
         elif kind not in {"named_range", "cell"}:
             issues.append(f"traceability: binding {label} has an unknown target kind {kind!r}")
+    if deck_path is not None:
+        try:
+            slides = list(Presentation(str(deck_path)).slides)
+        except Exception:
+            slides = []
+        for binding in bindings:
+            index = binding.get("slide_index")
+            label = binding.get("id")
+            if not isinstance(index, int) or index < 1 or index > len(slides):
+                issues.append(f"traceability: binding {label} names slide {index}, but the deck has {len(slides)}")
+                continue
+            object_id = binding.get("object_id")
+            names = {str(shape.name) for shape in slides[index - 1].shapes}
+            declared = {
+                str(item.get("id"))
+                for group in (spec.get("tables") or [], spec.get("charts") or [])
+                for item in group
+                if item.get("id")
+            }
+            if object_id and str(object_id) not in names and str(object_id) not in declared:
+                issues.append(f"traceability: binding {label} names object {object_id}, which is not on slide {index}")
     if model_bindings and model_path is None:
         issues.append("traceability: model bindings are declared but no model workbook was supplied")
         return issues
@@ -346,20 +370,15 @@ def _citation_resolves(ref: str, citations: set[str], urls: set[str]) -> bool:
         return False
     if text in urls:
         return True
-    for citation in citations:
-        if text == citation:
-            return True
-        # A note may cite the source and section ("Peer filings FY2025") while
-        # the footer appends the model/tool attribution after a separator.
-        if citation.startswith(text + " ") or citation.startswith(text + ";") or citation.startswith(text + ","):
-            return True
-    return False
+    return text in citations
 
 
 def trace_report(
     deck_path: str | Path,
     model_path: str | Path | None = None,
     spec: Mapping | None = None,
+    *,
+    require_model_refs: bool = True,
 ) -> dict:
     deck_path = Path(deck_path)
     presentation = Presentation(str(deck_path))
@@ -385,7 +404,9 @@ def trace_report(
                 entry["kind"] = "model"
                 if workbook is None:
                     entry["resolved"] = False
-                    issues.append(f"traceability: slide {index} ref {ref} cannot be checked without the model")
+                    entry["checked"] = False
+                    if require_model_refs:
+                        issues.append(f"traceability: slide {index} ref {ref} cannot be checked without the model")
                 elif not _model_ref_exists(workbook, sheet, address):
                     entry["resolved"] = False
                     issues.append(f"traceability: slide {index} ref {ref} does not exist in the model")

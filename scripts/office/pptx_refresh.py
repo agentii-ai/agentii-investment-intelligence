@@ -21,26 +21,19 @@ from .pptx_check import NUMBER, SCALES
 
 BINDINGS_SUFFIX = ".bindings.json"
 
-QC_BLOCKING = (
-    "structure",
-    "number-consistency",
-    "language",
-    "date",
-    "source",
-    "traceability",
-    "design-conformance",
-    "visual-render",
-    "narrative",
-    "contrast",
-    "typography",
-    "date-format",
-)
+QC_BLOCKING = tuple(gate for gate in pptx_check.BLOCKING_GATES if gate != "manifest")
 
 
-def _enforce_qc(qc: Mapping) -> None:
-    """A refresh/sync must not deliver a deck whose blocking QC gates failed."""
+def _enforce_qc(qc: Mapping, *, strict_argument: bool = True) -> None:
+    """A refresh/sync must not deliver a deck whose blocking QC gates failed.
+
+    A deck without a source spec has no argument baseline to compare against;
+    the caller may keep the pre-existing argument finding advisory. A deck with
+    a spec must pass the argument/pitch gates like a build.
+    """
     gates = qc.get("gates") or {}
-    failed = [gate for gate in QC_BLOCKING if gates.get(gate) == "fail"]
+    blocking = [gate for gate in QC_BLOCKING if gate != "deck-argument" or strict_argument]
+    failed = [gate for gate in blocking if gates.get(gate) == "fail"]
     if failed:
         details = "; ".join(qc.get("issues") or []) or ", ".join(failed)
         raise GateError(f"deck QC failed: {details}")
@@ -307,8 +300,9 @@ def refresh_deck(
     render_dir = run_dir / "render"
     render_result = render_artifact(target, format="png", out_dir=render_dir)
     qc = pptx_check.check_deck(target, render_dir=render_dir, tokens=pptx_check.tokens_for_deck(deck))
+    strict_argument = source_sidecar.is_file()
     try:
-        _enforce_qc(qc)
+        _enforce_qc(qc, strict_argument=strict_argument)
     except GateError:
         shutil.rmtree(run_dir, ignore_errors=True)
         raise
@@ -360,13 +354,17 @@ def refresh_deck(
             "pngs": render_result.get("pngs") or [],
         }
         for gate_id, status in (qc.get("gates") or {}).items():
-            if gate_id == "deck-argument" and status == "fail":
+            if gate_id == "deck-argument" and status == "fail" and not strict_argument:
                 status = "warn"
             mf.record_gate(manifest, gate_id, status)
         if leave_issues and not qc["numbers"]:
             mf.record_gate(manifest, "number-consistency", "warn", leave_issues)
         mf.record_gate(manifest, "manifest", "pass")
-        mf.write_manifest(out, manifest)
+        try:
+            mf.write_manifest(out, manifest)
+        except Exception:
+            out.unlink(missing_ok=True)
+            raise
     return {
         "ok": True,
         "applied": True,
@@ -528,9 +526,10 @@ def sync_deck(*, deck: str | Path, model: str | Path, approve: bool = False, out
                 run.text = run.text.replace(change["find"], change["replace"])
     presentation.save(target)
     render_result = render_artifact(target, format="png", out_dir=run_dir / "render")
-    qc = pptx_check.check_deck(target, render_result=render_result, tokens=pptx_check.tokens_for_deck(deck))
+    qc = pptx_check.check_deck(target, render_result=render_result, tokens=pptx_check.tokens_for_deck(deck), model=model)
+    strict_argument = deck.with_name(deck.name + ".sources.json").is_file()
     try:
-        _enforce_qc(qc)
+        _enforce_qc(qc, strict_argument=strict_argument)
     except GateError:
         shutil.rmtree(run_dir, ignore_errors=True)
         raise
@@ -562,11 +561,15 @@ def sync_deck(*, deck: str | Path, model: str | Path, approve: bool = False, out
             "pngs": render_result.get("pngs") or [],
         }
         for gate_id, status in (qc.get("gates") or {}).items():
-            if gate_id == "deck-argument" and status == "fail":
+            if gate_id == "deck-argument" and status == "fail" and not strict_argument:
                 status = "warn"
             mf.record_gate(manifest, gate_id, status)
         mf.record_gate(manifest, "manifest", "pass")
-        mf.write_manifest(out, manifest)
+        try:
+            mf.write_manifest(out, manifest)
+        except Exception:
+            out.unlink(missing_ok=True)
+            raise
     return {
         "ok": True,
         "applied": True,
@@ -632,7 +635,7 @@ def _manifest_from_check(out_deck: Path, source_deck: Path, qc: Mapping, render_
     gate_status = dict(qc.get("gates") or {})
     required = dict(gate_status)
     required.pop("manifest", None)
-    if required.get("deck-argument") == "fail":
+    if spec is None and required.get("deck-argument") == "fail":
         required["deck-argument"] = "warn"
     required["template"] = template_gate.status
     required["office-compat"] = og.gate_office_compat(out_deck, "pptx").status
@@ -669,11 +672,16 @@ def _manifest_from_check(out_deck: Path, source_deck: Path, qc: Mapping, render_
         qc={"status": "passed" if qc.get("ok") else "warnings", "findings_summary": {"critical": len(qc.get("issues") or []), "important": len(qc.get("numbers") or []), "minor": 0}},
         gate_profile="deck-refresh",
     )
-    mf.write_manifest(
-        out_deck,
-        manifest,
-        source_files={"source": source_deck, "tokens": token_file, "template": template_file},
-    )
+    try:
+        mf.write_manifest(
+            out_deck,
+            manifest,
+            source_files={"source": source_deck, "tokens": token_file, "template": template_file},
+        )
+    except Exception:
+        if out_deck.resolve() != source_deck.resolve():
+            out_deck.unlink(missing_ok=True)
+        raise
     return manifest
 
 

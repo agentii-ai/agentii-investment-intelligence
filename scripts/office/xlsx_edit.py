@@ -440,7 +440,12 @@ def update_workbook(
         mf.record_gate(manifest, "structure", "pass")
         mf.record_gate(manifest, "office-compat", "pass")
         mf.record_gate(manifest, "manifest", "pass")
-        mf.write_manifest(destination, manifest)
+        try:
+            mf.write_manifest(destination, manifest)
+        except Exception:
+            if destination.resolve() != source.resolve():
+                destination.unlink(missing_ok=True)
+            raise
     else:
         manifest = mf.new_manifest(
             artifact_path=destination,
@@ -472,7 +477,12 @@ def update_workbook(
             },
             gate_profile="workbook-edit",
         )
-        mf.write_manifest(destination, manifest)
+        try:
+            mf.write_manifest(destination, manifest)
+        except Exception:
+            if destination.resolve() != source.resolve():
+                destination.unlink(missing_ok=True)
+            raise
 
     return {
         "ok": True,

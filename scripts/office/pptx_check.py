@@ -747,6 +747,7 @@ def check_deck(
     render_result: Mapping | None = None,
     reference_render_dir: str | Path | None = None,
     pitch: bool = False,
+    model: str | Path | None = None,
 ) -> dict:
     path = Path(path)
     presentation = Presentation(path)
@@ -804,6 +805,13 @@ def check_deck(
         }
         or None
     )
+    trace_issues_full = list(trace_issues(slides))
+    if spec is not None:
+        from . import review
+
+        trace_issues_full += review.trace_report(
+            path, model, spec=spec, require_model_refs=model is not None
+        )["issues"]
     checks = {
         "structure": structure,
         "manifest": {"issues": manifest_issues},
@@ -817,7 +825,7 @@ def check_deck(
         "number-consistency": {"issues": numbers},
         "design-conformance": {"issues": design + zones + overflow},
         "visual-render": visual,
-        "traceability": {"issues": trace_issues(slides)},
+        "traceability": {"issues": trace_issues_full},
         "source": {"issues": footer_issues(slides)},
         "language": {"issues": language_issues(slides)},
         "date": {"issues": date_issues(slides, as_of)},

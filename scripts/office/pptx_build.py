@@ -673,7 +673,7 @@ def build_deck(
     from . import review
 
     traces = list(pptx_check.trace_issues(slide_texts))
-    traces += review.binding_issues(spec, model_path)
+    traces += review.binding_issues(spec, model_path, deck_path=temp_path)
     trace_resolution = review.trace_report(temp_path, model_path, spec=spec)
     traces = list(traces) + list(trace_resolution["issues"])
     footers = pptx_check.footer_issues(slide_texts)
