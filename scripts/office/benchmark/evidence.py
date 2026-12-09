@@ -44,12 +44,20 @@ def build(suite_path: str | Path, results_dir: str | Path) -> dict:
         suite = candidate if candidate.is_file() else Path.cwd() / suite
     if not suite.is_file():
         raise UsageError(f"suite not found: {suite_path}")
+    validation = runner.validate_suite(suite)
+    if not validation["ok"]:
+        raise UsageError("suite invalid: " + "; ".join(validation["errors"]))
     results = Path(results_dir)
     cards = score.load_scorecards(results)
     if not cards:
         raise UsageError("no scorecards found; run `benchmark run --reference` first")
     tasks = _suite_tasks(suite)
-    aggregate = score.aggregate(cards, suite_version="1.0.0", suite_tasks=len(tasks))
+    suite_document = runner.load_document(suite)
+    aggregate = score.aggregate(
+        cards,
+        suite_version=str(suite_document.get("version") or "1.0.0"),
+        suite_tasks=len(tasks),
+    )
     runner.validate_document(aggregate, "aggregate")
 
     gate_b = {
@@ -58,6 +66,7 @@ def build(suite_path: str | Path, results_dir: str | Path) -> dict:
         "tasks": len(tasks),
         "pe": sum(1 for task in tasks if task.get("kind") == "pe_workflow"),
         "ic": sum(1 for task in tasks if task.get("kind") == "ic_deck"),
+        "pitch": sum(1 for task in tasks if task.get("kind") == "pitch_deck"),
         "native_chart_tasks": sum(1 for task in tasks if task.get("native_chart")),
         "data_rooms": len(runner.load_document(suite).get("data_rooms") or []),
         "data_room_documents": _data_room_documents(suite),
@@ -87,18 +96,24 @@ def build(suite_path: str | Path, results_dir: str | Path) -> dict:
         "sc024": aggregate["sc024"],
     }
     previous = _load_existing(results / "reference-set.json")
+    scored = aggregate["coverage"]["tasks_scored"]
+    selection = (
+        f"Full reference sweep: all {scored} suite tasks; deterministic checks only."
+        if scored >= len(tasks)
+        else (previous.get("selection") or "Representative reference subset.")
+    )
     reference_set = {
         "suite": runner.load_document(suite).get("id"),
         "suite_version": str(runner.load_document(suite).get("version")),
         "suite_tasks": len(tasks),
-        "reference_tasks": aggregate["coverage"]["tasks_scored"],
-        "selection": previous.get("selection") or "Representative reference subset.",
+        "reference_tasks": scored,
+        "selection": selection,
         "task_ids": sorted(str(card["task_id"]) for card in cards),
         "caveats": ([
-            "Each deliverable is built by the Office kernel from the workflow fixture or deck plan that matches the task; the run validates the deterministic checks, not agent reasoning.",
+            "Each deliverable is built by the Office kernel from the workflow fixture or from the deck plan for the task's deliverable class; pitch tasks share the 10-minute plan (the lightning task uses the 8-minute plan), so the run validates the deterministic checks and the kernel, not task-specific content or agent reasoning.",
             "Task-specific reference answers live in benchmarks/073/answers/<task>.md and are reviewed by humans, not scored by the runner.",
         ] + (
-            ["SC-024 is not_run until a full 119-task agent run is scored with the task rubric; the reference score is not an agent benchmark score."]
+            [f"SC-024 is not_run until a full {len(tasks)}-task agent run is scored with the task rubric; the reference score is not an agent benchmark score."]
             if aggregate["sc024"] == "not_run"
             else []
         )),

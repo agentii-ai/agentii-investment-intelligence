@@ -37,6 +37,32 @@ def deck(tmp_path):
     )
 
 
+def test_pitch_10min_fixture_builds_with_pitch_gates(tmp_path):
+    result = pptx_build.build_deck(
+        spec_path=PLANS / "pitch-10min.json",
+        out_path=tmp_path / "pitch10.pptx",
+        model_path=MODEL,
+    )
+    manifest = mf.load_manifest(Path(result["artifact"]))
+    gates = {gate["id"]: gate["status"] for gate in manifest["gates"]}
+    assert result["slides"] == 14
+    assert gates["pitch-skeleton"] == "pass"
+    assert gates["pitch-argument"] == "pass"
+    assert gates["pitch-rubric"] == "pass"
+
+
+def test_pitch_build_fails_on_unbound_pillar(tmp_path):
+    spec = json.loads((PLANS / "pitch-10min.json").read_text(encoding="utf-8"))
+    pillar = next(slide for slide in spec["slides"] if slide.get("archetype") == "pillar")
+    pillar.pop("evidence_refs")
+    with pytest.raises(GateError, match="pitch-argument"):
+        pptx_build.build_deck(
+            spec_path=_write(tmp_path, spec),
+            out_path=tmp_path / "pitch10.pptx",
+            model_path=MODEL,
+        )
+
+
 def test_builds_twelve_native_slides(deck):
     assert deck["ok"] is True
     assert deck["slides"] == 12
@@ -157,7 +183,10 @@ def test_manifest_and_summary(deck):
     manifest = mf.load_manifest(path)
     assert manifest["artifact"]["type"] == "pptx"
     assert manifest["deck_hash"] == mf.sha256_file(path)
-    assert all(gate["status"] == "pass" for gate in manifest["gates"])
+    statuses = {gate["id"]: gate["status"] for gate in manifest["gates"]}
+    # pitch-12 is a v2.0 legacy pitch deck: the pitch gates are recorded not_run.
+    assert all(status == "pass" for gate, status in statuses.items() if not gate.startswith("pitch-"))
+    assert all(status == "not_run" for gate, status in statuses.items() if gate.startswith("pitch-"))
     assert mf.verify_manifest(path, model_path=MODEL)["ok"] is True
     summary = path.with_name("SMPL-pitch-summary.md")
     assert summary.is_file()

@@ -15,6 +15,12 @@ DEFAULT_DIMENSIONS = (
     "language",
     "layout",
     "template_compliance",
+    "thesis_clarity",
+    "evidence_quality",
+    "catalyst_specificity",
+    "valuation_rigor",
+    "risk_handling",
+    "structure_compliance",
     "deterministic_checks",
 )
 

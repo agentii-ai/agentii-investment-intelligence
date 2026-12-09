@@ -39,6 +39,7 @@
         "comps",
         "lbo",
         "sotp",
+        "value-bridge",
         "statement-export",
         "scenario-sensitivity"
       ]

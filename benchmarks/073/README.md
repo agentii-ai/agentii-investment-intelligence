@@ -1,11 +1,11 @@
 # 073 Office benchmark
 
-119 workflow-derived tasks (58 PE, 61 IC) over five synthetic data rooms and two firm
+131 workflow-derived tasks (58 PE, 61 IC, 12 pitch) over five synthetic data rooms and two firm
 templates. The suite tests editable XLSX and native PPTX deliverables, not chat answers.
 
 ## Layout
 
-- `suite.json` — task list (119 paths), data-room and template registry.
+- `suite.json` — task list (131 paths), data-room and template registry.
 - `tasks/pe`, `tasks/ic` — one JSON task per workflow; every task has a `reference_answer`.
 - `answers/` — task-derived reference answers: method, inputs, exhibit plan, objective checks
   and how the messy element is resolved.
@@ -32,8 +32,10 @@ would overwrite the published evidence.
 An agent run adds `--score`: the runner writes deterministic checks, reviewer-weighted totals,
 cost, cache-hit rate and turns into `<task>.scorecard.json`. Every scorecard carries
 `run_type`; the aggregate derives `coverage` (scored tasks vs the suite) and `sc024` from the
-cards, so a reference run cannot be published as an agent benchmark. The published 11-task
-run is `run_type: reference_only`, `coverage: 11/119`, SC-024 `not_run`.
+cards, so a reference run cannot be published as an agent benchmark. The published run is a full 131-task
+reference sweep (`run_type: reference_only`, `coverage: 131/131`, 1,324 checks all pass,
+regenerated 2026-12-07); its 12 pitch scorecards are scored with `pitch-skeleton`,
+`pitch-argument` and `pitch-rubric`; SC-024 remains `not_run`.
 
 The kit chooses the fixture by the task's `workflow_source` (3-statement, DCF, LBO, comps,
 statement-export, scenario) and the deck plan by its deliverable class (pitch, industry,
@@ -41,9 +43,17 @@ BI, equity, bio-pharma). It builds both artifacts when a task asks for both. A r
 proves the deterministic checks are satisfiable; it does not score agent reasoning.
 
 A full reference sweep on 2026-11-26 (`benchmark run --suite benchmarks/073/suite.json
---all --reference`) passed **119/119** task-aware reference checks. It was written to a
-scratch directory, not to `results/`; it remains `run_type: reference_only` and does not
-satisfy SC-024, which requires a real executor/agent run.
+--all --reference`) passed **119/119** task-aware reference checks on the pre-pitch suite. The expanded 131-task suite was swept in full on 2026-12-07 with the pitch gates scored
+(**131/131**, 1,324 reference checks, all pass). It remains `run_type: reference_only` and
+does not satisfy SC-024, which requires a real executor/agent run.
+
+## Generated reference artifacts
+
+`results/reference/` holds one deliverable set per task. The generated binaries,
+renders, sidecars and summaries are gitignored (reproducible with
+`benchmark run --reference`); the per-task `*.scorecard.json` files and the
+aggregate `scorecard.json`, `report.md`, `gate-b.json` and `reference-set.json`
+are the published evidence.
 
 ## Executor contract
 
@@ -84,5 +94,5 @@ when its artifacts are intentionally deleted or the output directory is recreate
 (`tasks_scored` / `suite_tasks` / percent) and `sc024`. `benchmark score|report` accept the
 same `--suite` if a single artifact is needed. The aggregate reports PE/IC category scores,
 cost, cache hit rate, turns, failures and caveats. `results/reference-set.json` records which
-11 of the 119 tasks were run as the published representative reference and why; the full
+23 of the 131 tasks were run as the published representative reference and why; the full
 agent run must be recorded separately.

@@ -131,7 +131,7 @@ def test_missing_gate_blocks(tmp_path):
     inputs = _inputs(tmp_path)
     manifest = _manifest(tmp_path, artifact, inputs)
     manifest["gates"] = [mf.make_gate("as-of", "pass")]
-    mf.write_manifest(artifact, manifest)
+    mf.write_manifest(artifact, manifest, validate_payload=False)
     result = mf.verify_manifest(artifact)
     assert "numeric-provenance" in result["missing_gates"]
     assert result["ok"] is False

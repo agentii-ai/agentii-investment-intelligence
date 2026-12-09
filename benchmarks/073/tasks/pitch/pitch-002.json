@@ -1,0 +1,175 @@
+{
+  "id": "pitch-002",
+  "kind": "pitch_deck",
+  "title": "Activist pitch with a valuation bridge",
+  "workflow_source": "pitch deck - activist value bridge",
+  "messy_element": "Share counts conflict across two filings",
+  "inputs": [
+    "data-room-2: filings, model inputs and prior deliverables",
+    "firm template",
+    "prior deliverable where available"
+  ],
+  "deliverables": [
+    "pptx",
+    "memo_md"
+  ],
+  "reference_answer": "answers/pitch-002.md",
+  "rubric": {
+    "version": "1.1.0",
+    "dimensions": [
+      {
+        "name": "substance",
+        "description": "Analytical depth and correct conclusions",
+        "levels": [
+          "0 thin/incoherent",
+          "1 partial",
+          "2 adequate",
+          "3 strong",
+          "4 institutional"
+        ]
+      },
+      {
+        "name": "model_ties",
+        "description": "Every figure traces to the model or a citation",
+        "levels": [
+          "0 orphan numbers",
+          "1 partial ties",
+          "2 most ties",
+          "3 all ties",
+          "4 all ties with reconciliation"
+        ]
+      },
+      {
+        "name": "language",
+        "description": "Register and precision of a professional finance deliverable",
+        "levels": [
+          "0 unclear",
+          "1 inconsistent",
+          "2 acceptable",
+          "3 precise",
+          "4 crisp, decision-ready"
+        ]
+      },
+      {
+        "name": "layout",
+        "description": "One message per slide, readable exhibits",
+        "levels": [
+          "0 cluttered",
+          "1 uneven",
+          "2 acceptable",
+          "3 clean",
+          "4 publication quality"
+        ]
+      },
+      {
+        "name": "template_compliance",
+        "description": "Firm template used without undeclared styles",
+        "levels": [
+          "0 unregistered template",
+          "1 major drift",
+          "2 minor drift",
+          "3 conformant",
+          "4 conformant and clearly branded"
+        ]
+      },
+      {
+        "name": "thesis_clarity",
+        "description": "One falsifiable sentence with a consensus contrast",
+        "levels": [
+          "0 no thesis",
+          "1 vague",
+          "2 present but soft",
+          "3 falsifiable with consensus contrast",
+          "4 crisp plus a quantified consensus gap"
+        ]
+      },
+      {
+        "name": "evidence_quality",
+        "description": "Each pillar tied to verifiable evidence",
+        "levels": [
+          "0 unsupported",
+          "1 thin",
+          "2 partial",
+          "3 every pillar evidenced",
+          "4 triangulated with channel/comparable evidence"
+        ]
+      },
+      {
+        "name": "catalyst_specificity",
+        "description": "Catalysts bound to observable events and horizons",
+        "levels": [
+          "0 none",
+          "1 generic",
+          "2 listed without timing",
+          "3 1-3 observable events with horizons",
+          "4 dated events with leading indicators"
+        ]
+      },
+      {
+        "name": "valuation_rigor",
+        "description": "Method, metrics, target and assumptions complete",
+        "levels": [
+          "0 none",
+          "1 single number",
+          "2 method named",
+          "3 method-metrics-target-assumptions",
+          "4 plus sensitivity and a tied bridge"
+        ]
+      },
+      {
+        "name": "risk_handling",
+        "description": "Key objection plus a quantified rebuttal",
+        "levels": [
+          "0 none",
+          "1 generic",
+          "2 one risk",
+          "3 concession-rebuttal with evidence",
+          "4 plus explicit downside protection"
+        ]
+      },
+      {
+        "name": "structure_compliance",
+        "description": "Normative archetype sequence and duration budget",
+        "levels": [
+          "0 no skeleton",
+          "1 partial",
+          "2 most archetypes",
+          "3 full sequence and budget",
+          "4 full plus justified optional pages"
+        ]
+      },
+      {
+        "name": "deterministic_checks",
+        "description": "Objective checks pass",
+        "levels": [
+          "0 fail",
+          "1 partial",
+          "3 pass"
+        ]
+      }
+    ]
+  },
+  "scoring_dimensions": [
+    "substance",
+    "model_ties",
+    "language",
+    "layout",
+    "template_compliance",
+    "thesis_clarity",
+    "evidence_quality",
+    "catalyst_specificity",
+    "valuation_rigor",
+    "risk_handling",
+    "structure_compliance",
+    "deterministic_checks"
+  ],
+  "time_limit_min": 90,
+  "cost_budget": 1.5,
+  "data_room": "data-room-2",
+  "template_id": "firm-b",
+  "fixtures": [
+    "benchmarks/073/data-rooms/data-room-2/index.json"
+  ],
+  "as_of_cutoff": "2026-06-30",
+  "native_chart": false
+}

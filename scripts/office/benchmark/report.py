@@ -56,7 +56,13 @@ def render_report(aggregate: dict, scorecards: list[dict]) -> str:
     for card in scorecards:
         task_id = str(card.get("task_id", ""))
         kind = card.get("kind") or (
-            "pe_workflow" if task_id.startswith("pe-") else "ic_deck" if task_id.startswith("ic-") else ""
+            "pe_workflow"
+            if task_id.startswith("pe-")
+            else "ic_deck"
+            if task_id.startswith("ic-")
+            else "pitch_deck"
+            if task_id.startswith("pitch-")
+            else ""
         )
         lines.append(
             f"| {task_id} | {kind} | {card.get('total', 0)} | "

@@ -1,0 +1,267 @@
+{
+  "spec_version": "2.0",
+  "model_kind": "value-bridge",
+  "title": "Sample Co - Value Bridge",
+  "primary_ticker": "SMPL",
+  "as_of_date": "2026-06-30",
+  "as_of_cutoff": "2026-06-30",
+  "currency": "USD",
+  "units": "absolute",
+  "template": {
+    "id": "house-value-bridge",
+    "version": "1.1.0"
+  },
+  "sheets": [
+    {
+      "name": "Cover",
+      "role": "cover",
+      "rows": []
+    },
+    {
+      "name": "Inputs",
+      "role": "inputs",
+      "rows": []
+    },
+    {
+      "name": "Bridge",
+      "role": "calculation",
+      "rows": [
+        {
+          "label": "Current price",
+          "kind": "item"
+        },
+        {
+          "label": "Run-rate contribution",
+          "kind": "item"
+        },
+        {
+          "label": "Announced contribution",
+          "kind": "item"
+        },
+        {
+          "label": "New-build contribution",
+          "kind": "item"
+        },
+        {
+          "label": "Target price",
+          "kind": "total"
+        },
+        {
+          "label": "Upside",
+          "kind": "total"
+        },
+        {
+          "label": "IRR",
+          "kind": "total"
+        }
+      ]
+    },
+    {
+      "name": "Waterfall",
+      "role": "dashboard",
+      "rows": [
+        {
+          "label": "Current price",
+          "kind": "item",
+          "formula": "=Bridge!$B$2"
+        },
+        {
+          "label": "Run-rate contribution",
+          "kind": "item",
+          "formula": "=Bridge!$B$3"
+        },
+        {
+          "label": "Announced contribution",
+          "kind": "item",
+          "formula": "=Bridge!$B$4"
+        },
+        {
+          "label": "New-build contribution",
+          "kind": "item",
+          "formula": "=Bridge!$B$5"
+        }
+      ]
+    },
+    {
+      "name": "Checks",
+      "role": "checks",
+      "rows": []
+    },
+    {
+      "name": "Sources",
+      "role": "sources",
+      "rows": []
+    },
+    {
+      "name": "Audit",
+      "role": "audit",
+      "rows": []
+    }
+  ],
+  "named_ranges": {
+    "current_price": "Inputs!$B$2",
+    "contribution_run_rate": "Bridge!$B$3",
+    "contribution_announced": "Bridge!$B$4",
+    "contribution_new_build": "Bridge!$B$5",
+    "target_price": "Bridge!$B$6",
+    "bridge_upside": "Bridge!$B$7",
+    "bridge_irr": "Bridge!$B$8"
+  },
+  "input_cells": [
+    {
+      "cell_ref": "Inputs!$B$2",
+      "label": "Current price",
+      "value": 100.0,
+      "unit": "absolute",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "market close at the as-of date"
+    },
+    {
+      "cell_ref": "Inputs!$B$3",
+      "label": "Run-rate contribution",
+      "value": 15.0,
+      "unit": "absolute",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst base case"
+    },
+    {
+      "cell_ref": "Inputs!$B$4",
+      "label": "Announced contribution",
+      "value": 10.0,
+      "unit": "absolute",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "announced programme"
+    },
+    {
+      "cell_ref": "Inputs!$B$5",
+      "label": "New-build contribution",
+      "value": 20.0,
+      "unit": "absolute",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "optionality case"
+    },
+    {
+      "cell_ref": "Inputs!$B$6",
+      "label": "Horizon years",
+      "value": 3,
+      "unit": "years",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "three-year horizon"
+    },
+    {
+      "cell_ref": "Inputs!$B$7",
+      "label": "Declared target price",
+      "value": 145.0,
+      "unit": "absolute",
+      "classification": "assumption",
+      "origin": "assumption",
+      "rationale": "analyst target cross-check"
+    }
+  ],
+  "formula_cells": [],
+  "checks": [
+    {
+      "id": "bridge-ties",
+      "label": "Contributions sum to the declared target",
+      "formula": "=ABS(Bridge!$B$6-Inputs!$B$7)<0.01",
+      "severity": "critical"
+    },
+    {
+      "id": "upside-ties",
+      "label": "Upside matches the declared target",
+      "formula": "=ABS(Bridge!$B$7-(Inputs!$B$7/Inputs!$B$2-1))<0.0001",
+      "severity": "critical"
+    },
+    {
+      "id": "waterfall-ties",
+      "label": "Waterfall literals tie to the Bridge formulas",
+      "formula": "=AND(ABS(Waterfall!$B$2-Bridge!$B$2)<0.01,ABS(Waterfall!$B$3-Bridge!$B$3)<0.01,ABS(Waterfall!$B$4-Bridge!$B$4)<0.01,ABS(Waterfall!$B$5-Bridge!$B$5)<0.01)",
+      "severity": "critical"
+    }
+  ],
+  "charts": [
+    {
+      "id": "value-bridge",
+      "type": "waterfall",
+      "data_range": "'Waterfall'!$B$2:$B$5",
+      "categories": "'Waterfall'!$A$2:$A$5",
+      "series": [
+        {
+          "name": "Value bridge",
+          "range": "'Waterfall'!$B$2:$B$5"
+        }
+      ],
+      "title": "Current price bridges to a $145 target",
+      "x_axis_title": "Bridge step",
+      "y_axis_title": "USD per share",
+      "units": "USD/share",
+      "source": "Agentii model; analyst assumptions",
+      "position": {
+        "x": 1,
+        "y": 1,
+        "w": 11,
+        "h": 7
+      },
+      "flags": {
+        "rounded_corners": false,
+        "legend_overlay": false,
+        "title_overlay": false,
+        "axis_delete": false
+      }
+    }
+  ],
+  "formatting": {
+    "currency_format": "#,##0.0",
+    "percent_format": "0.0%",
+    "multiple_format": "0.0\"x\"",
+    "zero_format": "0.0",
+    "negative_style": "parentheses",
+    "font": "Arial",
+    "colors": {
+      "input": "#0000FF",
+      "formula": "#000000",
+      "cross_sheet": "#008000",
+      "external": "#FF0000",
+      "warning": "#FFC000"
+    },
+    "header_fill": "#1E2A4A",
+    "unit_in_header": true,
+    "year_as_text": true
+  },
+  "source_register": [
+    {
+      "id": "S1",
+      "source": "Analyst assumptions at the as-of date",
+      "classification": "assumption",
+      "publication_date": "2026-06-30"
+    }
+  ],
+  "companion_summary": {
+    "path": "SMPL-value-bridge-summary.md",
+    "required_sections": [
+      "what_was_built",
+      "checks_run",
+      "assumptions",
+      "source_coverage",
+      "unresolved_warnings",
+      "file_paths"
+    ]
+  },
+  "audit_attestation": {
+    "required": true,
+    "rules_version": "1.0"
+  },
+  "construction_notes": [
+    {
+      "schedule": "Value bridge",
+      "method": "Current price plus declared driver contributions",
+      "rationale": "The target is the sum of the bridge; the declared target cross-checks it; upside and IRR are formulas."
+    }
+  ],
+  "construction_notes_status": "supplied"
+}

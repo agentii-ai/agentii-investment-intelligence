@@ -91,10 +91,25 @@ def validate_suite(path: str | Path) -> dict:
             errors.append(str(exc))
     if len(task_ids) < 100:
         errors.append(f"suite has {len(task_ids)} tasks; the benchmark requires at least 100")
+    kinds = {"pe_workflow": 0, "ic_deck": 0, "pitch_deck": 0}
+    for task_ref in task_ids:
+        candidate = (task_dir / task_ref) if not Path(task_ref).is_absolute() else Path(task_ref)
+        if not candidate.is_file():
+            continue
+        try:
+            kind = load_document(candidate).get("kind")
+        except UsageError:
+            continue
+        if kind in kinds:
+            kinds[kind] += 1
+    for kind, floor in (("pe_workflow", 58), ("ic_deck", 61), ("pitch_deck", 12)):
+        if kinds[kind] < floor:
+            errors.append(f"suite has {kinds[kind]} {kind} tasks; the benchmark requires at least {floor}")
     return {
         "ok": not errors,
         "suite": suite.get("id"),
         "tasks": len(task_ids),
+        "by_kind": kinds,
         "data_rooms": len(suite.get("data_rooms") or []),
         "templates": len(suite.get("templates") or []),
         "errors": errors,
@@ -259,6 +274,9 @@ def run_suite(
     if not suite_path.is_absolute():
         candidate = benchmark_root() / suite_path
         suite_path = candidate if candidate.is_file() else Path.cwd() / suite_path
+    validation = validate_suite(suite_path)
+    if not validation["ok"]:
+        raise UsageError("suite invalid: " + "; ".join(validation["errors"]))
     document = load_document(suite_path)
     validate_document(document, "suite")
     out = Path(out_dir)
@@ -367,6 +385,8 @@ WORKBOOK_FIXTURES: tuple[tuple[str, str], ...] = (
 )
 
 DECK_PLANS: tuple[tuple[str, str], ...] = (
+    ("lightning", "pitch-lightning.json"),
+    ("pitch", "pitch-10min.json"),
     ("earnings", "equity-research-core.json"),
     ("sector", "industry-peer.json"),
     ("industry", "industry-peer.json"),
@@ -474,6 +494,7 @@ def run_reference(suite_path: str | Path, task_id: str, out_dir: str | Path) -> 
                 gates=gates,
                 as_of=as_of_ok,
                 native_chart=bool(task.get("native_chart")),
+                pitch=(task.get("kind") == "pitch_deck"),
             ),
             both,
             "pptx",
@@ -481,7 +502,8 @@ def run_reference(suite_path: str | Path, task_id: str, out_dir: str | Path) -> 
         artifacts.append(str(deck))
         fixtures_used.append(plan_name)
 
-    failed = [check["id"] for check in checks if check["status"] != "pass"]
+    failed = [check["id"] for check in checks if check["status"] not in {"pass", "warn"}]
+    warnings = [check["id"] for check in checks if check["status"] == "warn"]
     scorecard = {
         "task_id": task_id,
         "run_type": "reference_only",
@@ -494,8 +516,11 @@ def run_reference(suite_path: str | Path, task_id: str, out_dir: str | Path) -> 
         "caveats": [
             "Reference-only run: the kit built the deliverable from "
             + ", ".join(fixtures_used)
-            + " to prove the objective checks are satisfiable; agent reasoning is scored separately."
+            + " to prove the objective checks are satisfiable; agent reasoning is scored separately.",
+            f"Task template {task.get('template_id')} and the {task.get('time_limit_min')}-minute limit are declared for the agent run; "
+            "the reference run builds with the house fixture template and does not produce the memo deliverable.",
         ]
+        + ([] if not warnings else [f"advisory warnings: {', '.join(warnings)}"])
         + ([] if not failed else [f"failed: {', '.join(failed)}"]),
         "cache_hit_rate": 0.0,
         "turns": 0,

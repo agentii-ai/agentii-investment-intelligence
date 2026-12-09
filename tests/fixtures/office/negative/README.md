@@ -18,6 +18,8 @@ inline fixture in the named test file; the chart fixtures in `chart/` and
 | `structure` | `tests/test_pptx_check.py` | malformed slide relationship |
 | `template` | `tests/test_xlsx_build.py`, `tests/test_template_registry.py` | unregistered template; version mismatch; missing construction notes |
 | `deck-argument` | `tests/test_design_gates.py`, `tests/test_pptx_check.py` | label title; missing speaker notes; bullets-only; no disclaimer |
+| `pitch-skeleton` | `tests/test_pitch_argument.py`, `tests/test_phase16_remediation.py` | missing/reordered archetype; over-budget deck; duplicate singular page; `executive_summary` page |
+| `pitch-argument` | `tests/test_pitch_argument.py`, `tests/test_phase16_remediation.py` | unbound pillar; horizon-less catalyst; bullet-list risk slide; incomplete ask |
 | `number-consistency` | `tests/test_pptx_check.py` | `$485M` vs `$485.0 million` |
 | `language` | `tests/test_pptx_check.py`, `tests/test_design_gates.py` | first-person text or a contraction in a slide |
 | `date` | `tests/test_pptx_check.py`, `tests/test_design_gates.py` | a figure dated after the as-of cutoff |

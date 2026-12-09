@@ -16,7 +16,7 @@ from pptx.chart.data import CategoryChartData
 from . import manifest as mf, model_values, pptx_check, pptx_tokens, pptx_objects
 from .render import persist_render, render_artifact
 from .office_gates import GateResult, GateRunner
-from .paths import GateError, StaleError, UsageError, quarantine_dir
+from .paths import GateError, StaleError, UsageError, kit_root, quarantine_dir
 from .pptx_check import NUMBER, SCALES
 
 BINDINGS_SUFFIX = ".bindings.json"
@@ -391,9 +391,24 @@ def _values_equal(old: object, new: object) -> bool:
 def _read_model_value(workbook, cached: Mapping, target: Mapping) -> object:
     sheet = target.get("sheet")
     ref = (target.get("ref") or "").replace("$", "")
+    if target.get("kind") == "named_range":
+        name = target.get("name")
+        defined = workbook.defined_names.get(name) if name else None
+        attr = str(getattr(defined, "attr_text", "") or "") if defined else ""
+        if "!" not in attr:
+            return None
+        sheet, ref = attr.rsplit("!", 1)
+        sheet = sheet.strip("'")
+        ref = ref.replace("$", "")
     if not sheet or not ref or sheet not in workbook.sheetnames:
         return None
-    value = workbook[sheet][ref].value
+    if ":" in ref:
+        from openpyxl.utils import range_boundaries
+
+        min_col, min_row, _, _ = range_boundaries(ref)
+        value = workbook[sheet].cell(row=min_row, column=min_col).value
+    else:
+        value = workbook[sheet][ref].value
     if value is not None:
         return value
     return cached.get(f"{sheet}!{ref}")
@@ -562,42 +577,103 @@ def sync_deck(*, deck: str | Path, model: str | Path, approve: bool = False, out
     }
 
 
-def _manifest_from_check(out_deck: Path, source_deck: Path, qc: Mapping, render_result: Mapping) -> dict:
-    """A manifest for an edited deck whose source had none (contract: every edit writes one)."""
-    from .paths import kit_root
+def _deck_spec_source(deck: Path) -> tuple[dict | None, Path | None]:
+    """Read the sidecar deck spec without requiring a manifest."""
+    try:
+        sources = mf.read_sources(deck)
+        spec_path = Path(str(sources.get("spec") or ""))
+        if spec_path.is_file():
+            return json.loads(spec_path.read_text(encoding="utf-8")), spec_path
+    except (OSError, json.JSONDecodeError, TypeError):
+        pass
+    return None, None
 
+
+def _manifest_from_check(out_deck: Path, source_deck: Path, qc: Mapping, render_result: Mapping) -> dict:
+    """A manifest for an edited deck whose source had none (contract: every edit writes one).
+
+    The manifest must describe the deck it actually edits: deck type and spec
+    version come from the source deck spec when available, and ``template`` and
+    ``office-compat`` are evaluated rather than defaulted. A missing spec is
+    recorded honestly as unknown, not guessed as a pitch deck.
+    """
+    from . import office_gates as og
+    from .template_registry import TemplateRegistry
+
+    spec, spec_path = _deck_spec_source(source_deck)
+    deck_type = str((spec or {}).get("deck_type") or "unknown")
+    spec_version = str((spec or {}).get("spec_version") or "2.0")
+    if spec_version not in {"2.0", "2.1", "2.2"}:
+        spec_version = "2.0"
     token_file = pptx_tokens.token_path("default")
-    template_file = kit_root() / "templates" / "office" / "decks" / "house-research-deck.pptx"
+    template_id = str(((spec or {}).get("template") or {}).get("id") or "house-research-deck")
+    try:
+        entry = TemplateRegistry.load().resolve(template_id)
+        template_file = kit_root() / entry.path
+        template_gate = og.gate_template(entry.to_dict(), None)
+        template = {
+            "id": entry.id,
+            "version": entry.version,
+            "source_hash": mf.sha256_file(template_file),
+        }
+    except Exception:
+        template_file = kit_root() / "templates" / "office" / "decks" / "house-research-deck.pptx"
+        template_gate = GateResult(
+            "template", "warn", ["template: house template not registered"], {}
+        )
+        template = {
+            "id": "house-research-deck",
+            "version": "1.0.0",
+            "source_hash": mf.sha256_file(template_file)
+            if template_file.is_file()
+            else mf.sha256_file(source_deck),
+        }
+
     gate_status = dict(qc.get("gates") or {})
     required = dict(gate_status)
     required.pop("manifest", None)
     if required.get("deck-argument") == "fail":
         required["deck-argument"] = "warn"
-    required.setdefault("template", "pass")
+    required["template"] = template_gate.status
+    required["office-compat"] = og.gate_office_compat(out_deck, "pptx").status
+    if spec and deck_type == "pitch-deck" and spec_version in {"2.1", "2.2"}:
+        required.setdefault("pitch-skeleton", og.gate_pitch_skeleton(spec).status)
+        required.setdefault("pitch-argument", og.gate_pitch_argument(spec).status)
+        required.setdefault("pitch-rubric", og.gate_pitch_rubric(spec).status)
     required["manifest"] = "pass"
-    required.setdefault("office-compat", gate_status.get("structure", "fail"))
     gates = [mf.make_gate(gate, status) for gate, status in required.items()]
+    warnings = []
+    if spec is None:
+        warnings.append(
+            "deck spec not found: refresh manifest records deck_type=unknown and spec_version=2.0"
+        )
     manifest = mf.new_manifest(
         artifact_path=out_deck,
         artifact_type="pptx",
-        spec_version="2.0",
-        spec_hash=mf.sha256_file(source_deck),
-        deck_type="pitch-deck",
-        template={"id": "house-research-deck", "version": "1.0.0", "source_hash": mf.sha256_file(template_file)},
+        spec_version=spec_version,
+        spec_hash=mf.sha256_file(spec_path) if spec_path else mf.sha256_file(source_deck),
+        deck_type=deck_type,
+        template=template,
         tokens={"version": pptx_tokens.load_tokens()["version"], "hash": mf.sha256_file(token_file)},
-        profile={"id": "office-deck", "version": "1.0.0"},
+        profile={"id": "deck-refresh", "version": "1.0.0"},
         source_hashes=[mf.sha256_file(source_deck)],
         as_of_date=date.today().isoformat(),
         deck_hash=mf.sha256_file(out_deck),
         gates=gates,
+        warnings=warnings,
         render={
             "status": "rendered" if render_result.get("ok") else "failed",
             "pdf": render_result.get("pdf"),
             "pngs": render_result.get("pngs") or [],
         },
         qc={"status": "passed" if qc.get("ok") else "warnings", "findings_summary": {"critical": len(qc.get("issues") or []), "important": len(qc.get("numbers") or []), "minor": 0}},
+        gate_profile="deck-refresh",
     )
-    mf.write_manifest(out_deck, manifest, source_files={"source": source_deck, "tokens": token_file, "template": template_file})
+    mf.write_manifest(
+        out_deck,
+        manifest,
+        source_files={"source": source_deck, "tokens": token_file, "template": template_file},
+    )
     return manifest
 
 

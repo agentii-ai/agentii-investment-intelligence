@@ -77,6 +77,8 @@ def _tier_findings(profile: dict) -> list[str]:
     tier = profile.get("tier")
     output = profile.get("output_profile") or {}
     formats = output.get("formats") or []
+    if profile.get("orchestration_only") and tier != "meta":
+        findings.append(f"{pid}: orchestration_only is only valid for tier meta")
     if tier in {"V0", "V1"}:
         if not formats:
             findings.append(f"{pid}: {tier} must declare at least one Office format")
@@ -94,6 +96,8 @@ def _tier_findings(profile: dict) -> list[str]:
             if item.get("status") == "done" and not item.get("evidence"):
                 findings.append(f"{pid}: migration item '{item.get('item')}' is done without evidence")
     if tier == "meta":
+        if not profile.get("orchestration_only"):
+            findings.append(f"{pid}: meta/orchestration profile must declare orchestration_only true")
         if profile.get("office_need") != "none":
             findings.append(f"{pid}: meta/orchestration profile must have office_need none")
         if profile.get("office_enabled"):

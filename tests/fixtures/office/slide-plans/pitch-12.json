@@ -1,7 +1,7 @@
 {
   "spec_version": "2.0",
   "deck_type": "pitch-deck",
-  "title": "Sample Co — Investment Case",
+  "title": "Sample Co \u2014 Investment Case",
   "subtitle": "Project Lightyear | June 2026",
   "primary_ticker": "SMPL",
   "as_of_date": "2026-06-30",
@@ -9,7 +9,7 @@
   "author": "Agentii",
   "template": {
     "id": "house-pitch-deck",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "theme_mode": "default",
   "design_token_version": "1.2.0",
@@ -62,7 +62,7 @@
       "slide_index": 1,
       "kind": "cover",
       "layout_name": "title",
-      "title": "Sample Co — Investment Case",
+      "title": "Sample Co \u2014 Investment Case",
       "message": "Editable IC deck built from the model",
       "subtitle": "Project Lightyear | June 2026",
       "exemption": "cover",
@@ -93,7 +93,7 @@
       "title": "Revenue compounds 8% to $540M by FY2026E",
       "message": "Revenue rises from 500 to 540 while EBITDA holds at 20%",
       "section": "case",
-      "exhibit_ref": "Exhibit 1 — Revenue and EBITDA build",
+      "exhibit_ref": "Exhibit 1 \u2014 Revenue and EBITDA build",
       "table_ids": [
         "t-rev"
       ],
@@ -113,7 +113,7 @@
       "title": "Margins hold at 40% gross and 20% EBITDA",
       "message": "Gross margin stays at 40% and EBITDA at 20% through the forecast",
       "section": "case",
-      "exhibit_ref": "Exhibit 2 — Margin structure",
+      "exhibit_ref": "Exhibit 2 \u2014 Margin structure",
       "table_ids": [
         "t-margin"
       ],
@@ -142,7 +142,7 @@
       "title": "Concentration is manageable; input costs are the live risk",
       "message": "Customer concentration is diversifying; input costs are the swing factor",
       "section": "risks",
-      "exhibit_ref": "Exhibit 3 — Risk register",
+      "exhibit_ref": "Exhibit 3 \u2014 Risk register",
       "table_ids": [
         "t-risks"
       ],
@@ -162,7 +162,7 @@
       "title": "The market pays for growth that the base case already delivers",
       "message": "The current multiple already discounts the base-case growth",
       "section": "case",
-      "exhibit_ref": "Exhibit 4 — Revenue trend",
+      "exhibit_ref": "Exhibit 4 \u2014 Revenue trend",
       "table_ids": [],
       "chart_ids": [
         "c-rev"
@@ -191,7 +191,7 @@
       "title": "Twelve-month milestones make the thesis measurable",
       "message": "Pricing, two launches, a cost program and cash conversion are the checkpoints",
       "section": "execution",
-      "exhibit_ref": "Exhibit 5 — Execution milestones",
+      "exhibit_ref": "Exhibit 5 \u2014 Execution milestones",
       "table_ids": [
         "t-exec"
       ],
@@ -208,7 +208,7 @@
       "slide_index": 11,
       "kind": "appendix",
       "layout_name": "appendix",
-      "title": "Appendix — Model map",
+      "title": "Appendix \u2014 Model map",
       "message": "Revenue builds from prior-year growth; margins are explicit assumptions; every check ties.",
       "exemption": "appendix",
       "trace_refs": []
@@ -459,6 +459,14 @@
     {
       "slide_index": 10,
       "citation": "Management plan; Agentii analysis"
+    },
+    {
+      "slide_index": 7,
+      "citation": "10-K FY2025, Item 1A"
+    },
+    {
+      "slide_index": 10,
+      "citation": "Management plan p.4"
     }
   ],
   "speaker_notes": [

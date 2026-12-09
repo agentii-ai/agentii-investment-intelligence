@@ -15,10 +15,23 @@ from ..paths import UsageError
 from . import checks as ck, rubric
 
 RUBRIC_FALLBACK = {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "dimensions": [
         {"name": name, "levels": ["0", "1"]}
-        for name in ("substance", "model_ties", "language", "layout", "template_compliance", "deterministic_checks")
+        for name in (
+            "substance",
+            "model_ties",
+            "language",
+            "layout",
+            "template_compliance",
+            "thesis_clarity",
+            "evidence_quality",
+            "catalyst_specificity",
+            "valuation_rigor",
+            "risk_handling",
+            "structure_compliance",
+            "deterministic_checks",
+        )
     ],
 }
 
@@ -28,10 +41,12 @@ def _workbook_checks(path: Path, native_chart: bool):
     return ck.workbook_checklist(path, audit=audit, native_chart=native_chart)
 
 
-def _deck_checks(path: Path, native_chart: bool, render_dir: Path):
+def _deck_checks(path: Path, native_chart: bool, render_dir: Path, pitch: bool = False):
     rendered = office_render.render_artifact(path, format="png", out_dir=render_dir)
-    result = pptx_check.check_deck(path, render_result=rendered)
-    return ck.deck_checklist(path, gates=result.get("gates"), native_chart=native_chart)
+    result = pptx_check.check_deck(path, render_result=rendered, pitch=pitch)
+    return ck.deck_checklist(
+        path, gates=result.get("gates"), native_chart=native_chart, pitch=pitch
+    )
 
 
 def score_task(
@@ -56,7 +71,14 @@ def score_task(
         elif suffix in {".pptx", ".potx"}:
             render_dir = Path(out_dir) / f"{task_id}-{path.stem}-render"
             checks += ck.suffixed(
-                _deck_checks(path, bool(task.get("native_chart")), render_dir), both, "pptx"
+                _deck_checks(
+                    path,
+                    bool(task.get("native_chart")),
+                    render_dir,
+                    pitch=task.get("kind") == "pitch_deck",
+                ),
+                both,
+                "pptx",
             )
     if not checks:
         raise UsageError(f"{task_id}: no scoreable XLSX/PPTX outputs")
@@ -65,7 +87,8 @@ def score_task(
     if reviewer_scores:
         rows = rubric.score_dimensions(task.get("rubric") or RUBRIC_FALLBACK, reviewer_scores)
     reviewer = rubric.total(rows) if rows else {"points": 0.0, "max": 0.0, "percent": 0.0}
-    failed = [check["id"] for check in checks if check["status"] != "pass"]
+    failed = [check["id"] for check in checks if check["status"] not in {"pass", "warn"}]
+    warnings = [check["id"] for check in checks if check["status"] == "warn"]
     deterministic = 100.0 if not failed else 0.0
     total = deterministic if not rows else round(0.5 * deterministic + 0.5 * reviewer["percent"] * 100, 2)
     metrics_file = Path(metrics_path) if metrics_path else Path(out_dir) / "metrics.json"
@@ -85,6 +108,7 @@ def score_task(
         "time": float(metrics.get("time", 0.0)),
         "status": "pass" if not failed else "fail",
         "caveats": ([] if rows else ["No blind reviewer scores recorded; total is deterministic-only."])
+        + ([] if not warnings else [f"advisory warnings: {', '.join(warnings)}"])
         + ([] if not failed else [f"failed: {', '.join(failed)}"]),
         "cache_hit_rate": float(metrics.get("cache_hit_rate", 0.0)),
         "turns": int(metrics.get("turns", 0)),

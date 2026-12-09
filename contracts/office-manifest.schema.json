@@ -31,6 +31,16 @@
         "1.1"
       ]
     },
+    "gate_profile": {
+      "type": "string",
+      "enum": [
+        "build",
+        "workbook-edit",
+        "analyst-supplied",
+        "deck-refresh"
+      ],
+      "default": "build"
+    },
     "artifact": {
       "type": "object",
       "additionalProperties": false,
@@ -125,7 +135,11 @@
       "properties": {
         "version": {
           "type": "string",
-          "const": "2.0"
+          "enum": [
+            "2.0",
+            "2.1",
+            "2.2"
+          ]
         },
         "hash": {
           "type": "string",
@@ -360,6 +374,9 @@
               "structure",
               "template",
               "deck-argument",
+              "pitch-rubric",
+              "pitch-argument",
+              "pitch-skeleton",
               "number-consistency",
               "language",
               "date",
@@ -439,6 +456,110 @@
           "items": {
             "type": "string"
           }
+        }
+      }
+    },
+    "pitch_rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "dimensions",
+        "floor",
+        "warnings"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "scored",
+            "not_run",
+            "incomplete"
+          ]
+        },
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "thesis_clarity": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 5
+            },
+            "evidence_quality": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 5
+            },
+            "catalyst_specificity": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 5
+            },
+            "valuation_rigor": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 5
+            },
+            "risk_handling": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 5
+            },
+            "falsification": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 5
+            }
+          }
+        },
+        "floor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "below_floor": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "below_floor_warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "other_pages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "legacy": {
+          "type": "boolean"
         }
       }
     }

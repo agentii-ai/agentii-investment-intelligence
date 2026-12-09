@@ -1,22 +1,23 @@
 {
   "gate": "B",
   "suite_valid": true,
-  "tasks": 119,
+  "tasks": 131,
   "pe": 58,
   "ic": 61,
+  "pitch": 12,
   "native_chart_tasks": 103,
   "data_rooms": 5,
   "data_room_documents": 500,
   "templates": 2,
-  "reference_checks": 86,
+  "reference_checks": 1324,
   "reference_all_pass": true,
   "cost_regression_status": "no_baseline",
   "caveats": [
-    "Reference subset: 11/119 tasks; not an agent benchmark.",
+    "Reference subset: 131/131 tasks; not an agent benchmark.",
     "SC-024 requires the full task run."
   ],
-  "reference_tasks": 11,
+  "reference_tasks": 131,
   "run_type": "reference_only",
-  "coverage": "11/119",
+  "coverage": "131/131",
   "sc024": "not_run"
 }

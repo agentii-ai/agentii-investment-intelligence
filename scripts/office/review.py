@@ -5,6 +5,7 @@ shape-level markup is located and surfaced for confirmation only.
 """
 from __future__ import annotations
 
+import json
 import re
 import zipfile
 from pathlib import Path
@@ -14,6 +15,7 @@ import openpyxl
 from lxml import etree
 from pptx import Presentation
 
+from . import manifest as mf
 from .paths import UsageError
 
 P_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -109,6 +111,7 @@ def shape_markups(path: str | Path) -> list[dict]:
         exhibits = [
             shape for shape in slide.shapes
             if getattr(shape, "has_table", False) or getattr(shape, "has_chart", False)
+            or str(shape.name or "").startswith("exhibit:")
         ]
         for shape in slide.shapes:
             if not _is_markup(shape):
@@ -173,23 +176,194 @@ def review_report(path: str | Path, kind: str | None = None) -> dict:
 # Traceability
 
 
-def _model_ref_exists(workbook, sheet: str, ref: str) -> bool:
-    if sheet not in workbook.sheetnames:
+def _range_has_value(worksheet, reference: str) -> bool:
+    reference = str(reference).replace("$", "")
+    if ":" in reference:
+        from openpyxl.utils import range_boundaries
+
+        try:
+            min_col, min_row, max_col, max_row = range_boundaries(reference)
+        except ValueError:
+            return False
+        for row in range(min_row, max_row + 1):
+            for column in range(min_col, max_col + 1):
+                if worksheet.cell(row=row, column=column).value is not None:
+                    return True
         return False
-    if ref in workbook.defined_names:
-        return True
-    worksheet = workbook[sheet]
-    if ":" in ref:
-        return True
     try:
-        return worksheet[ref.replace("$", "")].value is not None
+        return worksheet[reference].value is not None
     except (ValueError, KeyError):
         return False
 
 
-def trace_report(deck_path: str | Path, model_path: str | Path | None = None) -> dict:
+def _model_ref_exists(workbook, sheet: str, ref: str) -> bool:
+    ref = str(ref).replace("$", "")
+    if ref in workbook.defined_names:
+        defined = workbook.defined_names[ref]
+        attr = str(getattr(defined, "attr_text", "") or "")
+        if "!" not in attr:
+            return False
+        target_sheet, target_ref = attr.rsplit("!", 1)
+        target_sheet = target_sheet.strip("'")
+        return target_sheet in workbook.sheetnames and _range_has_value(
+            workbook[target_sheet], target_ref
+        )
+    if sheet not in workbook.sheetnames:
+        return False
+    return _range_has_value(workbook[sheet], ref)
+
+
+def _values_equal(first: object, second: object) -> bool:
+    if isinstance(first, (int, float)) and isinstance(second, (int, float)):
+        return abs(float(first) - float(second)) <= max(1e-9, abs(float(first)) * 1e-9)
+    return str(first) == str(second)
+
+
+def binding_issues(spec: Mapping, model_path: str | Path | None) -> list[str]:
+    """Resolve every declared binding against the supplied model or citation.
+
+    A named range must exist and its target cell(s) must carry a value; a cell
+    ref must exist; a declared ``expected_value`` must match the model. A
+    citation binding carries a non-empty citation URL and does not require a
+    model. This is the figure-to-source check the traceability gate needs.
+    """
+    bindings = list(spec.get("bindings") or [])
+    if not bindings:
+        return []
+    issues: list[str] = []
+    model_bindings = [
+        binding for binding in bindings
+        if (binding.get("target") or {}).get("kind") in {"named_range", "cell"}
+    ]
+    for binding in bindings:
+        target = binding.get("target") or {}
+        kind = target.get("kind")
+        label = binding.get("id")
+        if kind == "citation":
+            if not str(target.get("citation_url") or "").strip():
+                issues.append(f"traceability: binding {label} has an empty citation_url")
+        elif kind not in {"named_range", "cell"}:
+            issues.append(f"traceability: binding {label} has an unknown target kind {kind!r}")
+    if model_bindings and model_path is None:
+        issues.append("traceability: model bindings are declared but no model workbook was supplied")
+        return issues
+    if not model_bindings:
+        return issues
+
+    workbook = openpyxl.load_workbook(model_path, data_only=True)
+    try:
+        for binding in bindings:
+            target = binding.get("target") or {}
+            kind = target.get("kind")
+            value = None
+            found = False
+            label = binding.get("id")
+            if kind == "named_range":
+                name = target.get("name")
+                if not name or name not in workbook.defined_names:
+                    issues.append(f"traceability: binding {label} names an undefined range {name}")
+                    continue
+                attr = str(getattr(workbook.defined_names[name], "attr_text", "") or "")
+                if "!" in attr:
+                    target_sheet, target_ref = attr.rsplit("!", 1)
+                    target_sheet = target_sheet.strip("'")
+                    if target_sheet in workbook.sheetnames:
+                        found = _range_has_value(workbook[target_sheet], target_ref)
+                        value = _first_value(workbook[target_sheet], target_ref)
+                if not found:
+                    issues.append(f"traceability: binding {label} range {name} has no value")
+                    continue
+            elif kind == "cell":
+                sheet = target.get("sheet")
+                ref = target.get("ref")
+                if sheet in workbook.sheetnames:
+                    found = _range_has_value(workbook[sheet], ref)
+                    value = _first_value(workbook[sheet], ref)
+                if not found:
+                    issues.append(
+                        f"traceability: binding {label} cell {sheet}!{ref} does not exist or is empty"
+                    )
+                    continue
+            else:
+                continue
+            expected = binding.get("expected_value")
+            if expected is not None and value is not None and not _values_equal(expected, value):
+                issues.append(
+                    f"traceability: binding {label} expects {expected} but the model holds {value}"
+                )
+    finally:
+        workbook.close()
+    return issues
+
+
+def _first_value(worksheet, reference: str):
+    reference = str(reference).replace("$", "")
+    if ":" in reference:
+        from openpyxl.utils import range_boundaries
+
+        min_col, min_row, _, _ = range_boundaries(reference)
+        return worksheet.cell(row=min_row, column=min_col).value
+    return worksheet[reference].value
+
+
+def _deck_spec_for_trace(deck_path: Path) -> dict | None:
+    try:
+        sources = mf.read_sources(deck_path)
+        spec_path = Path(str(sources.get("spec") or ""))
+        if spec_path.is_file():
+            return json.loads(spec_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, TypeError):
+        pass
+    return None
+
+
+def _slide_citation_set(spec: Mapping, index: int) -> tuple[set[str], set[str]]:
+    """Return declared citations and citation-binding URLs for one slide."""
+    citations: set[str] = set()
+    urls: set[str] = set()
+    for slide in spec.get("slides") or []:
+        if slide.get("slide_index") != index:
+            continue
+        if slide.get("source_footer"):
+            citations.add(str(slide["source_footer"]).strip().casefold())
+        for ref in slide.get("evidence_refs") or []:
+            citations.add(str(ref).strip().casefold())
+    for footer in spec.get("source_footers") or []:
+        if footer.get("slide_index") == index and footer.get("citation"):
+            citations.add(str(footer["citation"]).strip().casefold())
+    for binding in spec.get("bindings") or []:
+        target = binding.get("target") or {}
+        if binding.get("slide_index") == index and target.get("kind") == "citation":
+            url = str(target.get("citation_url") or "").strip()
+            if url:
+                urls.add(url.casefold())
+    return citations, urls
+
+
+def _citation_resolves(ref: str, citations: set[str], urls: set[str]) -> bool:
+    text = ref.strip().casefold()
+    if not text:
+        return False
+    if text in urls:
+        return True
+    for citation in citations:
+        if text == citation:
+            return True
+        # A note may cite the source and section ("Peer filings FY2025") while
+        # the footer appends the model/tool attribution after a separator.
+        if citation.startswith(text + " ") or citation.startswith(text + ";") or citation.startswith(text + ","):
+            return True
+    return False
+
+
+def trace_report(
+    deck_path: str | Path,
+    model_path: str | Path | None = None,
+    spec: Mapping | None = None,
+) -> dict:
     deck_path = Path(deck_path)
     presentation = Presentation(str(deck_path))
+    spec = spec if spec is not None else _deck_spec_for_trace(deck_path)
     workbook = openpyxl.load_workbook(model_path, data_only=True) if model_path else None
     bindings = []
     issues = []
@@ -199,8 +373,10 @@ def trace_report(deck_path: str | Path, model_path: str | Path | None = None) ->
         refs = list(dict.fromkeys(TRACE_RE.findall(block))) if block else []
         has_exhibit = any(
             getattr(shape, "has_table", False) or getattr(shape, "has_chart", False)
+            or str(shape.name or "").startswith("exhibit:")
             for shape in slide.shapes
         )
+        citations, urls = _slide_citation_set(spec, index) if spec else (set(), set())
         for ref in refs:
             entry = {"slide_index": index, "ref": ref, "kind": "citation", "resolved": True}
             if "!" in ref:
@@ -213,15 +389,19 @@ def trace_report(deck_path: str | Path, model_path: str | Path | None = None) ->
                 elif not _model_ref_exists(workbook, sheet, address):
                     entry["resolved"] = False
                     issues.append(f"traceability: slide {index} ref {ref} does not exist in the model")
+            elif spec is None:
+                entry["resolved"] = False
+                issues.append(
+                    f"traceability: slide {index} ref {ref} cannot be validated without a deck spec"
+                )
+            elif not _citation_resolves(ref, citations, urls):
+                entry["resolved"] = False
+                issues.append(
+                    f"traceability: slide {index} citation {ref!r} does not resolve to a declared source"
+                )
             bindings.append(entry)
         if has_exhibit and not refs:
             issues.append(f"traceability: slide {index} has an exhibit but no trace")
-        if has_exhibit and not re.search(r"source:", notes + " " + " ".join(
-            run.text for shape in slide.shapes if getattr(shape, "has_text_frame", False) and shape.has_text_frame
-            for paragraph in shape.text_frame.paragraphs for run in paragraph.runs
-        ), re.I):
-            # Source footer is checked from slide text in pptx_check; this is the notes-side check.
-            pass
     if workbook is not None:
         workbook.close()
     return {

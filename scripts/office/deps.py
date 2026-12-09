@@ -15,7 +15,6 @@ MODULES = {
     "PyYAML": "yaml",
     "jsonschema": "jsonschema",
     "Pillow": "PIL",
-    "PyMuPDF": "fitz",
 }
 
 FONT_FAMILIES = ("Arial", "Georgia", "Courier New")

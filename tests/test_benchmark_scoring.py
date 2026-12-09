@@ -118,13 +118,13 @@ def test_score_results_derives_run_type_coverage_and_sc024(tmp_path):
     outcome = score.score_results(results, out, suite=SUITE)
     aggregate = outcome["aggregate"]
     assert aggregate["run_type"] == "reference_only"
-    assert aggregate["coverage"] == {"tasks_scored": 2, "suite_tasks": 119, "percent": 1.7}
+    assert aggregate["coverage"] == {"tasks_scored": 2, "suite_tasks": 131, "percent": 1.5}
     assert aggregate["sc024"] == "not_run"
     assert any("SC-024 is not_run" in caveat for caveat in aggregate["caveats"])
 
     rendered = report.render_report(aggregate, [])
     assert "- Run type: reference_only" in rendered
-    assert "- Coverage: 2 / 119 tasks (1.7%)" in rendered
+    assert "- Coverage: 2 / 131 tasks (1.5%)" in rendered
     assert "- SC-024: not_run" in rendered
 
 
@@ -166,9 +166,9 @@ def test_evidence_regenerates_gate_b_and_reference_set(tmp_path):
     outcome = evidence.build(SUITE, results)
     gate_b = json.loads((results / "gate-b.json").read_text(encoding="utf-8"))
     reference_set = json.loads((results / "reference-set.json").read_text(encoding="utf-8"))
-    assert outcome["tasks"] == 119
+    assert outcome["tasks"] == 131
     assert gate_b["reference_tasks"] == 1
-    assert gate_b["coverage"] == "1/119"
+    assert gate_b["coverage"] == "1/131"
     assert gate_b["run_type"] == "reference_only"
     assert gate_b["sc024"] == "not_run"
     assert reference_set["task_ids"] == ["pe-001"]
@@ -186,7 +186,7 @@ def test_a_partial_agent_run_does_not_claim_sc024(tmp_path):
                 "caveats": [],
             }
         ],
-        suite_tasks=119,
+        suite_tasks=131,
     )
     assert aggregate["run_type"] == "agent"
     assert aggregate["sc024"] == "not_run"

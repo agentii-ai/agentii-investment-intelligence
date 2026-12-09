@@ -1,9 +1,10 @@
 id: scenarios
 display_name: Scenarios (Orchestration)
-profile_version: 1.0.0
+profile_version: 1.1.0
 tier: meta
 current_output: Orchestration workflow across verticals
 office_need: none
+orchestration_only: true
 use_scenarios:
 - Route an Office deliverable request to the owning vertical
 - Coordinate a model + deck + memo package
@@ -25,6 +26,22 @@ output_profile:
   - ic-board-deck
   - sector-overview
   - valuation-deck
+  deck_types:
+    pitch-deck:
+      skeleton: 'orchestration: routes to the owning vertical pitch-deck'
+      budget: 'orchestration only; no direct artifact'
+    earnings-preview:
+      skeleton: 'orchestration: routes to the owning vertical earnings-preview'
+      budget: 'orchestration only; no direct artifact'
+    ic-board-deck:
+      skeleton: 'orchestration: routes to the owning vertical ic-board-deck'
+      budget: 'orchestration only; no direct artifact'
+    sector-overview:
+      skeleton: 'orchestration: routes to the owning vertical sector-overview'
+      budget: 'orchestration only; no direct artifact'
+    valuation-deck:
+      skeleton: 'orchestration: routes to the owning vertical valuation-deck'
+      budget: 'orchestration only; no direct artifact'
   data_surfaces:
   - workflow-context
   templates:
@@ -62,4 +79,4 @@ migration_checklist:
   status: pending
 - item: No direct Office artifact; orchestration only
   status: not_applicable
-updated_at: '2026-11-23T00:00:00Z'
+updated_at: '2026-12-07T00:00:00Z'

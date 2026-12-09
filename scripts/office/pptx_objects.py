@@ -47,15 +47,16 @@ def add_textbox(
     frame.margin_right = 0
     frame.margin_top = 0
     frame.margin_bottom = 0
-    paragraph = frame.paragraphs[0]
-    paragraph.alignment = align
-    run = paragraph.add_run()
-    run.text = text
-    run.font.name = font
-    run.font.size = Pt(size_pt)
-    run.font.bold = bold
-    run.font.italic = italic
-    run.font.color.rgb = pptx_tokens.rgb(color)
+    for index, line in enumerate(str(text).split("\n")):
+        paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
+        paragraph.alignment = align
+        run = paragraph.add_run()
+        run.text = line
+        run.font.name = font
+        run.font.size = Pt(size_pt)
+        run.font.bold = bold
+        run.font.italic = italic
+        run.font.color.rgb = pptx_tokens.rgb(color)
     return box
 
 
@@ -136,11 +137,11 @@ def add_page_number(slide, tokens: Mapping, number: int, total: int) -> None:
     )
 
 
-def add_exhibit_label(slide, tokens: Mapping, label: str) -> None:
+def add_exhibit_label(slide, tokens: Mapping, label: str, *, top: float = 2.02) -> None:
     add_textbox(
         slide,
         x=0.55,
-        y=2.02,
+        y=top,
         w=12.0,
         h=0.26,
         text=label,
@@ -287,6 +288,10 @@ def add_chart(slide, definition: Mapping, data: CategoryChartData, tokens: Mappi
     y = float(position.get("y", 2.35))
     w = float(position.get("w", 12.1))
     h = float(position.get("h", 4.3))
+    if definition.get("image_exception"):
+        return _add_image_exception(slide, definition, tokens, x, y, w, h)
+    if definition.get("chart_type") == "waterfall":
+        return _add_waterfall_chart(slide, definition, data, tokens, x, y, w, h)
     chart_type = _chart_type(definition.get("chart_type", "bar"))
     frame = slide.shapes.add_chart(chart_type, _emu(x), _emu(y), _emu(w), _emu(h), data)
     if definition.get("id"):
@@ -317,6 +322,77 @@ def add_chart(slide, definition: Mapping, data: CategoryChartData, tokens: Mappi
     return chart
 
 
+def _add_waterfall_chart(slide, definition: Mapping, data: CategoryChartData, tokens: Mapping,
+                         x: float, y: float, w: float, h: float):
+    """A native stacked-column waterfall (hidden base + visible delta).
+
+    python-pptx has no waterfall chart type; the two-series stacked form is the
+    same construction the Excel writer uses and stays editable in PowerPoint.
+    """
+    values = [float(value or 0) for value in list(data._series[0].values)]
+    categories = [str(label) for label in data.categories]
+    name = str(data._series[0].name or "Bridge")
+    base: list[float] = []
+    delta: list[float] = []
+    running = 0.0
+    for value in values:
+        start = running if value >= 0 else running + value
+        base.append(start)
+        delta.append(abs(value))
+        running += value
+    waterfall = CategoryChartData()
+    waterfall.categories = categories
+    waterfall.add_series("Base", base)
+    waterfall.add_series(name, delta)
+    frame = slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_STACKED, _emu(x), _emu(y), _emu(w), _emu(h), waterfall)
+    if definition.get("id"):
+        frame.name = str(definition["id"])
+    chart = frame.chart
+    chart.has_legend = False
+    base_series, delta_series = chart.series[0], chart.series[1]
+    base_series.format.fill.background()
+    palette = definition.get("color_palette") or pptx_tokens.chart_palette(tokens)
+    delta_series.format.fill.solid()
+    delta_series.format.fill.fore_color.rgb = pptx_tokens.rgb(palette[0])
+    delta_series.format.line.color.rgb = pptx_tokens.rgb(palette[0])
+    delta_series.data_labels.show_value = True
+    if definition.get("title"):
+        chart.has_title = True
+        chart.chart_title.text_frame.text = definition["title"]
+    try:
+        if definition.get("x_axis_label"):
+            chart.category_axis.has_title = True
+            chart.category_axis.axis_title.text_frame.text = str(definition["x_axis_label"])
+        if definition.get("y_axis_label"):
+            chart.value_axis.has_title = True
+            chart.value_axis.axis_title.text_frame.text = str(definition["y_axis_label"])
+    except (AttributeError, ValueError):
+        pass
+    return chart
+
+
+def _add_image_exception(slide, definition: Mapping, tokens: Mapping,
+                         x: float, y: float, w: float, h: float):
+    """Declared image exception for an exhibit PowerPoint cannot express natively."""
+    image_path = str(definition.get("image_path") or "")
+    if not image_path:
+        raise UsageError(
+            f"deck chart {definition.get('id')} declares image_exception without image_path"
+        )
+    relative = Path(image_path)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise UsageError(f"image_exception path must be workspace-relative: {image_path}")
+    root = Path(definition.get("_image_root") or Path.cwd())
+    candidate = (root / relative).resolve()
+    if root.resolve() not in candidate.parents and candidate != root.resolve():
+        raise UsageError(f"image_exception escapes the spec directory: {image_path}")
+    if not candidate.is_file():
+        raise UsageError(f"image_exception asset not found: {image_path}")
+    picture = slide.shapes.add_picture(str(candidate), _emu(x), _emu(y), _emu(w), _emu(h))
+    picture.name = f"exhibit:image"
+    return picture
+
+
 def _chart_type(name: str):
     mapping = {
         "bar": XL_CHART_TYPE.BAR_CLUSTERED,
@@ -326,8 +402,12 @@ def _chart_type(name: str):
         "scatter": XL_CHART_TYPE.XY_SCATTER_LINES,
         "pie": XL_CHART_TYPE.PIE,
         "doughnut": XL_CHART_TYPE.DOUGHNUT,
-        "combo": XL_CHART_TYPE.COLUMN_CLUSTERED,
+        "waterfall": XL_CHART_TYPE.COLUMN_STACKED,
     }
+    if name == "combo":
+        raise UsageError(
+            "combo charts are not supported in a native PowerPoint deck; declare a bar or line exhibit"
+        )
     if name not in mapping:
         raise UsageError(f"unsupported deck chart type: {name}")
     return mapping[name]

@@ -30,8 +30,12 @@ def test_only_test_dependency_is_restricted():
     restricted = [line for line in rows if re.search(r"\|\s*Yes\b", line)]
     assert restricted, "the register should mark its restricted source"
     for line in restricted:
-        assert "PyMuPDF" in line
-        assert "test-only" in line.lower() or "test" in line.lower()
+        if "PyMuPDF" in line:
+            assert "test-only" in line.lower() or "test" in line.lower()
+        else:
+            # A content-restricted reference source may inform form and
+            # methodology only; the register must say that no content was copied.
+            assert "no content copied" in line.lower()
 
 
 def test_kernel_does_not_import_restricted_or_network_modules():

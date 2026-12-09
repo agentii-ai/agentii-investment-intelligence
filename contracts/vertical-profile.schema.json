@@ -97,6 +97,7 @@
               "comps",
               "lbo",
               "sotp",
+              "value-bridge",
               "statement-export",
               "scenario-sensitivity"
             ]
@@ -146,6 +147,39 @@
         "degraded_fallback": {
           "type": "string",
           "minLength": 1
+        },
+        "deck_types": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "skeleton",
+              "budget"
+            ],
+            "properties": {
+              "skeleton": {
+                "type": "string",
+                "minLength": 1
+              },
+              "budget": {
+                "type": "string",
+                "minLength": 1
+              },
+              "required_archetypes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "optional_archetypes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -184,6 +218,10 @@
     "updated_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "orchestration_only": {
+      "type": "boolean",
+      "description": "Meta/orchestration profiles only: output_profile lists routable formats/model kinds/templates, not produced artifacts."
     }
   },
   "allOf": [

@@ -1,0 +1,125 @@
+id: house-value-bridge
+version: 1.1.0
+kind: xlsx
+tokens_version: 1.2.0
+sheets:
+- Cover
+- Inputs
+- Bridge
+- Waterfall
+- Checks
+- Sources
+- Audit
+sections:
+- current price and driver contributions
+- value bridge to the target price
+- upside and IRR
+core_formulas:
+- Target = current price + sum of driver contributions
+- Upside = target / current price - 1
+- IRR = (target / current price)^(1/years) - 1
+checks:
+- Contributions sum to the declared target
+- Upside matches the declared target
+source_note_convention: Market inputs carry as-of; analyst contributions carry a rationale
+wiring_rationale: Contributions are inputs or formulas on Bridge; the target is the
+  sum of the bridge; the declared target is a cross-check; a method change bumps
+  the template version.
+core_formula_cells:
+- cell_ref: Bridge!$B$2
+  formula: =Inputs!$B$2
+  category: projection
+- cell_ref: Bridge!$B$3
+  formula: =Inputs!$B$3
+  category: ratio
+- cell_ref: Bridge!$B$4
+  formula: =Inputs!$B$4
+  category: ratio
+- cell_ref: Bridge!$B$5
+  formula: =Inputs!$B$5
+  category: ratio
+- cell_ref: Bridge!$B$6
+  formula: =SUM(Bridge!$B$2:Bridge!$B$5)
+  category: subtotal
+- cell_ref: Bridge!$B$7
+  formula: =Bridge!$B$6/Bridge!$B$2-1
+  category: ratio
+- cell_ref: Bridge!$B$8
+  formula: =(Bridge!$B$6/Bridge!$B$2)^(1/Inputs!$B$6)-1
+  category: ratio
+core_checks:
+- id: bridge-ties
+  label: Contributions sum to the declared target
+  formula: =ABS(Bridge!$B$6-Inputs!$B$7)<0.01
+  severity: critical
+- id: waterfall-ties
+  label: Waterfall literals tie to the Bridge formulas
+  formula: =AND(ABS(Waterfall!$B$2-Bridge!$B$2)<0.01,ABS(Waterfall!$B$3-Bridge!$B$3)<0.01,ABS(Waterfall!$B$4-Bridge!$B$4)<0.01,ABS(Waterfall!$B$5-Bridge!$B$5)<0.01)
+  severity: critical
+- id: upside-ties
+  label: Upside matches the declared target
+  formula: =ABS(Bridge!$B$7-(Inputs!$B$7/Inputs!$B$2-1))<0.0001
+  severity: critical
+core_named_ranges:
+  current_price: Inputs!$B$2
+  contribution_run_rate: Bridge!$B$3
+  contribution_announced: Bridge!$B$4
+  contribution_new_build: Bridge!$B$5
+  target_price: Bridge!$B$6
+  bridge_upside: Bridge!$B$7
+  bridge_irr: Bridge!$B$8
+# Illustrative values keep the skeleton's checks TRUE and the waterfall chart
+# populated; the analyst replaces them with sourced inputs.
+core_values:
+- cell_ref: Inputs!$B$2
+  value: 100
+- cell_ref: Inputs!$B$3
+  value: 10
+- cell_ref: Inputs!$B$4
+  value: 20
+- cell_ref: Inputs!$B$5
+  value: 30
+- cell_ref: Inputs!$B$6
+  value: 3
+- cell_ref: Inputs!$B$7
+  value: 160
+- cell_ref: Waterfall!$A$2
+  value: Current price
+- cell_ref: Waterfall!$A$3
+  value: Run-rate business
+- cell_ref: Waterfall!$A$4
+  value: Announced opportunities
+- cell_ref: Waterfall!$A$5
+  value: New-build optionality
+- cell_ref: Waterfall!$B$2
+  value: 100
+- cell_ref: Waterfall!$B$3
+  value: 10
+- cell_ref: Waterfall!$B$4
+  value: 20
+- cell_ref: Waterfall!$B$5
+  value: 30
+core_charts:
+- id: value-bridge
+  type: waterfall
+  data_range: "'Waterfall'!$B$2:$B$5"
+  categories: "'Waterfall'!$A$2:$A$5"
+  series:
+  - name: Value bridge
+    range: "'Waterfall'!$B$2:$B$5"
+  title: Current price bridges to the declared target
+  x_axis_title: Bridge step
+  y_axis_title: USD per share
+  units: USD/share
+  source: Agentii model; illustrative inputs
+  sheet: Waterfall
+  position:
+    x: 1
+    y: 1
+    w: 11
+    h: 7
+  flags:
+    rounded_corners: false
+    legend_overlay: false
+    title_overlay: false
+    axis_delete: false

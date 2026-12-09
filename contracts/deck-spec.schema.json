@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://agentii.ai/contracts/073/deck-spec.schema.json",
-  "title": "Deck spec (v2.0)",
-  "description": "Native PPTX deck contract. Extends 072's slide-plan with model bindings, layouts, native charts/tables, source footers, per-slide traces in speaker notes and design-conformance metadata. One message per slide; every content slide carries an exhibit, a source and a trace for every figure.",
+  "title": "Deck spec (v2.2)",
+  "description": "Native PPTX deck contract. Extends 072's slide-plan with model bindings, layouts, native charts/tables, source footers, per-slide traces in speaker notes, design-conformance metadata and, for pitch-deck, the normative twelve-archetype grammar with the v2.2 pitch page contracts with a duration-based slide budget and structural argument fields. One message per slide; every content slide carries an exhibit, a source and a trace for every figure.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -23,7 +23,11 @@
   "properties": {
     "spec_version": {
       "type": "string",
-      "const": "2.0"
+      "enum": [
+        "2.0",
+        "2.1",
+        "2.2"
+      ]
     },
     "deck_type": {
       "type": "string",
@@ -34,6 +38,89 @@
         "sector-overview",
         "valuation-deck"
       ]
+    },
+    "slide_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minutes",
+        "min_slides",
+        "max_slides"
+      ],
+      "properties": {
+        "minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "min_slides": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_slides": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "pitch_rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thesis_clarity": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "evidence_quality": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "catalyst_specificity": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "valuation_rigor": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "risk_handling": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "floor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "falsification": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Optional corpus dimension: counter-evidence addressed per pillar."
+        }
+      }
     },
     "title": {
       "type": "string",
@@ -218,6 +305,129 @@
               "disclaimer"
             ]
           },
+          "archetype": {
+            "type": "string",
+            "enum": [
+              "title_thesis",
+              "company_snapshot",
+              "industry_context",
+              "business_overview",
+              "pillar",
+              "catalyst",
+              "valuation",
+              "financials",
+              "risk_rebuttal",
+              "returns_ask",
+              "comparison",
+              "other"
+            ]
+          },
+          "content_blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "bullets",
+                    "table",
+                    "chart",
+                    "diagram",
+                    "kpi_cards",
+                    "timeline"
+                  ]
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "observable_event": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "horizon": {
+                  "type": "string",
+                  "enum": [
+                    "near",
+                    "medium",
+                    "long"
+                  ]
+                },
+                "catalyst_type": {
+                  "type": "string",
+                  "enum": [
+                    "macro",
+                    "product",
+                    "capital_allocation",
+                    "earnings",
+                    "regulatory",
+                    "management_change",
+                    "m_and_a",
+                    "index_event",
+                    "other"
+                  ]
+                },
+                "severity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              }
+            }
+          },
+          "ask": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target_price",
+              "upside_pct",
+              "horizon",
+              "action"
+            ],
+            "properties": {
+              "target_price": {
+                "type": "number"
+              },
+              "upside_pct": {
+                "type": "number"
+              },
+              "horizon": {
+                "type": "string",
+                "enum": [
+                  "near",
+                  "medium",
+                  "long"
+                ]
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "buy",
+                  "sell",
+                  "short",
+                  "pair",
+                  "watch"
+                ]
+              }
+            }
+          },
           "layout_name": {
             "type": "string"
           },
@@ -311,6 +521,35 @@
             },
             "default": [],
             "description": "One model cell/named range or citation per figure; rendered in native speaker notes, never on the slide canvas."
+          },
+          "consensus_contrast": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The consensus view the thesis contradicts (corpus title_thesis contract)."
+          },
+          "valuation_method": {
+            "type": "string",
+            "enum": [
+              "multiple",
+              "sotp",
+              "bridge",
+              "dcf",
+              "other"
+            ],
+            "description": "Declared primary valuation method (corpus is multiples-first)."
+          },
+          "assumptions": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Assumption footnote for the valuation page."
+          },
+          "footnotes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Numbered footnotes rendered above the source line."
           }
         },
         "allOf": [
@@ -425,6 +664,10 @@
               },
               "citation_url": {
                 "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "allOf": [
@@ -432,10 +675,25 @@
                 "if": {
                   "properties": {
                     "kind": {
-                      "enum": [
-                        "named_range",
-                        "cell"
-                      ]
+                      "const": "named_range"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "workbook_path",
+                    "name"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "cell"
                     }
                   },
                   "required": [
@@ -511,7 +769,7 @@
               "scatter",
               "pie",
               "doughnut",
-              "combo"
+              "waterfall"
             ]
           },
           "data_ref": {
@@ -569,13 +827,63 @@
             }
           },
           "native": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "image_exception": {
             "type": "string"
+          },
+          "image_path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workspace-relative image asset for a declared image exception."
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "image_exception": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "image_exception"
+              ]
+            },
+            "then": {
+              "required": [
+                "native",
+                "image_path"
+              ],
+              "properties": {
+                "native": {
+                  "const": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "image_exception": {
+                  "type": "string"
+                }
+              },
+              "not": {
+                "required": [
+                  "image_exception"
+                ]
+              }
+            },
+            "then": {
+              "properties": {
+                "native": {
+                  "const": true
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "tables": {
@@ -776,5 +1084,125 @@
       "format": "date",
       "description": "Inherited from the source model for a historical deck."
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "deck_type": {
+            "const": "pitch-deck"
+          },
+          "spec_version": {
+            "enum": [
+              "2.1",
+              "2.2"
+            ]
+          }
+        },
+        "required": [
+          "deck_type",
+          "spec_version"
+        ]
+      },
+      "then": {
+        "required": [
+          "slide_budget"
+        ],
+        "properties": {
+          "slides": {
+            "items": {
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "kind": {
+                        "const": "content"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "archetype"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "cover",
+                          "divider",
+                          "appendix",
+                          "disclaimer"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "archetype": false
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "archetype": {
+                        "const": "returns_ask"
+                      }
+                    },
+                    "required": [
+                      "archetype"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "ask"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "archetype": {
+                        "const": "catalyst"
+                      }
+                    },
+                    "required": [
+                      "archetype"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "content_blocks"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "kind": {
+                        "const": "executive_summary"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  },
+                  "then": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
 }

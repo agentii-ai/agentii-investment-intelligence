@@ -63,7 +63,7 @@ def _deck_spec() -> dict:
         "primary_ticker": "SMPL",
         "as_of_date": "2026-06-30",
         "as_of_cutoff": "2026-06-30",
-        "template": {"id": "house-pitch-deck", "version": "1.0.0"},
+        "template": {"id": "house-pitch-deck", "version": "1.0.1"},
         "theme_mode": "default",
         "design_token_version": "1.2.0",
         "slide_size": {"width_in": 13.333, "height_in": 7.5, "width_pt": 960, "height_pt": 540, "scale": 1.333333},

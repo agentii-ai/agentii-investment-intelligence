@@ -175,6 +175,39 @@ def test_twelve_slide_deck_golden(tmp_path):
     out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
 
 
+def test_pitch_grammar_gate_s_evidence(tmp_path):
+    from office import pitch_argument, pptx_build
+
+    plans = Path(__file__).resolve().parent / "fixtures" / "office" / "slide-plans"
+    model = Path(__file__).resolve().parent / "fixtures" / "office" / "workbooks" / "deck-model.xlsx"
+    spec_path = plans / "pitch-10min.json"
+    result = pptx_build.build_deck(
+        spec_path=spec_path,
+        out_path=tmp_path / "pitch10.pptx",
+        model_path=model,
+    )
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    skeleton = pitch_argument.pitch_skeleton_report(spec)
+    rubric = pitch_argument.pitch_rubric_report(spec)
+    gates = result["gates"]
+    record = {
+        "gate": "S",
+        "fixture": "pitch-10min.json",
+        "slides": result["slides"],
+        "counted_slides": skeleton.evidence.get("counted_slides"),
+        "pillars": skeleton.evidence.get("pillars"),
+        "catalysts": skeleton.evidence.get("catalysts"),
+        "pitch_rubric": rubric,
+        "gates": gates,
+        "manifest_ok": mf.verify_manifest(Path(result["artifact"]), model_path=model)["ok"],
+    }
+    out = Path(__file__).resolve().parent / "fixtures" / "office" / "gates" / "gate-s-pitch.json"
+    out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    assert gates.get("pitch-skeleton") == "pass"
+    assert gates.get("pitch-argument") == "pass"
+    assert record["manifest_ok"] is True
+
+
 def test_review_comments_markups_and_sync(tmp_path):
     import openpyxl
     import shutil
@@ -224,6 +257,9 @@ def test_review_comments_markups_and_sync(tmp_path):
         for name, data in members.items():
             archive.writestr(name, data)
     shutil.copyfile(pptx_refresh.bindings_path(deck_path), pptx_refresh.bindings_path(commented))
+    sources = deck_path.with_name(deck_path.name + ".sources.json")
+    if sources.is_file():
+        shutil.copyfile(sources, commented.with_name(commented.name + ".sources.json"))
 
     presentation = Presentation(commented)
     shape = presentation.slides[3].shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(3), Inches(3), Inches(1.2), Inches(0.4))

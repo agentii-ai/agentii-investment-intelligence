@@ -1,5 +1,5 @@
 {
-  "manifest_version": "1.0",
+  "manifest_version": "1.1",
   "artifact": {
     "type": "pptx",
     "path": "models-and-pitches-pitch-deck.pptx",
@@ -10,16 +10,29 @@
     "name": "agentii-office-kernel",
     "version": "1.0.0"
   },
+  "environment": {
+    "python": "3.14.6",
+    "platform": "macOS-14.6.1-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "openpyxl": "3.1.5",
+      "python-pptx": "1.0.2",
+      "lxml": "6.1.3",
+      "PyYAML": "6.0.3",
+      "jsonschema": "4.26.0",
+      "Pillow": "13.0.0"
+    },
+    "renderer": "LibreOffice 26.8.0.3 bce0998afefdbc355585ca324285661a2170ba77"
+  },
   "spec": {
-    "version": "2.0",
-    "hash": "sha256:657c414694a5894e3b7f85699abdf579a7b95b15fed6c6c55073b6287c0fc97a",
+    "version": "2.2",
+    "hash": "sha256:a7f997d230025711ae83347300639d4ab74de49550ded3fe5bc9b84aaec84c5d",
     "deck_type": "pitch-deck"
   },
   "template": {
     "id": "house-pitch-deck",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "profile_version": "1.0.0",
-    "source_hash": "sha256:63b5b30ac59d2d9b2b91a49431ca5561b5fedfd247d9e15b9d5013bc43e67f6d",
+    "source_hash": "sha256:97f33ab82720079bba1a4641755cc5f55a921827e1b92d80905cfb1bac233be7",
     "profile_hash": "sha256:d9b3d6fdd48c19d38b26c58f5539338d4699aeb9aef6675b063e3dedb9b85213",
     "ingested": true
   },
@@ -32,12 +45,12 @@
     "version": "1.0.0"
   },
   "source_hashes": [
-    "sha256:657c414694a5894e3b7f85699abdf579a7b95b15fed6c6c55073b6287c0fc97a",
-    "sha256:83ff4a8fd8f466d8162a12356b43adf9c3587e8643cd6f574e395ba6a27168b2",
-    "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd"
+    "sha256:a7f997d230025711ae83347300639d4ab74de49550ded3fe5bc9b84aaec84c5d",
+    "sha256:b04b0f0a9390bd6322c78d3b78e0c26d587f4d0242510df92ce45e445169dc4b",
+    "sha256:e6f9688b1939cb0e414b6a3708c3fb78bc1233c2a0420c364162266a6f0f109a"
   ],
   "as_of_date": "2026-06-30",
-  "generated_at": "2026-11-25T13:37:14Z",
+  "generated_at": "2026-12-07T05:13:42Z",
   "recalc": {
     "status": "not_run",
     "total_formulas": 0,
@@ -46,20 +59,22 @@
   },
   "render": {
     "status": "rendered",
-    "pdf": "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck.pdf",
+    "pdf": "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck.pdf",
     "pngs": [
-      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-01.png",
-      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-02.png",
-      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-03.png",
-      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-04.png",
-      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-05.png",
-      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-06.png",
-      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-07.png",
-      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-08.png",
-      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-09.png",
-      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-10.png",
-      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-11.png",
-      "/Users/frank/A/agenzym/agentii-investment-intelligence/tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-12.png"
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-01.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-02.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-03.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-04.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-05.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-06.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-07.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-08.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-09.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-10.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-11.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-12.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-13.png",
+      "tests/fixtures/office/pilots/models-and-pitches-pitch-deck-render/models-and-pitches-pitch-deck-14.png"
     ]
   },
   "qc": {
@@ -78,6 +93,16 @@
     },
     {
       "id": "deck-argument",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "pitch-skeleton",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "pitch-argument",
       "status": "pass",
       "findings": []
     },
@@ -107,12 +132,22 @@
       "findings": []
     },
     {
+      "id": "language",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "date",
+      "status": "pass",
+      "findings": []
+    },
+    {
       "id": "traceability",
       "status": "pass",
       "findings": []
     },
     {
-      "id": "manifest",
+      "id": "pitch-rubric",
       "status": "pass",
       "findings": []
     },
@@ -120,11 +155,32 @@
       "id": "office-compat",
       "status": "pass",
       "findings": []
+    },
+    {
+      "id": "manifest",
+      "status": "pass",
+      "findings": []
     }
   ],
   "warnings": [],
-  "manifest_hash": "sha256:ab87b9942ce227d6202ba303e73d7a0af6b623806ae2ab0924515d088829a6a2",
-  "model_hash": "sha256:a33cf11d2cc626f689d18c97c4c40807648fe292bec6d655d761c9dc485925cd",
-  "deck_hash": "sha256:e985eabf9b405c88bfcaefdd02525f9a1c2154e866fbe165124a40cdb1985419",
-  "as_of_cutoff": "2026-06-30"
+  "manifest_hash": "sha256:47f5c42df5e3b205f60091ff3666a78dd8ff9aaa925b95f9470bf37398db7390",
+  "model_hash": "sha256:e6f9688b1939cb0e414b6a3708c3fb78bc1233c2a0420c364162266a6f0f109a",
+  "deck_hash": "sha256:9e7b0ac917f71dadb04a1aaf2ce29960c92750c809afb22aa85b5390fb448c25",
+  "as_of_cutoff": "2026-06-30",
+  "pitch_rubric": {
+    "status": "scored",
+    "dimensions": {
+      "thesis_clarity": 4.0,
+      "evidence_quality": 4.0,
+      "catalyst_specificity": 4.0,
+      "valuation_rigor": 4.0,
+      "risk_handling": 4.0,
+      "falsification": null
+    },
+    "floor": 3.0,
+    "below_floor": [],
+    "below_floor_warnings": [],
+    "other_pages": 0,
+    "warnings": []
+  }
 }

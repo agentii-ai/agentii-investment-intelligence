@@ -21,6 +21,16 @@ output_profile:
   - earnings-preview
   - valuation-deck
   - ic-board-deck
+  deck_types:
+    earnings-preview:
+      skeleton: 'cover > executive_summary > recent_quarter > drivers > guidance_vs_consensus > catalysts > risks > valuation > appendix > disclaimer'
+      budget: '5-10 slides for a 15-minute review (072 takeaways deck variant)'
+    valuation-deck:
+      skeleton: 'cover > executive_summary > thesis > model > comps > dcf_sotp > scenarios > risks > appendix > disclaimer'
+      budget: '8-16 slides for a 20-minute review (072 thematic/tracker deck variant)'
+    ic-board-deck:
+      skeleton: 'cover > executive_summary > situation > model > recommendation > risks > appendix > disclaimer'
+      budget: '10-20 slides for a 30-minute committee (072 market_share/thematic deck variant)'
   data_surfaces:
   - sec-filings
   - xbrl-facts

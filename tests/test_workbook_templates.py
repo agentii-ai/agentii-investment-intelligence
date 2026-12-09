@@ -46,6 +46,7 @@ CONTRACT_FIXTURES = [
     ("dcf", "house-dcf"),
     ("lbo", "house-lbo"),
     ("sotp", "house-sotp"),
+    ("value-bridge", "house-value-bridge"),
     ("statement-export", "house-statement-export"),
     ("scenario-sensitivity", "house-scenario"),
     ("industry-peer", "vertical-industry-peer"),
@@ -74,6 +75,36 @@ def test_each_contract_injects_a_missing_core_formula(fixture, template_id):
     assert merged["template_skipped_formulas"] == []
     assert merged["template_injected_formulas"] >= 1
     assert any(str(cell["cell_ref"]).replace("$", "") == key for cell in merged["formula_cells"])
+
+
+def test_value_bridge_ties_binds_and_charts(tmp_path):
+    import zipfile
+
+    result = xlsx_build.build_workbook(
+        spec_path=WORKBOOKS / "value-bridge.json",
+        out_path=tmp_path / "value-bridge.xlsx",
+    )
+    workbook = openpyxl.load_workbook(result["artifact"], data_only=False)
+    bridge = workbook["Bridge"]
+    assert bridge["B6"].value == "=SUM(Bridge!$B$2:Bridge!$B$5)"
+    assert bridge["B7"].value == "=Bridge!$B$6/Bridge!$B$2-1"
+    assert bridge["B8"].value == "=(Bridge!$B$6/Bridge!$B$2)^(1/Inputs!$B$6)-1"
+    assert {"target_price", "bridge_upside", "bridge_irr"} <= set(workbook.defined_names.keys())
+    workbook.close()
+
+    with zipfile.ZipFile(result["artifact"]) as archive:
+        charts = [name for name in archive.namelist()
+                  if name.startswith("ppt/charts/") or name.startswith("xl/charts/chart")]
+        assert charts
+        payload = b"".join(archive.read(name) for name in charts)
+        assert b"barChart" in payload
+        assert b"stacked" in payload
+        assert b"Chart Data (waterfall)" in payload
+
+    manifest = mf.load_manifest(Path(result["artifact"]))
+    gates = {gate["id"]: gate["status"] for gate in manifest["gates"]}
+    assert gates["checks-tie"] == "pass"
+    assert gates["chart"] == "pass"
 
 
 @pytest.mark.parametrize("fixture,template_id", VERTICAL_CONTRACTS)

@@ -43,6 +43,23 @@ REQUIRED_GATES = {
     ),
 }
 
+GATE_PROFILE_ARTIFACTS = {
+    "workbook-edit": "xlsx",
+    "analyst-supplied": "xlsx",
+    "deck-refresh": "pptx",
+}
+GATE_PROFILE_GATES = {
+    "workbook-edit": (
+        "edit-checkpoint",
+        "preservation",
+        "formula-error",
+        "structure",
+        "office-compat",
+        "manifest",
+    ),
+    "analyst-supplied": ("structure", "office-compat", "template", "formula-error", "manifest"),
+}
+
 BLOCKING_GATE_IDS = {
     "office-compat",
     "as-of",
@@ -55,6 +72,8 @@ BLOCKING_GATE_IDS = {
     "structure",
     "template",
     "deck-argument",
+    "pitch-skeleton",
+    "pitch-argument",
     "number-consistency",
     "visual-render",
     "design-conformance",
@@ -148,6 +167,8 @@ def new_manifest(
     as_of_cutoff: str | None = None,
     as_of_gate: Mapping[str, Any] | None = None,
     applied_change_set: Sequence[Mapping[str, Any]] | None = None,
+    pitch_rubric: Mapping[str, Any] | None = None,
+    gate_profile: str = "build",
 ) -> dict:
     """Assemble a schema-valid manifest. Hashes are formatted `sha256:<hex>`."""
     if artifact_type not in {"xlsx", "pptx"}:
@@ -159,6 +180,7 @@ def new_manifest(
     artifact = Path(artifact_path)
     manifest: dict[str, Any] = {
         "manifest_version": MANIFEST_VERSION,
+        "gate_profile": gate_profile,
         "artifact": {
             "type": artifact_type,
             "path": artifact.name,
@@ -198,6 +220,8 @@ def new_manifest(
         manifest["as_of_gate"] = dict(as_of_gate)
     if applied_change_set is not None:
         manifest["applied_change_set"] = [dict(change) for change in applied_change_set]
+    if pitch_rubric is not None:
+        manifest["pitch_rubric"] = dict(pitch_rubric)
     manifest["manifest_hash"] = manifest_digest(manifest)
     return manifest
 
@@ -216,10 +240,36 @@ def required_gates(artifact_type: str) -> tuple[str, ...]:
     return REQUIRED_GATES.get(artifact_type, ())
 
 
-def blocking_gates_missing(manifest: Mapping[str, Any]) -> list[str]:
+def required_gates_for(manifest: Mapping[str, Any]) -> tuple[str, ...]:
+    """Required gates for this artifact; v2.1/v2.2 pitch decks add the pitch gates.
+
+    Edit and analyst-adoption manifests are not fresh builds: they carry only the
+    gates their operation can honestly evaluate. The profile id is part of the
+    delivered manifest, so a reader can see which set applies.
+    """
     artifact_type = (manifest.get("artifact") or {}).get("type", "")
+    gate_profile = str(manifest.get("gate_profile") or "build")
+    expected_type = GATE_PROFILE_ARTIFACTS.get(gate_profile)
+    if expected_type and expected_type != artifact_type:
+        # A mismatched profile must not select a weaker gate set.
+        gates = list(required_gates(artifact_type))
+    elif gate_profile in GATE_PROFILE_GATES:
+        gates = list(GATE_PROFILE_GATES[gate_profile])
+    else:
+        gates = list(required_gates(artifact_type))
+    spec = manifest.get("spec") or {}
+    if (
+        artifact_type == "pptx"
+        and spec.get("deck_type") == "pitch-deck"
+        and str(spec.get("version")) in {"2.1", "2.2"}
+    ):
+        gates.extend(["pitch-skeleton", "pitch-argument", "pitch-rubric"])
+    return tuple(dict.fromkeys(gates))
+
+
+def blocking_gates_missing(manifest: Mapping[str, Any]) -> list[str]:
     present = {gate.get("id") for gate in manifest.get("gates", []) if gate.get("status") != "not_run"}
-    return [gate for gate in required_gates(artifact_type) if gate not in present]
+    return [gate for gate in required_gates_for(manifest) if gate not in present]
 
 
 def failing_blocking_gates(manifest: Mapping[str, Any]) -> list[str]:
@@ -251,6 +301,41 @@ def validate_manifest(manifest: Mapping[str, Any]) -> None:
         raise GateError(f"manifest invalid at {location}: {exc.message}") from exc
 
 
+def manifest_payload_issues(manifest: Mapping[str, Any]) -> list[str]:
+    """Validate the manifest payload before it is written.
+
+    The ``manifest`` gate previously passed unconditionally. This checks the
+    schema, required gates (excluding the manifest gate being recorded now) and
+    blocking failures, so a malformed payload fails closed.
+    """
+    issues: list[str] = []
+    try:
+        validate_manifest(manifest)
+    except GateError as exc:
+        issues.append(str(exc))
+    artifact_type = (manifest.get("artifact") or {}).get("type", "")
+    gate_profile = str(manifest.get("gate_profile") or "build")
+    expected_type = GATE_PROFILE_ARTIFACTS.get(gate_profile)
+    if expected_type and expected_type != artifact_type:
+        issues.append(
+            f"gate_profile {gate_profile} requires a {expected_type} artifact, not {artifact_type}"
+        )
+    present = {
+        str(gate.get("id"))
+        for gate in manifest.get("gates", [])
+        if gate.get("status") != "not_run"
+    }
+    for gate in required_gates_for(manifest):
+        if gate == "manifest":
+            continue
+        if gate not in present:
+            issues.append(f"missing gate {gate}")
+    for gate in manifest.get("gates", []):
+        if gate.get("status") == "fail" and gate.get("id") in BLOCKING_GATE_IDS:
+            issues.append(f"blocking gate {gate.get('id')} failed")
+    return issues
+
+
 def load_manifest(artifact_path: str | Path) -> dict:
     path = manifest_path(artifact_path)
     if not path.is_file():
@@ -271,11 +356,21 @@ def write_manifest(
     manifest: dict,
     *,
     source_files: Mapping[str, str | Path] | None = None,
+    validate_payload: bool = True,
 ) -> Path:
-    """Validate, reseal and write the manifest (and its source-path sidecar)."""
+    """Validate, reseal and write the manifest (and its source-path sidecar).
+
+    A deliverable manifest must pass the same payload check as the ``manifest``
+    gate. Tests that need to write a deliberately invalid manifest for staleness
+    verification can opt out with ``validate_payload=False``.
+    """
     manifest["manifest_hash"] = "sha256:" + "0" * 64
     manifest["manifest_hash"] = manifest_digest(manifest)
     validate_manifest(manifest)
+    if validate_payload:
+        issues = manifest_payload_issues(manifest)
+        if issues:
+            raise GateError("manifest: " + "; ".join(issues))
     destination = manifest_path(artifact_path)
     destination.write_text(
         json.dumps(manifest, indent=2, sort_keys=False) + "\n", encoding="utf-8"

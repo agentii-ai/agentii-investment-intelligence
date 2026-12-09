@@ -1,6 +1,6 @@
 registry_version: '1.0'
 tokens_version: 1.2.0
-updated_at: '2026-11-25T00:00:00Z'
+updated_at: '2026-12-07T00:00:00Z'
 templates:
 - id: house-3statement
   version: 1.0.0
@@ -63,6 +63,16 @@ templates:
   gates: *id001
   status: active
   description: Sum-of-the-parts house model
+- id: house-value-bridge
+  version: 1.1.0
+  kind: xlsx
+  owner: agentii
+  vertical: models-and-pitches
+  tokens_version: 1.2.0
+  path: templates/office/models/house-value-bridge.xlsx
+  gates: *id001
+  status: active
+  description: Value-bridge house model
 - id: house-statement-export
   version: 1.0.0
   kind: xlsx
@@ -104,13 +114,26 @@ templates:
   status: active
   description: Research deck house template
 - id: house-pitch-deck
-  version: 1.0.0
+  version: 1.0.1
   kind: pptx
   owner: agentii
   vertical: models-and-pitches
   tokens_version: 1.2.0
   path: templates/office/decks/house-pitch-deck.pptx
-  gates: *id002
+  gates:
+  - structure
+  - deck-argument
+  - pitch-skeleton
+  - pitch-argument
+  - source
+  - template
+  - design-conformance
+  - visual-render
+  - number-consistency
+  - traceability
+  - pitch-rubric
+  - manifest
+  - office-compat
   status: active
   description: Pitch deck house template
 - id: house-ic-deck

@@ -1,0 +1,42 @@
+{
+  "gate": "S",
+  "fixture": "pitch-10min.json",
+  "slides": 14,
+  "counted_slides": 12,
+  "pillars": 3,
+  "catalysts": 1,
+  "pitch_rubric": {
+    "status": "scored",
+    "dimensions": {
+      "thesis_clarity": 4.0,
+      "evidence_quality": 4.0,
+      "catalyst_specificity": 4.0,
+      "valuation_rigor": 4.0,
+      "risk_handling": 4.0,
+      "falsification": null
+    },
+    "floor": 3.0,
+    "below_floor": [],
+    "below_floor_warnings": [],
+    "other_pages": 0,
+    "warnings": []
+  },
+  "gates": {
+    "structure": "pass",
+    "deck-argument": "pass",
+    "pitch-skeleton": "pass",
+    "pitch-argument": "pass",
+    "source": "pass",
+    "template": "pass",
+    "design-conformance": "pass",
+    "visual-render": "pass",
+    "number-consistency": "pass",
+    "language": "pass",
+    "date": "pass",
+    "traceability": "pass",
+    "pitch-rubric": "pass",
+    "office-compat": "pass",
+    "manifest": "pass"
+  },
+  "manifest_ok": true
+}

@@ -1,6 +1,6 @@
 {
   "id": "agentii-office-073",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "tasks": [
     "tasks/pe/pe-001.json",
     "tasks/pe/pe-002.json",
@@ -120,7 +120,19 @@
     "tasks/ic/ic-058.json",
     "tasks/ic/ic-059.json",
     "tasks/ic/ic-060.json",
-    "tasks/ic/ic-061.json"
+    "tasks/ic/ic-061.json",
+    "tasks/pitch/pitch-001.json",
+    "tasks/pitch/pitch-002.json",
+    "tasks/pitch/pitch-003.json",
+    "tasks/pitch/pitch-004.json",
+    "tasks/pitch/pitch-005.json",
+    "tasks/pitch/pitch-006.json",
+    "tasks/pitch/pitch-007.json",
+    "tasks/pitch/pitch-008.json",
+    "tasks/pitch/pitch-009.json",
+    "tasks/pitch/pitch-010.json",
+    "tasks/pitch/pitch-011.json",
+    "tasks/pitch/pitch-012.json"
   ],
   "data_rooms": [
     "data-rooms/data-room-1/index.json",
@@ -133,6 +145,6 @@
     "templates/firm-a.xlsx",
     "templates/firm-b.pptx"
   ],
-  "rubric_version": "1.0.0",
-  "created_at": "2026-11-23T00:00:00Z"
+  "rubric_version": "1.1.0",
+  "created_at": "2026-12-04T00:00:00Z"
 }

@@ -22,10 +22,11 @@ def _tasks() -> list[dict]:
 def test_suite_validates_and_counts():
     result = runner.validate_suite(SUITE)
     assert result["ok"] is True, result["errors"]
-    assert result["tasks"] == 119
+    assert result["tasks"] == 131
     tasks = _tasks()
     assert sum(1 for task in tasks if task["kind"] == "pe_workflow") == 58
     assert sum(1 for task in tasks if task["kind"] == "ic_deck") == 61
+    assert sum(1 for task in tasks if task["kind"] == "pitch_deck") == 12
     assert sum(1 for task in tasks if task.get("native_chart")) >= 36
 
 
@@ -185,6 +186,7 @@ def test_gate_b_record(tmp_path):
         "tasks": len(tasks),
         "pe": sum(1 for task in tasks if task["kind"] == "pe_workflow"),
         "ic": sum(1 for task in tasks if task["kind"] == "ic_deck"),
+        "pitch": sum(1 for task in tasks if task["kind"] == "pitch_deck"),
         "native_chart_tasks": sum(1 for task in tasks if task.get("native_chart")),
         "data_rooms": 5,
         "data_room_documents": sum(len(list((ROOT / "data-rooms" / f"data-room-{room}").glob("*.md"))) for room in range(1, 6)),
@@ -210,11 +212,11 @@ def test_resume_does_not_redo_completed_tasks(tmp_path):
 
     first = runner.run_suite(suite=SUITE, all_tasks=True, out_dir=tmp_path / "results", executor=executor)
     assert first["ok"] is True
-    assert first["completed"] == 119
-    assert calls["count"] == 119
+    assert first["completed"] == 131
+    assert calls["count"] == 131
     second = runner.run_suite(suite=SUITE, all_tasks=True, out_dir=tmp_path / "results", executor=executor)
     assert second["ok"] is True
-    assert calls["count"] == 119  # nothing redone
+    assert calls["count"] == 131  # nothing redone
 
 
 def test_two_reviewer_calibration():
@@ -347,11 +349,11 @@ def test_resume_reruns_a_changed_task(tmp_path):
 
     out = tmp_path / "results"
     runner.run_suite(suite=SUITE, all_tasks=True, out_dir=out, executor=executor)
-    assert calls["count"] == 119
+    assert calls["count"] == 131
     # Corrupt one done record's task hash: the task must re-run, the rest stay cached.
     done = out / "pe-001.done.json"
     payload = json.loads(done.read_text(encoding="utf-8"))
     payload["task_hash"] = "sha256:" + "0" * 64
     done.write_text(json.dumps(payload), encoding="utf-8")
     runner.run_suite(suite=SUITE, all_tasks=True, out_dir=out, executor=executor)
-    assert calls["count"] == 120
+    assert calls["count"] == 132

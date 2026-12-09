@@ -11,8 +11,10 @@ from pptx import Presentation
 
 import json
 
+import jsonschema
+
 from . import manifest as mf, pptx_tokens
-from .paths import GateError, UsageError, kit_root
+from .paths import GateError, UsageError, contracts_dir, kit_root
 
 NUMBER = re.compile(
     r"(?P<currency>\$)?(?P<number>\d[\d,]*(?:\.\d+)?)\s*(?P<suffix>%|x|bn|billion|m|million|k|thousand|B|M|K)?"
@@ -113,12 +115,17 @@ def slide_texts(presentation) -> list[dict]:
         tables = 0
         charts = 0
         pictures = 0
+        block_exhibits: set[str] = set()
         for shape in slide.shapes:
+            if str(shape.name or "").startswith("exhibit:"):
+                block_exhibits.add(str(shape.name))
             if shape.has_text_frame:
                 for paragraph in shape.text_frame.paragraphs:
                     for run in paragraph.runs:
                         if run.text.strip():
                             texts.append(run.text)
+                if str(shape.name or "").startswith(("exhibit:", "block:")):
+                    exhibit_texts.append(shape.text_frame.text)
             if getattr(shape, "has_table", False) and shape.has_table:
                 tables += 1
                 for row in shape.table.rows:
@@ -150,6 +157,7 @@ def slide_texts(presentation) -> list[dict]:
                 "tables": tables,
                 "charts": charts,
                 "pictures": pictures,
+                "blocks": len(block_exhibits),
                 "footer": next((text for text in texts if text.lower().startswith("source:")), ""),
             }
         )
@@ -250,7 +258,7 @@ def narrative_issues(slides: Sequence[Mapping]) -> list[str]:
     """Flag a title number with no counterpart in the exhibit or notes."""
     issues = []
     for slide in slides:
-        if not (slide["tables"] or slide["charts"]):
+        if not (slide["tables"] or slide["charts"] or slide.get("blocks", 0)):
             continue
         exhibit_text = " ".join([slide.get("exhibit_text", "")] + [slide["notes"]])
         exhibit_values = _numeric_values(exhibit_text)
@@ -360,19 +368,27 @@ def date_format_issues(slides: Sequence[Mapping]) -> list[str]:
     return []
 
 
+PLACEHOLDER_SOURCES = {"", "not supplied", "n/a", "none", "tbd"}
+
+
 def footer_issues(slides: Sequence[Mapping]) -> list[str]:
     issues = []
     for slide in slides:
-        has_exhibit = slide["tables"] or slide["charts"] or slide["pictures"]
-        if has_exhibit and slide["footer"] == "":
-            issues.append(f"source: slide {slide['index']} has an exhibit but no source footer")
+        has_exhibit = (
+            slide["tables"] or slide["charts"] or slide["pictures"]
+            or slide.get("blocks", 0)
+        )
+        source = str(slide["footer"] or "").strip().lower()
+        source = source.removeprefix("source:").strip()
+        if has_exhibit and (source in PLACEHOLDER_SOURCES or "not supplied" in source):
+            issues.append(f"source: slide {slide['index']} has an exhibit but no real source footer")
     return issues
 
 
 def trace_issues(slides: Sequence[Mapping]) -> list[str]:
     issues = []
     for slide in slides:
-        exhibits = slide["tables"] + slide["charts"] + slide["pictures"]
+        exhibits = slide["tables"] + slide["charts"] + slide["pictures"] + slide.get("blocks", 0)
         if not exhibits:
             continue
         notes = slide["notes"]
@@ -391,7 +407,12 @@ def trace_issues(slides: Sequence[Mapping]) -> list[str]:
     return issues
 
 
-def argument_issues(slides: Sequence[Mapping]) -> list[str]:
+def argument_issues(
+    slides: Sequence[Mapping],
+    *,
+    max_title_words: int = 20,
+    content_indices: set[int] | None = None,
+) -> list[str]:
     issues = []
     if not slides:
         return ["deck-argument: deck has no slides"]
@@ -400,11 +421,18 @@ def argument_issues(slides: Sequence[Mapping]) -> list[str]:
     if not any(marker in last_title or marker in last_text for marker in ("disclaimer", "important information")):
         issues.append("deck-argument: the last slide is not a disclaimer")
     for slide in slides:
+        is_content = content_indices is None or slide["index"] in content_indices
         if not slide["title"]:
             issues.append(f"deck-argument: slide {slide['index']} has no title")
-        if slide["title"] and len(slide["title"].split()) > 20:
-            issues.append(f"deck-argument: slide {slide['index']} action title exceeds 20 words")
-        if slide["index"] > 1 and not slide["tables"] and not slide["charts"] and not slide["pictures"] and not slide["notes"]:
+        if is_content and slide["title"] and len(slide["title"].split()) > max_title_words:
+            issues.append(
+                f"deck-argument: slide {slide['index']} action title exceeds {max_title_words} words"
+            )
+        has_exhibit = (
+            slide["tables"] or slide["charts"] or slide["pictures"]
+            or slide.get("blocks", 0)
+        )
+        if slide["index"] > 1 and is_content and not has_exhibit:
             if "disclaimer" not in slide["title"].lower():
                 issues.append(f"deck-argument: slide {slide['index']} is bullets-only (no exhibit)")
         if not slide["notes"]:
@@ -419,6 +447,33 @@ def argument_issues(slides: Sequence[Mapping]) -> list[str]:
 
 # --------------------------------------------------------------------------
 # Design and render
+
+
+def deck_spec_for(path: str | Path) -> tuple[dict | None, str]:
+    """Load and validate the authored deck spec recorded in the manifest.
+
+    Returns (spec, error). The spec must parse, validate against the deck-spec
+    schema and match the manifest's recorded hash; otherwise the caller fails
+    the pitch gates closed.
+    """
+    try:
+        sources = mf.read_sources(path)
+        spec_path = Path(sources.get("spec", ""))
+        if not spec_path.is_file():
+            return None, "deck spec not found"
+        spec = json.loads(spec_path.read_text(encoding="utf-8"))
+        schema = json.loads((contracts_dir() / "deck-spec.schema.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator(schema).validate(spec)
+        try:
+            manifest = mf.load_manifest(path)
+        except Exception:
+            manifest = None
+        recorded = ((manifest or {}).get("spec") or {}).get("hash")
+        if recorded and recorded != mf.sha256_file(spec_path):
+            return None, "deck spec hash does not match the manifest"
+        return spec, ""
+    except Exception as exc:
+        return None, f"deck spec invalid: {exc}"
 
 
 def deck_title_for(path: str | Path) -> str | None:
@@ -464,7 +519,7 @@ def zone_issues(presentation, deck_title: str | None = None) -> list[str]:
             issues.append(f"design-conformance: slide {index} has no page number")
         has_exhibit = any(
             getattr(shape, "has_table", False) or getattr(shape, "has_chart", False)
-            or shape.shape_type == 13
+            or shape.shape_type == 13 or str(shape.name or "").startswith("exhibit:")
             for shape in slide.shapes
         )
         if has_exhibit and "source:" not in text:
@@ -635,6 +690,8 @@ BLOCKING_GATES = (
     "structure",
     "manifest",
     "deck-argument",
+    "pitch-skeleton",
+    "pitch-argument",
     "number-consistency",
     "design-conformance",
     "visual-render",
@@ -650,19 +707,35 @@ BLOCKING_GATES = (
 
 
 def _aggregate(checks: Mapping[str, Mapping]) -> tuple[bool, list[str], dict[str, str]]:
-    """Every named QC gate is blocking: a gate marked fail must also fail delivery."""
+    """Blocking gates fail delivery; advisory gates record a warning."""
     blocking: list[str] = []
     for gate in BLOCKING_GATES:
-        report = checks[gate]
-        if gate == "structure":
-            if not report.get("ok"):
-                blocking.extend(report.get("issues") or [])
-        elif report.get("issues"):
-            blocking.extend(report["issues"])
-    statuses = {
-        gate: ("pass" if not report.get("issues") and report.get("ok", True) else "fail")
-        for gate, report in checks.items()
-    }
+        report = checks.get(gate)
+        if report is None:
+            continue
+        declared = report.get("status")
+        if declared == "fail":
+            blocking.extend(report.get("issues") or [])
+        elif declared is None:
+            if gate == "structure":
+                if not report.get("ok"):
+                    blocking.extend(report.get("issues") or [])
+            elif report.get("issues"):
+                blocking.extend(report["issues"])
+    statuses: dict[str, str] = {}
+    for gate, report in checks.items():
+        declared = report.get("status")
+        if declared in {"pass", "warn", "fail", "not_run"}:
+            statuses[gate] = declared
+            continue
+        has_issues = bool(report.get("issues"))
+        ok = report.get("ok", True)
+        if not has_issues and ok:
+            statuses[gate] = "pass"
+        elif gate in BLOCKING_GATES:
+            statuses[gate] = "fail"
+        else:
+            statuses[gate] = "warn"
     return not blocking, blocking, statuses
 
 
@@ -673,6 +746,7 @@ def check_deck(
     tokens: Mapping | None = None,
     render_result: Mapping | None = None,
     reference_render_dir: str | Path | None = None,
+    pitch: bool = False,
 ) -> dict:
     path = Path(path)
     presentation = Presentation(path)
@@ -682,7 +756,8 @@ def check_deck(
         tokens, token_problem = token_source_for_deck(path)
     structure = structural_report(path)
 
-    visual = {"status": "not_run", "issues": ["visual-render: not rendered"]}
+    # visual-render is blocking and cannot be skipped: an unmade render fails closed.
+    visual = {"status": "fail", "issues": ["visual-render: not rendered"]}
     if render_result is not None:
         visual = visual_report(render_result, len(slides))
     elif render_dir:
@@ -698,13 +773,47 @@ def check_deck(
 
     numbers = number_issues(slides)
     manifest_issues = [f"manifest: {token_problem}"] if token_problem else []
+    try:
+        verification = mf.verify_manifest(path)
+    except Exception as exc:
+        verification = {"errors": [f"manifest: {exc}"]}
+    for stale in verification.get("stale") or []:
+        manifest_issues.append(f"manifest: stale {stale}")
+    for error in verification.get("errors") or []:
+        manifest_issues.append(error if str(error).startswith("manifest") else f"manifest: {error}")
+    for gate_id in verification.get("missing_gates") or []:
+        manifest_issues.append(f"manifest: missing gate {gate_id}")
+    for gate_id in verification.get("failed_gates") or []:
+        manifest_issues.append(f"manifest: blocking gate {gate_id} failed")
     design = design_issues(presentation, tokens)
     zones = zone_issues(presentation, deck_title_for(path))
     overflow = overflow_issues(presentation) + overlap_issues(presentation)
+    spec, spec_error = deck_spec_for(path)
+    try:
+        manifest = mf.load_manifest(path)
+    except Exception:
+        manifest = {}
+    manifest_spec = manifest.get("spec") or {}
+    manifest_pitch = manifest_spec.get("deck_type") == "pitch-deck"
+    wants_pitch = pitch or manifest_pitch
+    content_indices = (
+        {
+            slide["slide_index"]
+            for slide in (spec or {}).get("slides") or []
+            if slide.get("kind") == "content"
+        }
+        or None
+    )
     checks = {
         "structure": structure,
         "manifest": {"issues": manifest_issues},
-        "deck-argument": {"issues": argument_issues(slides)},
+        "deck-argument": {
+            "issues": argument_issues(
+                slides,
+                max_title_words=12 if wants_pitch else 20,
+                content_indices=content_indices,
+            )
+        },
         "number-consistency": {"issues": numbers},
         "design-conformance": {"issues": design + zones + overflow},
         "visual-render": visual,
@@ -717,6 +826,47 @@ def check_deck(
         "typography": {"issues": typography_issues(presentation)},
         "date-format": {"issues": date_format_issues(slides)},
     }
+
+    pitch_rubric: dict = {}
+    if wants_pitch:
+        from . import pitch_argument
+
+        if spec is None:
+            checks["pitch-skeleton"] = {
+                "issues": [f"pitch-skeleton: {spec_error or 'deck spec not found'}"]
+            }
+            checks["pitch-argument"] = {
+                "issues": ["pitch-argument: deck spec unavailable; cannot evaluate the pitch argument"]
+            }
+            pitch_rubric = {"status": "not_run", "reason": spec_error or "deck spec not found"}
+        elif pitch and spec.get("deck_type") != "pitch-deck":
+            checks["pitch-skeleton"] = {
+                "issues": [f"pitch-skeleton: --pitch requested but deck_type is {spec.get('deck_type')}"]
+            }
+            checks["pitch-argument"] = {"issues": ["pitch-argument: not a pitch deck"]}
+            pitch_rubric = {"status": "not_run", "reason": "not a pitch deck"}
+        elif spec.get("deck_type") != "pitch-deck":
+            checks["pitch-skeleton"] = {
+                "issues": ["pitch-skeleton: manifest says pitch-deck but the spec does not"]
+            }
+            checks["pitch-argument"] = {
+                "issues": ["pitch-argument: manifest/spec deck_type mismatch"]
+            }
+            pitch_rubric = {"status": "not_run", "reason": "deck_type mismatch"}
+        elif str(spec.get("spec_version")) == "2.0":
+            # Legacy-readable: the grammar is not enforced and is recorded not_run.
+            finding = "pitch gate not_run: legacy spec_version 2.0; regenerate as 2.2"
+            checks["pitch-skeleton"] = {"status": "not_run", "issues": [finding]}
+            checks["pitch-argument"] = {"status": "not_run", "issues": [finding]}
+            checks["pitch-rubric"] = {"status": "not_run", "issues": [finding]}
+            pitch_rubric = {"status": "not_run", "legacy": True}
+        else:
+            skeleton = pitch_argument.pitch_skeleton_report(spec)
+            checks["pitch-skeleton"] = {"issues": skeleton.issues}
+            checks["pitch-argument"] = {"issues": pitch_argument.pitch_argument_issues(spec)}
+            pitch_rubric = pitch_argument.pitch_rubric_report(spec)
+            checks["pitch-rubric"] = {"issues": pitch_rubric["warnings"]}
+
     ok, blocking, gates = _aggregate(checks)
     return {
         "ok": ok,
@@ -728,4 +878,5 @@ def check_deck(
         "slides": len(slides),
         "tables": sum(slide["tables"] for slide in slides),
         "charts": sum(slide["charts"] for slide in slides),
+        "pitch_rubric": pitch_rubric,
     }

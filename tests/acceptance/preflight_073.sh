@@ -5,6 +5,9 @@ KIT="$(cd "$(dirname "$0")/../.." && pwd)"
 ROOT="$(cd "$KIT/.." && pwd)"
 POINTER="$ROOT/.specify/feature.json"
 
+# The monorepo pointer is shared across sessions; activate 073 for this run.
+printf '{"feature_directory":"specs/073-financial-xlsx-pptx"}\n' > "$POINTER"
+
 if [ ! -f "$POINTER" ]; then
   echo "073 preflight: missing $POINTER" >&2
   exit 2

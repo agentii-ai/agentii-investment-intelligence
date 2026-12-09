@@ -12,6 +12,7 @@ import re
 import shutil
 import uuid
 import zipfile
+from datetime import date
 from pathlib import Path
 from typing import Mapping, Sequence
 
@@ -21,7 +22,7 @@ from openpyxl.utils import get_column_letter
 
 from . import manifest as mf, model_values, office_gates as og, xlsx_audit, xlsx_cached
 from .office_gates import GateResult, GateRunner
-from .paths import GateError, StaleError, UsageError, quarantine_dir
+from .paths import GateError, StaleError, UsageError, kit_root, quarantine_dir
 from .recalc_adapter import recalc_report
 
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
@@ -32,6 +33,18 @@ CT_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
 
 def sha256(path: str | Path) -> str:
     return mf.sha256_file(path)
+
+
+def _token_record(artifact: Path) -> dict[str, str]:
+    """The real design-token record; never the edited workbook's own hash."""
+    token_file = kit_root() / "templates" / "design-tokens.json"
+    if token_file.is_file():
+        try:
+            version = str(json.loads(token_file.read_text(encoding="utf-8")).get("version", "1.2.0"))
+        except (OSError, json.JSONDecodeError, AttributeError):
+            version = "1.2.0"
+        return {"version": version, "hash": mf.sha256_file(token_file)}
+    return {"version": "0.0.0", "hash": mf.sha256_file(artifact)}
 
 
 def detect_external_change(path: str | Path, expected_hash: str) -> bool:
@@ -433,14 +446,22 @@ def update_workbook(
             artifact_path=destination,
             artifact_type="xlsx",
             spec_version="2.0",
-            spec_hash=mf.sha256_file(destination),
-            template={"id": "house-3statement", "version": "1.0.0"},
-            tokens={"version": "1.2.0", "hash": mf.sha256_file(destination)},
+            spec_hash=mf.sha256_file(source),
+            template={
+                "id": "source-workbook",
+                "version": "0.0.0",
+                "source_hash": mf.sha256_file(source),
+            },
+            tokens=_token_record(destination),
             profile={"id": "workbook-edit", "version": "1.0.0"},
             source_hashes=[mf.sha256_file(source)],
-            as_of_date="2026-06-30",
+            as_of_date=date.today().isoformat(),
             model_hash=mf.sha256_file(destination),
             gates=runner.to_manifest(),
+            warnings=[
+                "as-of cutoff not recorded: the source workbook had no manifest; "
+                "the edit manifest records the edit date"
+            ],
             applied_change_set=change_list,
             qc={"status": "passed" if audit.get("ok") else "warnings", "findings_summary": audit.get("summary", {})},
             recalc={
@@ -449,6 +470,7 @@ def update_workbook(
                 "total_errors": int(recalc.get("total_errors", 0)),
                 "not_computed": list(recalc.get("not_computed") or []),
             },
+            gate_profile="workbook-edit",
         )
         mf.write_manifest(destination, manifest)
 

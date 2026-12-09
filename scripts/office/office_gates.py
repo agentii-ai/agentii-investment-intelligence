@@ -25,6 +25,8 @@ BLOCKING = {
     "structure",
     "template",
     "deck-argument",
+    "pitch-skeleton",
+    "pitch-argument",
     "number-consistency",
     "language",
     "date",
@@ -41,7 +43,7 @@ BLOCKING = {
     "cost-regression",
 }
 
-ADVISORY = {"review-markup", "benchmark"}
+ADVISORY = {"review-markup", "benchmark", "pitch-rubric"}
 
 WORKBOOK_BUILD = (
     "as-of",
@@ -74,6 +76,8 @@ WORKBOOK_EDIT = (
 DECK_BUILD = (
     "structure",
     "deck-argument",
+    "pitch-skeleton",
+    "pitch-argument",
     "source",
     "template",
     "design-conformance",
@@ -82,6 +86,7 @@ DECK_BUILD = (
     "language",
     "date",
     "traceability",
+    "pitch-rubric",
     "manifest",
     "office-compat",
 )
@@ -94,7 +99,6 @@ DECK_REFRESH = (
     "traceability",
     "design-conformance",
     "visual-render",
-    "manifest",
 )
 
 
@@ -377,6 +381,32 @@ def gate_design_conformance(report: Mapping | None) -> GateResult:
         return _unknown("design-conformance", "no design report")
     findings = [f"design-conformance: {issue}" for issue in report.get("issues") or []]
     return _result("design-conformance", findings, {"checked": report.get("checked", 0)})
+
+
+def gate_pitch_skeleton(spec: Mapping | None) -> GateResult:
+    from .pitch_argument import pitch_skeleton_report
+
+    if not spec:
+        return _unknown("pitch-skeleton", "no deck spec")
+    report = pitch_skeleton_report(spec)
+    return _result("pitch-skeleton", report.issues, report.evidence)
+
+
+def gate_pitch_argument(spec: Mapping | None) -> GateResult:
+    from .pitch_argument import pitch_argument_issues
+
+    if not spec:
+        return _unknown("pitch-argument", "no deck spec")
+    return _result("pitch-argument", pitch_argument_issues(spec), {})
+
+
+def gate_pitch_rubric(spec: Mapping | None) -> GateResult:
+    from .pitch_argument import pitch_rubric_report
+
+    if not spec:
+        return _unknown("pitch-rubric", "no deck spec")
+    report = pitch_rubric_report(spec)
+    return _result("pitch-rubric", report["warnings"], report, warn_only=True)
 
 
 def gate_traceability(report: Mapping | None) -> GateResult:

@@ -17,6 +17,10 @@ output_profile:
   - statement-export
   deck_kinds:
   - ic-board-deck
+  deck_types:
+    ic-board-deck:
+      skeleton: 'cover > executive_summary > situation > model > recommendation > risks > appendix > disclaimer'
+      budget: '10-20 slides for a 30-minute committee (072 market_share/thematic deck variant)'
   data_surfaces:
   - company-kpis
   - erp-exports

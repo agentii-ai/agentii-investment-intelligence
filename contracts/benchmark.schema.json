@@ -44,7 +44,7 @@
           "items": {
             "type": "string"
           },
-          "minItems": 100
+          "minItems": 112
         },
         "data_rooms": {
           "type": "array",
@@ -99,7 +99,8 @@
           "type": "string",
           "enum": [
             "pe_workflow",
-            "ic_deck"
+            "ic_deck",
+            "pitch_deck"
           ]
         },
         "title": {
@@ -140,7 +141,13 @@
               "language",
               "layout",
               "template_compliance",
-              "deterministic_checks"
+              "deterministic_checks",
+              "thesis_clarity",
+              "evidence_quality",
+              "catalyst_specificity",
+              "valuation_rigor",
+              "risk_handling",
+              "structure_compliance"
             ]
           },
           "minItems": 1
@@ -272,7 +279,8 @@
                 "enum": [
                   "pass",
                   "fail",
-                  "not_run"
+                  "not_run",
+                  "warn"
                 ]
               },
               "evidence": {

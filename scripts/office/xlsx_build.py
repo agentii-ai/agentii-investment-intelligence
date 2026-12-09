@@ -474,6 +474,13 @@ def _check_wiring(spec: Mapping, template_entry, template_file: Path) -> list[st
     return findings
 
 
+def _workbook_chart_gate(spec: Mapping, chart_report: Mapping | None, extra: str | None):
+    result = og.gate_chart(spec.get("charts") or [], chart_report)
+    if extra:
+        return GateResult("chart", "fail", list(result.findings) + [extra], result.evidence)
+    return result
+
+
 def build_workbook(
     *,
     spec_path: str | Path,
@@ -492,11 +499,21 @@ def build_workbook(
     warnings: list[str] = []
 
     provenance = xlsx_provenance.require_as_of(spec)
-    xlsx_provenance.require_numeric_provenance(spec)
     xlsx_provenance.require_sources(spec)
     template_entry = _resolve_template(spec, template_ref, warnings)
     template_file = kit_root() / template_entry.path
     spec = template_model.apply_contract(spec, template_entry)
+    value_bridge_chart_issue = None
+    if spec.get("model_kind") == "value-bridge" and not any(
+        str(chart.get("type") or chart.get("chart_type")) == "waterfall"
+        for chart in spec.get("charts") or []
+    ):
+        value_bridge_chart_issue = (
+            "chart: value-bridge workbook must carry a native waterfall chart (SC-043)"
+        )
+    # The template supplies the core calculation arc; the provenance gate must
+    # evaluate the merged spec, not the caller's partial one (FR-030/FR-037).
+    xlsx_provenance.require_numeric_provenance(spec)
     formula_survival.require_formulas(spec)
     wiring = _check_wiring(spec, template_entry, template_file)
     blocking_wiring = [finding for finding in wiring if "(warning)" not in finding]
@@ -551,7 +568,6 @@ def build_workbook(
             "chart",
             "source",
             "template",
-            "manifest",
             "office-compat",
         )
     )
@@ -563,10 +579,9 @@ def build_workbook(
             "formula-error": lambda: og.gate_formula_error(recalc_result),
             "hardcode": lambda: og.gate_hardcode(spec),
             "checks-tie": lambda: og.gate_checks_tie(recalc_result),
-            "chart": lambda: og.gate_chart(spec.get("charts") or [], chart_report),
+            "chart": lambda: _workbook_chart_gate(spec, chart_report, value_bridge_chart_issue),
             "source": lambda: og.gate_source(spec),
             "template": lambda: GateResult("template", "warn" if wiring else "pass", wiring, {}),
-            "manifest": lambda: GateResult("manifest", "pass", [], {}),
             "office-compat": lambda: og.gate_office_compat(temp_path, "xlsx"),
         }
     )
@@ -644,6 +659,12 @@ def build_workbook(
     except Exception as exc:  # the sidecar is a fallback, not a delivery gate
         warnings.append(f"model values sidecar not written: {type(exc).__name__}: {exc}")
     manifest["warnings"] = list(warnings)
+    payload_issues = mf.manifest_payload_issues(manifest)
+    if payload_issues:
+        out_path.unlink(missing_ok=True)
+        shutil.rmtree(run_dir, ignore_errors=True)
+        raise GateError("manifest: " + "; ".join(payload_issues))
+    mf.record_gate(manifest, "manifest", "pass", [])
     mf.write_manifest(
         out_path,
         manifest,
@@ -665,7 +686,7 @@ def build_workbook(
         "artifact": str(out_path),
         "manifest": str(mf.manifest_path(out_path)),
         "summary_path": str(summary_path) if summary_path else None,
-        "gates": runner.summary(),
+        "gates": {**runner.summary(), "manifest": "pass"},
         "recalc": recalc_result,
         "audit": audit,
         "cached_values": cached,
@@ -781,6 +802,7 @@ def adopt_existing_model(
             "status": "not_run" if unverified else ("passed" if audit.get("ok") else "warnings"),
             "findings_summary": audit.get("summary", {}),
         },
+        gate_profile="analyst-supplied",
     )
     if not unverified:
         try:
@@ -788,6 +810,10 @@ def adopt_existing_model(
         except Exception as exc:  # the sidecar is a fallback, not a delivery gate
             warnings.append(f"model values sidecar not written: {type(exc).__name__}: {exc}")
     manifest["warnings"] = list(warnings)
+    payload_issues = mf.manifest_payload_issues(manifest)
+    if payload_issues:
+        out_path.unlink(missing_ok=True)
+        raise GateError("manifest: " + "; ".join(payload_issues))
     mf.write_manifest(
         out_path,
         manifest,

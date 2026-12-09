@@ -25,7 +25,7 @@ from openpyxl.chart.axis import ChartLines
 from openpyxl.chart.label import DataLabelList
 from openpyxl.formatting.rule import CellIsRule, ColorScaleRule
 from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.utils import get_column_letter, range_boundaries
+from openpyxl.utils import column_index_from_string, get_column_letter, range_boundaries
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from .paths import GateError, UsageError, kit_root
@@ -297,8 +297,8 @@ def _waterfall_chart(workbook, definition: Mapping):
     values = []
     labels = []
     for row in range(min_row, max_row + 1):
-        value = worksheet.cell(row=row, column=min_col).value
-        values.append(float(value) if isinstance(value, (int, float)) else 0.0)
+        value = _resolve_cell_value(workbook, sheet_name, row, min_col)
+        values.append(value if value is not None else 0.0)
         label = worksheet.cell(row=row, column=min_col - 1).value if min_col > 1 else f"P{row}"
         labels.append(str(label) if label is not None else f"P{row}")
     helper = workbook.create_sheet("Chart Data (waterfall)")
@@ -308,7 +308,9 @@ def _waterfall_chart(workbook, definition: Mapping):
     helper["C1"] = "Delta"
     running = 0.0
     for offset, (label, value) in enumerate(zip(labels, values), start=2):
-        base = min(running, running + value)
+        # A positive step starts at the running total; a negative step starts at
+        # running + value so its bar descends from the previous level.
+        base = running if value >= 0 else running + value
         delta = abs(value)
         helper.cell(row=offset, column=1, value=label)
         helper.cell(row=offset, column=2, value=base)
@@ -430,6 +432,31 @@ def _format_drift(workbook, definition: Mapping) -> list[str]:
     return []
 
 
+def _resolve_cell_value(workbook, sheet_name: str, row: int, column: int, depth: int = 0):
+    """Resolve a literal or a simple chain of cell-reference formulas (≤4 hops)."""
+    if sheet_name not in workbook.sheetnames or depth > 4:
+        return None
+    value = workbook[sheet_name].cell(row=row, column=column).value
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str) and value.startswith("="):
+        reference = value[1:].strip()
+        if "!" in reference:
+            sheet, coordinate = reference.split("!", 1)
+            sheet = sheet.strip("'")
+            coordinate = coordinate.replace("$", "")
+            match = re.match(r"([A-Za-z]{1,3})(\d+)", coordinate)
+            if match:
+                return _resolve_cell_value(
+                    workbook,
+                    sheet,
+                    int(match.group(2)),
+                    column_index_from_string(match.group(1).upper()),
+                    depth + 1,
+                )
+    return None
+
+
 def _range_values(workbook, reference: str) -> list[float]:
     sheet_name, cells = _split_ref(reference)
     if sheet_name not in workbook.sheetnames:
@@ -439,8 +466,9 @@ def _range_values(workbook, reference: str) -> list[float]:
     values = []
     for row in worksheet.iter_rows(min_row=min_row, max_row=max_row, min_col=min_col, max_col=max_col):
         for cell in row:
-            if isinstance(cell.value, (int, float)):
-                values.append(float(cell.value))
+            resolved = _resolve_cell_value(workbook, sheet_name, cell.row, cell.column)
+            if resolved is not None:
+                values.append(resolved)
     return values
 
 

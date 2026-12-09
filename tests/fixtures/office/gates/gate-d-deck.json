@@ -8,6 +8,8 @@
   "gates": {
     "structure": "pass",
     "deck-argument": "pass",
+    "pitch-skeleton": "not_run",
+    "pitch-argument": "not_run",
     "source": "pass",
     "template": "pass",
     "design-conformance": "pass",
@@ -16,8 +18,9 @@
     "language": "pass",
     "date": "pass",
     "traceability": "pass",
-    "manifest": "pass",
-    "office-compat": "pass"
+    "pitch-rubric": "not_run",
+    "office-compat": "pass",
+    "manifest": "pass"
   },
   "design_conformance": "pass",
   "manifest_ok": true

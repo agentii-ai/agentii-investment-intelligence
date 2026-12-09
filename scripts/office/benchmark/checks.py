@@ -97,6 +97,7 @@ DECK_GATES = (
     "number-consistency",
     "traceability",
 )
+PITCH_DECK_GATES = ("pitch-skeleton", "pitch-argument", "pitch-rubric")
 
 
 def workbook_checklist(
@@ -143,11 +144,13 @@ def deck_checklist(
     gates: Mapping | None = None,
     as_of: bool | None = None,
     native_chart: bool = False,
+    pitch: bool = False,
 ) -> list[CheckResult]:
     """The one deck check set used by reference runs and agent scoring."""
     gates = gates or {}
     checks = [check_openable(path, "pptx")]
-    for gate in DECK_GATES:
+    gate_ids = DECK_GATES + (PITCH_DECK_GATES if pitch else ())
+    for gate in gate_ids:
         status = str(gates.get(gate, "fail"))
         checks.append(
             CheckResult(gate, "pass" if status == "pass" else status, f"deck gate {gate}={status}")

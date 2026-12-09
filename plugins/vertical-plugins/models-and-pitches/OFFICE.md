@@ -21,7 +21,7 @@ and the manifest.
 | Refresh | `python scripts/office_cli.py refresh-pptx --path <deck.pptx> --mapping <mapping.json> --out <next.pptx> [--approve]` | — |
 | QC | `python scripts/office_cli.py audit-xlsx --path <model.xlsx>` · `check-pptx --path <deck.pptx> --comments` | — |
 
-Model kinds: 3-statement, dcf, comps, lbo, sotp, statement-export, scenario-sensitivity. Deck kinds: pitch-deck, valuation-deck, ic-board-deck.
+Model kinds: 3-statement, dcf, comps, lbo, sotp, value-bridge, statement-export, scenario-sensitivity. Deck kinds: pitch-deck, valuation-deck, ic-board-deck. A pitch deck follows deck-spec v2.2: twelve archetypes, the normative sequence, a duration-based 8-12-slide budget, and native KPI-card, timeline, diagram and bullet-card exhibits.
 
 ## Rules
 

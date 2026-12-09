@@ -18,12 +18,34 @@ output_profile:
   - comps
   - lbo
   - sotp
+  - value-bridge
   - statement-export
   - scenario-sensitivity
   deck_kinds:
   - pitch-deck
   - valuation-deck
   - ic-board-deck
+  deck_types:
+    pitch-deck:
+      skeleton: "title_thesis > company_snapshot > industry_context > business_overview > 3-6 pillar > catalyst > valuation/financials > comparison > risk_rebuttal > returns_ask > disclaimer"
+      budget: "0.8x-1.2x minutes; 8-12 per ten minutes"
+      required_archetypes:
+      - title_thesis
+      - company_snapshot
+      - pillar
+      - catalyst
+      - risk_rebuttal
+      - returns_ask
+      optional_archetypes:
+      - industry_context
+      - business_overview
+      - comparison
+    valuation-deck:
+      skeleton: "cover > executive_summary > thesis > model > comps > dcf_sotp > scenarios > risks > appendix > disclaimer"
+      budget: "8-16 slides for a 20-minute review (072 thematic/tracker deck variant)"
+    ic-board-deck:
+      skeleton: "cover > executive_summary > situation > model > recommendation > risks > appendix > disclaimer"
+      budget: "10-20 slides for a 30-minute committee (072 market_share/thematic deck variant)"
   data_surfaces:
   - sec-filings
   - xbrl-facts
@@ -51,6 +73,9 @@ output_profile:
   - manifest
   - traceability
   - deck-argument
+  - pitch-skeleton
+  - pitch-argument
+  - pitch-rubric
   - design-conformance
   - visual-render
   - number-consistency

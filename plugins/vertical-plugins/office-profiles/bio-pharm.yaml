@@ -20,6 +20,13 @@ output_profile:
   deck_kinds:
   - sector-overview
   - ic-board-deck
+  deck_types:
+    sector-overview:
+      skeleton: 'cover > executive_summary > market_definition > demand > competition > valuation > risks > appendix > disclaimer'
+      budget: '10-25 slides for a 30-minute overview (072 thematic deck variant)'
+    ic-board-deck:
+      skeleton: 'cover > executive_summary > situation > model > recommendation > risks > appendix > disclaimer'
+      budget: '10-20 slides for a 30-minute committee (072 market_share/thematic deck variant)'
   data_surfaces:
   - ct-gov-trials
   - fda-approvals

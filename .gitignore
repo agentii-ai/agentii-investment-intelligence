@@ -53,3 +53,19 @@ Thumbs.db
 
 # Spec 073 Office kernel runtime quarantine
 .office/
+
+# Spec 073 benchmark reference artifacts (generated). The per-task
+# *.scorecard.json files are the evidence; binaries, renders, sidecars and
+# summaries are reproducible from `benchmark run --reference`.
+benchmarks/073/results/reference/*.pptx
+benchmarks/073/results/reference/*.xlsx
+benchmarks/073/results/reference/*-render/
+benchmarks/073/results/reference/*.pptx.*.json
+benchmarks/073/results/reference/*.xlsx.*.json
+benchmarks/073/results/reference/*-summary.md
+benchmarks/073/results/reference/**/*.pptx
+benchmarks/073/results/reference/**/*.xlsx
+benchmarks/073/results/reference/**/*-render/
+benchmarks/073/results/reference/**/*.pptx.*.json
+benchmarks/073/results/reference/**/*.xlsx.*.json
+benchmarks/073/results/reference/**/*-summary.md

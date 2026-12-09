@@ -1,0 +1,919 @@
+{
+  "spec_version": "2.2",
+  "deck_type": "pitch-deck",
+  "title": "Sample Co - Lightning Pitch",
+  "subtitle": "Project Lightyear | Eight-minute lightning round",
+  "primary_ticker": "SMPL",
+  "as_of_date": "2026-06-30",
+  "as_of_cutoff": "2026-06-30",
+  "author": "Agentii",
+  "template": {
+    "id": "house-pitch-deck",
+    "version": "1.0.1"
+  },
+  "theme_mode": "default",
+  "design_token_version": "1.2.0",
+  "slide_size": {
+    "width_in": 13.333,
+    "height_in": 7.5,
+    "width_pt": 960,
+    "height_pt": 540,
+    "scale": 1.333333
+  },
+  "slide_budget": {
+    "minutes": 8,
+    "min_slides": 6,
+    "max_slides": 10
+  },
+  "pitch_rubric": {
+    "thesis_clarity": 4.0,
+    "evidence_quality": 4.0,
+    "catalyst_specificity": 4.0,
+    "valuation_rigor": 4.0,
+    "risk_handling": 4.0,
+    "floor": 3.0
+  },
+  "slide_layouts": {
+    "title": {
+      "master": "house"
+    },
+    "executive-summary": {
+      "master": "house"
+    },
+    "section": {
+      "master": "house"
+    },
+    "content": {
+      "master": "house"
+    },
+    "appendix": {
+      "master": "house"
+    },
+    "disclaimer": {
+      "master": "house"
+    }
+  },
+  "sections": [
+    {
+      "id": "case",
+      "conclusion": "Revenue compounds 8% with a 20% EBITDA margin and 18% FCF conversion",
+      "pillar_ref": "Growth"
+    }
+  ],
+  "slides": [
+    {
+      "slide_index": 1,
+      "kind": "cover",
+      "layout_name": "title",
+      "title": "Sample Co - Investment Case",
+      "message": "A Sohn-style ten-minute pitch built from the model",
+      "subtitle": "Project Lightyear | December 2026",
+      "exemption": "cover",
+      "trace_refs": []
+    },
+    {
+      "slide_index": 2,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Revenue compounds 8% and the market undervalues the recurring mix",
+      "message": "The market prices SMPL as a cyclical while 60% of revenue is recurring.",
+      "section": "case",
+      "archetype": "title_thesis",
+      "exhibit_ref": "Exhibit 1 - Revenue and EBITDA build",
+      "table_ids": [
+        "t-thesis"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b2"
+      ],
+      "source_footer": "SMPL 10-K FY2025; Agentii model",
+      "trace_refs": [
+        "Deck Data!B4"
+      ],
+      "consensus_contrast": "Consensus prices SMPL as a cyclical; 60% of revenue is recurring."
+    },
+    {
+      "slide_index": 3,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "A $500M revenue base with 20% EBITDA and net cash",
+      "message": "Four KPI cards anchor the company snapshot.",
+      "section": "case",
+      "archetype": "company_snapshot",
+      "exhibit_ref": "Exhibit 2 - Company snapshot",
+      "table_ids": [
+        "t-snapshot"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b3"
+      ],
+      "source_footer": "SMPL 10-K FY2025; Agentii model",
+      "trace_refs": [
+        "Deck Data!B3"
+      ]
+    },
+    {
+      "slide_index": 4,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Contracted backlog covers 18 months of revenue",
+      "message": "The backlog converts to revenue through FY2026.",
+      "section": "case",
+      "archetype": "pillar",
+      "exhibit_ref": "Exhibit 5 - Backlog coverage",
+      "table_ids": [
+        "t-pillar1"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b4"
+      ],
+      "source_footer": "SMPL 10-K FY2025; Agentii model",
+      "trace_refs": [
+        "Deck Data!B4"
+      ],
+      "evidence_refs": [
+        "SMPL 10-K FY2025, backlog note"
+      ],
+      "content_blocks": [
+        {
+          "type": "bullets",
+          "text": "Contracted backlog covers 18 months of revenue"
+        },
+        {
+          "type": "bullets",
+          "text": "Average contract duration is four years"
+        },
+        {
+          "type": "bullets",
+          "text": "Renewal rate holds at 96 percent"
+        }
+      ]
+    },
+    {
+      "slide_index": 5,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Pricing power holds gross margin at 40%",
+      "message": "Price increases have held gross margin through the cycle.",
+      "section": "case",
+      "archetype": "pillar",
+      "exhibit_ref": "Exhibit 6 - Margin bridge",
+      "table_ids": [
+        "t-pillar2"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b5"
+      ],
+      "source_footer": "SMPL 10-K FY2025; Agentii model",
+      "trace_refs": [
+        "Deck Data!B4"
+      ],
+      "evidence_refs": [
+        "SMPL 10-K FY2025, MD&A"
+      ],
+      "content_blocks": [
+        {
+          "type": "bullets",
+          "text": "Contracted backlog covers 18 months of revenue"
+        },
+        {
+          "type": "bullets",
+          "text": "Average contract duration is four years"
+        },
+        {
+          "type": "bullets",
+          "text": "Renewal rate holds at 96 percent"
+        }
+      ]
+    },
+    {
+      "slide_index": 6,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Capital-light expansion converts 18% of revenue to FCF",
+      "message": "Capex stays near 4% of revenue while FCF conversion rises.",
+      "section": "case",
+      "archetype": "pillar",
+      "exhibit_ref": "Exhibit 7 - FCF conversion",
+      "table_ids": [
+        "t-pillar3"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b6"
+      ],
+      "source_footer": "SMPL 10-K FY2025; Agentii model",
+      "trace_refs": [
+        "Deck Data!B3"
+      ],
+      "evidence_refs": [
+        "SMPL 10-K FY2025, cash-flow statement"
+      ],
+      "content_blocks": [
+        {
+          "type": "bullets",
+          "text": "Contracted backlog covers 18 months of revenue"
+        },
+        {
+          "type": "bullets",
+          "text": "Average contract duration is four years"
+        },
+        {
+          "type": "bullets",
+          "text": "Renewal rate holds at 96 percent"
+        }
+      ]
+    },
+    {
+      "slide_index": 7,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Three dated catalysts force a re-rating within twelve months",
+      "message": "Each catalyst is an observable event with a horizon.",
+      "section": "case",
+      "archetype": "catalyst",
+      "exhibit_ref": "Exhibit 8 - Catalyst timeline",
+      "table_ids": [
+        "t-catalyst"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b7"
+      ],
+      "source_footer": "SMPL 10-K FY2025; Agentii model",
+      "trace_refs": [
+        "Deck Data!C3"
+      ],
+      "content_blocks": [
+        {
+          "type": "timeline",
+          "observable_event": "NRC construction permit decision",
+          "horizon": "medium",
+          "catalyst_type": "regulatory"
+        },
+        {
+          "type": "timeline",
+          "observable_event": "New capacity starts production",
+          "horizon": "near",
+          "catalyst_type": "product"
+        },
+        {
+          "type": "timeline",
+          "observable_event": "Index inclusion review",
+          "horizon": "long",
+          "catalyst_type": "index_event"
+        }
+      ]
+    },
+    {
+      "slide_index": 8,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "At 8x earnings the market pays nothing for the growth",
+      "message": "The target multiple is below the peer median.",
+      "section": "case",
+      "archetype": "valuation",
+      "exhibit_ref": "Exhibit 9 - Valuation",
+      "table_ids": [
+        "t-valuation"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b8"
+      ],
+      "source_footer": "SMPL 10-K FY2025; Agentii model",
+      "trace_refs": [
+        "Deck Data!C4"
+      ],
+      "valuation_method": "multiple",
+      "assumptions": "8.0x FY2026E EBITDA; no multiple expansion.",
+      "footnotes": [
+        "1. EBITDA is adjusted for one-off items."
+      ]
+    },
+    {
+      "slide_index": 9,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "The bear case is input costs, and pass-through clauses neutralize it",
+      "message": "Two risks, each with a quantified rebuttal.",
+      "section": "case",
+      "archetype": "risk_rebuttal",
+      "exhibit_ref": "Exhibit 10 - Risk rebuttal",
+      "table_ids": [
+        "t-risk"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b9"
+      ],
+      "source_footer": "SMPL 10-K FY2025; Agentii model",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 10,
+      "kind": "content",
+      "layout_name": "content",
+      "title": "Buy: $79 target, 53% upside, twelve-month horizon",
+      "message": "The ask is explicit: buy with a 53% upside over twelve months.",
+      "section": "case",
+      "archetype": "returns_ask",
+      "exhibit_ref": "Exhibit 11 - Returns and ask",
+      "table_ids": [
+        "t-ask"
+      ],
+      "chart_ids": [],
+      "binding_refs": [
+        "b10"
+      ],
+      "source_footer": "SMPL 10-K FY2025; Agentii model",
+      "trace_refs": [
+        "Valuation!B3"
+      ],
+      "ask": {
+        "target_price": 79.0,
+        "upside_pct": 53.0,
+        "horizon": "medium",
+        "action": "buy"
+      }
+    },
+    {
+      "slide_index": 11,
+      "kind": "disclaimer",
+      "layout_name": "disclaimer",
+      "title": "Important information",
+      "message": "This document is for discussion only. It is not investment advice. Figures are estimates and may change. Source data is public; model assumptions are Agentii's.",
+      "exemption": "disclaimer",
+      "trace_refs": []
+    }
+  ],
+  "bindings": [
+    {
+      "id": "b2",
+      "slide_index": 2,
+      "object_id": "t-thesis",
+      "target": {
+        "kind": "named_range",
+        "workbook_path": "deck-model.xlsx",
+        "name": "revenue_fy2026",
+        "sheet": "Deck Data",
+        "ref": "B4"
+      },
+      "expected_value": 540.0,
+      "format": "#,##0.0"
+    },
+    {
+      "id": "b3",
+      "slide_index": 3,
+      "object_id": "t-snapshot",
+      "target": {
+        "kind": "named_range",
+        "workbook_path": "deck-model.xlsx",
+        "name": "revenue_fy2025",
+        "sheet": "Deck Data",
+        "ref": "B3"
+      },
+      "expected_value": 500.0,
+      "format": "#,##0.0"
+    },
+    {
+      "id": "b4",
+      "slide_index": 4,
+      "object_id": "t-industry",
+      "target": {
+        "kind": "named_range",
+        "workbook_path": "deck-model.xlsx",
+        "name": "revenue_fy2026",
+        "sheet": "Deck Data",
+        "ref": "B4"
+      },
+      "expected_value": 540.0,
+      "format": "#,##0.0"
+    },
+    {
+      "id": "b5",
+      "slide_index": 5,
+      "object_id": "t-business",
+      "target": {
+        "kind": "named_range",
+        "workbook_path": "deck-model.xlsx",
+        "name": "revenue_fy2026",
+        "sheet": "Deck Data",
+        "ref": "B4"
+      },
+      "expected_value": 540.0,
+      "format": "#,##0.0"
+    },
+    {
+      "id": "b6",
+      "slide_index": 6,
+      "object_id": "t-pillar1",
+      "target": {
+        "kind": "named_range",
+        "workbook_path": "deck-model.xlsx",
+        "name": "revenue_fy2025",
+        "sheet": "Deck Data",
+        "ref": "B3"
+      },
+      "expected_value": 500.0,
+      "format": "#,##0.0"
+    },
+    {
+      "id": "b7",
+      "slide_index": 7,
+      "object_id": "t-pillar2",
+      "target": {
+        "kind": "named_range",
+        "workbook_path": "deck-model.xlsx",
+        "name": "ebitda_fy2025",
+        "sheet": "Deck Data",
+        "ref": "C3"
+      },
+      "expected_value": 100.0,
+      "format": "#,##0.0"
+    },
+    {
+      "id": "b8",
+      "slide_index": 8,
+      "object_id": "t-pillar3",
+      "target": {
+        "kind": "named_range",
+        "workbook_path": "deck-model.xlsx",
+        "name": "ebitda_fy2026",
+        "sheet": "Deck Data",
+        "ref": "C4"
+      },
+      "expected_value": 108.0,
+      "format": "#,##0.0"
+    },
+    {
+      "id": "b9",
+      "slide_index": 9,
+      "object_id": "t-catalyst",
+      "target": {
+        "kind": "named_range",
+        "workbook_path": "deck-model.xlsx",
+        "name": "revenue_fy2026",
+        "sheet": "Deck Data",
+        "ref": "B4"
+      },
+      "expected_value": 540.0,
+      "format": "#,##0.0"
+    },
+    {
+      "id": "b10",
+      "slide_index": 10,
+      "object_id": "t-valuation",
+      "target": {
+        "kind": "named_range",
+        "workbook_path": "deck-model.xlsx",
+        "name": "target_price",
+        "sheet": "Valuation",
+        "ref": "B3"
+      },
+      "expected_value": 79.0,
+      "format": "#,##0.0"
+    }
+  ],
+  "tables": [
+    {
+      "id": "t-thesis",
+      "columns": [
+        "Metric",
+        "FY2025",
+        "FY2026E"
+      ],
+      "rows": [
+        [
+          "Revenue",
+          500.0,
+          540.0
+        ],
+        [
+          "EBITDA",
+          100.0,
+          108.0
+        ],
+        [
+          "FCF",
+          90.0,
+          100.0
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.5,
+        "w": 12.1,
+        "h": 2.2
+      }
+    },
+    {
+      "id": "t-snapshot",
+      "columns": [
+        "Metric",
+        "Value"
+      ],
+      "rows": [
+        [
+          "Market cap",
+          720.0
+        ],
+        [
+          "Enterprise value",
+          680.0
+        ],
+        [
+          "Revenue",
+          500.0
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.5,
+        "w": 12.1,
+        "h": 2.2
+      }
+    },
+    {
+      "id": "t-industry",
+      "columns": [
+        "Metric",
+        "Value"
+      ],
+      "rows": [
+        [
+          "TAM",
+          12.0
+        ],
+        [
+          "Penetration",
+          0.18
+        ],
+        [
+          "Growth",
+          0.09
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.5,
+        "w": 12.1,
+        "h": 2.2
+      }
+    },
+    {
+      "id": "t-business",
+      "columns": [
+        "Segment",
+        "Revenue mix",
+        "EBITDA margin"
+      ],
+      "rows": [
+        [
+          "Recurring",
+          0.6,
+          0.42
+        ],
+        [
+          "Transactional",
+          0.4,
+          0.3
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.5,
+        "w": 12.1,
+        "h": 2.2
+      }
+    },
+    {
+      "id": "t-pillar1",
+      "columns": [
+        "Metric",
+        "FY2025",
+        "FY2026E"
+      ],
+      "rows": [
+        [
+          "Backlog",
+          270.0,
+          300.0
+        ],
+        [
+          "Coverage months",
+          18.0,
+          19.0
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.5,
+        "w": 12.1,
+        "h": 2.2
+      }
+    },
+    {
+      "id": "t-pillar2",
+      "columns": [
+        "Metric",
+        "FY2025",
+        "FY2026E"
+      ],
+      "rows": [
+        [
+          "Gross margin",
+          0.4,
+          0.41
+        ],
+        [
+          "Price index",
+          100.0,
+          104.0
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.5,
+        "w": 12.1,
+        "h": 2.2
+      }
+    },
+    {
+      "id": "t-pillar3",
+      "columns": [
+        "Metric",
+        "FY2025",
+        "FY2026E"
+      ],
+      "rows": [
+        [
+          "Capex",
+          20.0,
+          22.0
+        ],
+        [
+          "FCF conversion",
+          0.18,
+          0.185
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.5,
+        "w": 12.1,
+        "h": 2.2
+      }
+    },
+    {
+      "id": "t-catalyst",
+      "columns": [
+        "Catalyst",
+        "Horizon"
+      ],
+      "rows": [
+        [
+          "NRC approval",
+          "medium"
+        ],
+        [
+          "Capacity start",
+          "near"
+        ],
+        [
+          "Index inclusion",
+          "long"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.5,
+        "w": 12.1,
+        "h": 2.2
+      }
+    },
+    {
+      "id": "t-valuation",
+      "columns": [
+        "Metric",
+        "Value"
+      ],
+      "rows": [
+        [
+          "Current price",
+          51.0
+        ],
+        [
+          "Target price",
+          79.0
+        ],
+        [
+          "Upside",
+          0.53
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.5,
+        "w": 12.1,
+        "h": 2.2
+      }
+    },
+    {
+      "id": "t-risk",
+      "columns": [
+        "Risk",
+        "Rebuttal"
+      ],
+      "rows": [
+        [
+          "Input costs",
+          "Pass-through clauses"
+        ],
+        [
+          "Concentration",
+          "Contract extensions"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.5,
+        "w": 12.1,
+        "h": 2.2
+      }
+    },
+    {
+      "id": "t-ask",
+      "columns": [
+        "Metric",
+        "Value"
+      ],
+      "rows": [
+        [
+          "Target price",
+          79.0
+        ],
+        [
+          "Upside",
+          0.53
+        ],
+        [
+          "Horizon",
+          "12 months"
+        ]
+      ],
+      "position": {
+        "x": 0.6,
+        "y": 2.5,
+        "w": 12.1,
+        "h": 2.2
+      }
+    }
+  ],
+  "charts": [],
+  "source_footers": [
+    {
+      "slide_index": 2,
+      "citation": "SMPL 10-K FY2025; Agentii model"
+    },
+    {
+      "slide_index": 3,
+      "citation": "SMPL 10-K FY2025; Agentii model"
+    },
+    {
+      "slide_index": 4,
+      "citation": "SMPL 10-K FY2025; Agentii model"
+    },
+    {
+      "slide_index": 5,
+      "citation": "SMPL 10-K FY2025; Agentii model"
+    },
+    {
+      "slide_index": 6,
+      "citation": "SMPL 10-K FY2025; Agentii model"
+    },
+    {
+      "slide_index": 7,
+      "citation": "SMPL 10-K FY2025; Agentii model"
+    },
+    {
+      "slide_index": 8,
+      "citation": "SMPL 10-K FY2025; Agentii model"
+    },
+    {
+      "slide_index": 9,
+      "citation": "SMPL 10-K FY2025; Agentii model"
+    },
+    {
+      "slide_index": 10,
+      "citation": "SMPL 10-K FY2025; Agentii model"
+    },
+    {
+      "slide_index": 4,
+      "citation": "SMPL 10-K FY2025, backlog note"
+    },
+    {
+      "slide_index": 5,
+      "citation": "SMPL 10-K FY2025, MD&A"
+    },
+    {
+      "slide_index": 6,
+      "citation": "SMPL 10-K FY2025, cash-flow statement"
+    }
+  ],
+  "speaker_notes": [
+    {
+      "slide_index": 2,
+      "text": "Revenue compounds 8% and the market undervalues the recurring mix. Lead with the conclusion, then walk the exhibit.",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 3,
+      "text": "A $500M revenue base with 20% EBITDA and net cash. Lead with the conclusion, then walk the exhibit.",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 4,
+      "text": "Contracted backlog covers 18 months of revenue. Lead with the conclusion, then walk the exhibit.",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 5,
+      "text": "Pricing power holds gross margin at 40%. Lead with the conclusion, then walk the exhibit.",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 6,
+      "text": "Capital-light expansion converts 18% of revenue to FCF. Lead with the conclusion, then walk the exhibit.",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 7,
+      "text": "Three dated catalysts force a re-rating within twelve months. Lead with the conclusion, then walk the exhibit.",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 8,
+      "text": "At 8x earnings the market pays nothing for the growth. Lead with the conclusion, then walk the exhibit.",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 9,
+      "text": "The bear case is input costs, and pass-through clauses neutralize it. Lead with the conclusion, then walk the exhibit.",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    },
+    {
+      "slide_index": 10,
+      "text": "Buy: $79 target, 53% upside, twelve-month horizon. Lead with the conclusion, then walk the exhibit.",
+      "trace_refs": [
+        "Deck Data!B4"
+      ]
+    }
+  ],
+  "design_conformance": {
+    "token_version": "1.2.0",
+    "scale": 1.333333,
+    "zones": [
+      "nav_band",
+      "title",
+      "takeaway",
+      "exhibit",
+      "source_footer",
+      "page_number"
+    ],
+    "result": "pass"
+  },
+  "companion_summary": {
+    "path": "SMPL-lightning-summary.md",
+    "required_sections": [
+      "what_was_built",
+      "checks_run",
+      "assumptions",
+      "source_coverage",
+      "unresolved_warnings",
+      "file_paths"
+    ]
+  }
+}

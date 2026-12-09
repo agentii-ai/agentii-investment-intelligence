@@ -1,0 +1,47 @@
+{
+  "task_id": "pe-007",
+  "run_type": "reference_only",
+  "deterministic_checks": [
+    {
+      "id": "opens-without-repair",
+      "status": "pass",
+      "evidence": "marker xl/workbook.xml"
+    },
+    {
+      "id": "zero-formula-errors",
+      "status": "pass",
+      "evidence": "0 errors"
+    },
+    {
+      "id": "no-critical-audit-findings",
+      "status": "pass",
+      "evidence": "0 critical"
+    },
+    {
+      "id": "no-pasted-model-values",
+      "status": "pass",
+      "evidence": "0 pasted"
+    },
+    {
+      "id": "checks-tie",
+      "status": "pass",
+      "evidence": "pass"
+    },
+    {
+      "id": "as-of-respected",
+      "status": "pass",
+      "evidence": "pass"
+    }
+  ],
+  "reviewer_scores": [],
+  "total": 100.0,
+  "cost": 0.0,
+  "time": 0.0,
+  "status": "pass",
+  "caveats": [
+    "Reference-only run: the kit built the deliverable from 3-statement.json to prove the objective checks are satisfiable; agent reasoning is scored separately.",
+    "Task template firm-b and the 90-minute limit are declared for the agent run; the reference run builds with the house fixture template and does not produce the memo deliverable."
+  ],
+  "cache_hit_rate": 0.0,
+  "turns": 0
+}

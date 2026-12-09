@@ -107,12 +107,24 @@ def _rename_layouts(presentation) -> None:
             layout.name = HOUSE_LAYOUT_NAMES["blank"]
 
 
+def pitch_template_description() -> str:
+    """Expose the normative pitch sequence in the template metadata (FR-078/081)."""
+    return (
+        "Pitch-deck v2.1: title_thesis -> company_snapshot -> industry_context -> "
+        "business_overview -> pillar x3-6 -> catalyst -> valuation/financials -> "
+        "comparison -> risk_rebuttal -> returns_ask; 8-12 slides per ten minutes."
+    )
+
+
 def build_house_deck(path: str | Path, tokens: dict | None = None) -> Path:
     tokens = tokens or pptx_tokens.load_tokens()
     presentation = Presentation()
     pptx_theme.apply_theme(presentation, tokens)
     _rename_layouts(presentation)
     _apply_layout_geometry(presentation)
+    if "pitch" in Path(path).stem:
+        presentation.core_properties.title = "Agentii house pitch deck"
+        presentation.core_properties.subject = pitch_template_description()
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     presentation.save(str(path))

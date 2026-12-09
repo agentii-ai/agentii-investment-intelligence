@@ -39,7 +39,8 @@
   "time": 0.0,
   "status": "pass",
   "caveats": [
-    "Reference-only run: the kit built the deliverable from 3-statement.json to prove the objective checks are satisfiable; agent reasoning is scored separately."
+    "Reference-only run: the kit built the deliverable from 3-statement.json to prove the objective checks are satisfiable; agent reasoning is scored separately.",
+    "Task template firm-b and the 90-minute limit are declared for the agent run; the reference run builds with the house fixture template and does not produce the memo deliverable."
   ],
   "cache_hit_rate": 0.0,
   "turns": 0

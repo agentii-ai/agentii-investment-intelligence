@@ -7,7 +7,7 @@ from typing import Iterable, Mapping
 
 from ..paths import UsageError
 
-CATEGORIES = {"pe_workflow": "pe", "ic_deck": "ic"}
+CATEGORIES = {"pe_workflow": "pe", "ic_deck": "ic", "pitch_deck": "pitch"}
 
 
 def load_scorecards(results_dir: str | Path) -> list[dict]:
@@ -65,7 +65,13 @@ def aggregate(
     for card in cards:
         task_id = str(card.get("task_id", ""))
         kind = card.get("kind") or (
-            "pe_workflow" if task_id.startswith("pe-") else "ic_deck" if task_id.startswith("ic-") else ""
+            "pe_workflow"
+            if task_id.startswith("pe-")
+            else "ic_deck"
+            if task_id.startswith("ic-")
+            else "pitch_deck"
+            if task_id.startswith("pitch-")
+            else ""
         )
         category = CATEGORIES.get(kind, "other")
         category_points.setdefault(category, []).append(float(card.get("total", 0)))
@@ -146,6 +152,12 @@ def score_results(results_dir: str | Path, out: str | Path, *, suite: str | Path
     cards = load_scorecards(results_dir)
     if not cards:
         raise UsageError("no scorecards found")
+    if suite is not None:
+        from . import runner
+
+        validation = runner.validate_suite(suite)
+        if not validation["ok"]:
+            raise UsageError("suite invalid: " + "; ".join(validation["errors"]))
     suite_tasks, suite_version = suite_coverage(suite)
     document = aggregate(
         cards,

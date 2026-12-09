@@ -82,7 +82,15 @@ Per frontmatter `allowed_tools`:
 **Inputs** → **Build** → **Validate** → **Output** → **Next**
 
 1. **Inputs**: resolved ticker + structured facts (`search_xbrl_facts`, `get_company_financials`) and any filing pages from the three-layer protocol.
-2. **Build**: resolve the slide plan and run `Bash: python scripts/office_cli.py build-pptx --spec {ticker}/deck.json --out {ticker}/{YYYY-MM-DD_HHMM}_{kind}_{affix}.pptx --model {ticker}/model.xlsx`. Every `trace_refs` entry of the form `Sheet!Cell` must exist in the supplied model; the kernel resolves them and fails the `traceability` gate on an unresolved ref. Keep `slides[].trace_refs` and `speaker_notes[].trace_refs` consistent (the kernel de-duplicates, but an unresolved ref still fails). The shared kernel owns the theme, native objects, notes traces, render QC and the manifest; do not write python-pptx formatting code in this skill. Exit 2 or 4 returns the exact remediation; fall back to the `.md` slide spec only when the kernel cannot run.
+2. **Build**: author a **deck-spec v2.2** slide plan and run `Bash: python scripts/office_cli.py build-pptx --spec {ticker}/deck.json --out {ticker}/{YYYY-MM-DD_HHMM}_{kind}_{affix}.pptx --model {ticker}/model.xlsx --template house-pitch-deck`. The pitch grammar is normative:
+   - the sequence is `title_thesis → company_snapshot → industry_context → business_overview → 3–6 × pillar → catalyst → valuation/financials → comparison → risk_rebuttal → returns_ask → disclaimer`; `industry_context`, `business_overview` and `comparison` are optional, and `valuation`/`financials` share one slot (`valuation/financials`), every other archetype is required;
+   - the page budget is duration-based (`slide_budget.minutes`, 8–12 counted slides for ten minutes; appendix and the full disclaimer are excluded); there is **no executive summary page**;
+   - every content title is at most **12 words** and every content slide declares `archetype`, `message` (the one-sentence key message), `evidence_refs` (data refs), `exhibit_ref`, `binding_refs`, `trace_refs`, a source footer and speaker notes;
+   - declare `content_blocks` (`bullets`/`table`/`chart`/`diagram`/`kpi_cards`/`timeline`) for the page's exhibit; the kernel renders `kpi_cards`, `timeline`, `diagram` and `bullets` natively, and a block can be the exhibit when the page has no table/chart (a bullets-only page is refused);
+   - `title_thesis` carries `consensus_contrast`; `valuation` carries `valuation_method` (`multiple`/`sotp`/`bridge`/`dcf`/`other`) and `assumptions`; a catalyst block carries `observable_event`, `horizon` and optionally `catalyst_type`; a risk block carries `severity` 1–5;
+   - author `pitch_rubric` with all five FR-085 dimensions (`thesis_clarity`, `evidence_quality`, `catalyst_specificity`, `valuation_rigor`, `risk_handling`) and optionally `falsification`; a partial block is recorded `incomplete`, not `scored`;
+   - every `trace_refs` entry of the form `Sheet!Cell` must exist in the supplied model, and every binding's `expected_value` must match the model; the kernel resolves both and fails the `traceability` gate otherwise. Keep `slides[].trace_refs` and `speaker_notes[].trace_refs` consistent.
+   The shared kernel owns the theme, native objects, notes traces, render QC and the manifest; do not write python-pptx formatting code in this skill. Exit 2 or 4 returns the exact remediation; fall back to the `.md` slide spec only when the kernel cannot run.
 3. **Validate**: run the `## Validation Gates` below.
 4. **Output**: write the artifact path per `## Output File`.
 5. **Next**: append to `agentii.md`; hand off to a downstream pitch/review skill if requested.
@@ -100,13 +108,11 @@ clause set is the contract; the wording is the workspace's rendering (Q126).
   and coverage-gaps sections state what each claim IS. Do not let the disclaimer carry
   a burden the body should.
 
-**Why this is written here rather than assumed.** This skill has **no template and no
-producer** (measured 2026-09-18 — `scenarios/templates/` holds neither). So there is
-nothing yet to mount the disclaimer ON, and `check_disclaimer.py` reports this output as
-`nothing to gate yet` rather than as compliant. Recording the requirement in the output
-contract means it is already binding when a template or producer is written, instead of
-being rediscovered afterwards — which is how the thesis report's own disclaimer came to
-be retrofitted rather than designed in.
+**Why this is written here rather than assumed.** The native deck has a producer and a
+house template since spec 073 Phase 7 (2026-11-25): `house-pitch-deck` is registered in
+`templates/office/registry.yaml`, and `build-pptx` mounts the disclaimer as the final
+slide. The requirement remains explicit because the template owns the wording and the
+kernel owns the placement; a hand-written deck must not restate either.
 
 ## Output File
 

@@ -88,10 +88,24 @@ def build_template(contract: dict, destination: Path) -> Path:
         sheet_name, address = _sheet_and_cell(item["cell_ref"])
         if sheet_name in sheets:
             sheets[sheet_name][address] = item["formula"]
+    for item in contract.get("core_values") or []:
+        sheet_name, address = _sheet_and_cell(item["cell_ref"])
+        if sheet_name in sheets:
+            sheets[sheet_name][address] = item["value"]
 
     workbook.defined_names.add(DefinedName("ModelVersion", attr_text="Cover!$B$1"))
     for name, reference in (contract.get("core_named_ranges") or {}).items():
         workbook.defined_names.add(DefinedName(str(name), attr_text=str(reference)))
+
+    charts = contract.get("core_charts") or []
+    if charts:
+        from . import xlsx_charts
+
+        chart_sheets = [
+            {"name": name, "role": "chart" if name == "Waterfall" else "data"}
+            for name in sheets
+        ]
+        xlsx_charts.add_charts(workbook, {"charts": charts, "sheets": chart_sheets})
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     workbook.save(destination)
