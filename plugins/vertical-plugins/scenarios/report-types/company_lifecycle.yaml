@@ -1,0 +1,66 @@
+id: company_lifecycle
+version: 1.0.0
+display_name: Company lifecycle report
+badge: COMPANY LIFECYCLE
+cadence: episodic
+purpose: >
+  Reconstruct one company's listing lifecycle — IPO first trade to delisting — with the
+  four-category event calendar (A pipeline/approval, Q periodic disclosure, B refinancing,
+  C BD, D M&A) on one date frame, the four-cross-section pipeline matrix, the computed
+  measures and the pending-verification list.
+audience: [portfolio_manager, research_analyst, investment_committee]
+source: owner-standard
+provenance_notes: >
+  The chapter skeleton and exhibit floor are the owner's four-category company event
+  review standard (2026-12-26); the claim-heading rule and the golden-ratio cover are
+  owner-standard.
+
+chapter_skeleton:
+  - {id: company_boundary, required: true}
+  - {id: pipeline_matrix, required: true}
+  - {id: event_calendar, required: true}
+  - {id: pending_verification, required: true}
+  - {id: computed_measures, required: true}
+  - {id: coverage_and_method, required: true}
+  - {id: disclaimer, required: true, template_owned: true}
+
+methods:
+  - four-category event reconstruction
+  - four-cross-section pipeline matrix
+  - computed-measure derivation
+  - observation-date view
+  - pending-verification register
+
+required_data_surfaces:
+  - id: src_documents
+    description: The pack carries at least one filing/transcript citation
+    check: {kind: pack_citation, pattern: "agentii\\.ai/v/"}
+  - id: clinical_trials_history
+    description: The pack carries at least one clinical-trial record (NCT)
+    check: {kind: pack_citation, pattern: "NCT[0-9]+"}
+  - id: fda_approval_event
+    description: The pack carries at least one FDA application / decision citation
+    check: {kind: pack_citation, pattern: "NDA|BLA|application"}
+  - id: fda_calendar_event
+    description: The pack carries at least one dated FDA event citation (PDUFA / AdCom / ACIP)
+    check: {kind: pack_citation, pattern: "PDUFA|AdCom|ACIP"}
+  - id: company_event_json
+    description: The per-company JSON artifact (window / programs / events) exists
+    check: {kind: file_glob, pattern: "**/company_lifecycle_*.json"}
+
+exhibit_floor: 5
+page_budget: {min: 12, max: 32}
+
+deck_variant:
+  slide_budget: {min: 10, max: 20}
+  grammar: mckinsey
+  required_sections: [cover, executive_summary, section_dividers, content, appendix, disclaimer]
+
+fail_closed:
+  - no source document citation in the pack
+  - no clinical-trial record in the pack
+  - no FDA application / decision citation in the pack
+  - no dated FDA event citation in the pack
+  - no per-company JSON artifact
+
+authoring_checklist: references/company-lifecycle-playbook.md

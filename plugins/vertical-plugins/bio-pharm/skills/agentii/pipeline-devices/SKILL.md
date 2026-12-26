@@ -112,6 +112,10 @@ See frontmatter allowed_tools.
 
 `{ticker}/{YYYY-MM-DD_HHMM}_pipeline-devices_{affix}.md`
 
+## Variant Perception
+
+Close every output with the four-block variant-perception contract (`contracts/variant-perception.md`): **consensus baseline** (source + as-of, or "no consensus retrievable") · **variant view** (or "no variant view") · **delta and driver** · **falsifier** (metric + threshold + source).
+
 ## Output Structure
 
 1. **Executive Summary** — pipeline stance in 2-3 sentences

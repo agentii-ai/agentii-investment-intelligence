@@ -37,6 +37,7 @@ parameter_free: false
 | taxonomy_level | industry (2 med industries) | Med sector frames at industry granularity |
 | include_catalysts | true | FDA decisions are the defining med-sector driver |
 | lookback_quarters | 4 | Standard trend window |
+| framing | variant perception first | Cross-sectional divergence (have/have-not map) is the primary framing (FR-F03) |
 
 ## Preflight
 
@@ -61,6 +62,7 @@ Run canonical pre-flight per `contracts/preflight.md`. Include the `X-Agentii-Tr
 - FDA decisions (approve/CRL/AdCom) are the strongest sector catalysts; sector framing must include the catalyst calendar (`search_adcom_meetings`).
 - Cross-sector ripple map: for every sector-level catalyst (FDA decision, pricing action, funding regime, class readout), map the quantified sign and magnitude per covered name — a have/have-not stock map, not a headline. Magnitudes carry sources or `[VIEW]` labels; names with no exposure are listed as have-nots, not omitted.
 - Living-exhibit convention: sector exhibits are append-only — new observations append to the existing exhibit, prior entries are never rewritten. Every fact carries its source line.
+- **Primary framing — variant perception (FR-F03)**: the sector view is a cross-sectional divergence map (the have/have-not map), not a neutral metric table with a variant block appended. Lead every output with the four-block variant-perception contract — consensus baseline, variant view, delta and driver, falsifier — and let the sector map follow the divergence.
 - Grounding frameworks: `references/knowledge-frameworks.md` (道/法 layered review knowledge).
 
 ## Data Source Priority
@@ -117,6 +119,12 @@ reported/lagging. Guidance: `search_documents(ticker, period_role='guidance')`, 
 ## Output File
 
 `_sector/{YYYY-MM-DD_HHMM}_med-sector-overview-med_{affix}.md`
+
+## Variant Perception
+
+Close every output with the four-block variant-perception contract (`contracts/variant-perception.md`): **consensus baseline** (source + as-of, or "no consensus retrievable") · **variant view** (or "no variant view") · **delta and driver** · **falsifier** (metric + threshold + source).
+
+**Primary framing (FR-F03):** the four blocks are this skill's output spine — the cross-sectional divergence (have/have-not map) leads, and the sector map supports it.
 
 ## Output Structure
 

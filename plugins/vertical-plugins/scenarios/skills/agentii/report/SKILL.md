@@ -1,7 +1,7 @@
 ---
 name: report
 aliases: [synthesize]
-description: Professional report and deck generation (spec 072). The skill owns the LLM steps — outline, body, front matter — and calls the deterministic CLI (pack, validate, assemble, render, measure) for the rest. Produces a US-Letter portrait report and/or a 16:9 McKinsey-grade landscape deck from the same thesis evidence, following one of four report types (thematic, tracker, takeaways, market_share). `agentii.synthesize` is a deprecated alias for one release; `agentii.deck` is a thin alias for `--format deck`.
+description: Professional report and deck generation (spec 072). The skill owns the LLM steps — outline, body, front matter — and calls the deterministic CLI (pack, validate, assemble, render, measure) for the rest. Produces a US-Letter portrait report and/or a 16:9 McKinsey-grade landscape deck from the same thesis evidence, following one of five report types (thematic, tracker, takeaways, market_share, company_lifecycle). `agentii.synthesize` is a deprecated alias for one release; `agentii.deck` is a thin alias for `--format deck`.
 role: kit
 market_data_stage: none
 allowed_tools: []
@@ -39,7 +39,7 @@ agentii.synthesize ...                          # deprecated alias (one release)
 ```
 
 If the file is absent the skill asks for one of `thematic`, `tracker`,
-`takeaways`, `market_share` and writes the file before `pack`. There is **no
+`takeaways`, `market_share`, `company_lifecycle` and writes the file before `pack`. There is **no
 default type**. Changing the type after the body is final invalidates the
 skeleton.
 
@@ -114,6 +114,7 @@ one of:
 - `references/tracker-playbook.md`
 - `references/takeaways-playbook.md`
 - `references/market-share-playbook.md`
+- `references/company-lifecycle-playbook.md`
 
 Read the playbook for the declared type before authoring. The registry is the
 single source of truth; this file does not restate its skeletons.

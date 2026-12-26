@@ -1,7 +1,7 @@
 version: 1.0.0
 generated_by: scripts/sync-registry.sh
 skills:
-- skill_name: ct-status-diff
+- skill_name: catalyst-scan
   vertical: bio-pharm
   layer_tags:
   - L1
@@ -27,9 +27,127 @@ skills:
   modes:
   - slug: watchlist
     market_data_stage: none
+  - slug: universe-scan
+    market_data_stage: none
+  - slug: leg-scan
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: clinical-trial-status-tracker
+  vertical: bio-pharm
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: watchlist
+    market_data_stage: none
   - slug: single-ticker
     market_data_stage: none
   - slug: signal-scan
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: company-lifecycle-report
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: full-lifecycle
+    market_data_stage: none
+  - slug: observation-date
+    market_data_stage: none
+  - slug: ct-only
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: counter-consensus-screen
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: universe
+    market_data_stage: none
+  - slug: watchlist
+    market_data_stage: none
+  - slug: single-name
     market_data_stage: none
   essentials_modes: []
   sectors:
@@ -82,6 +200,46 @@ skills:
   - slug: device
     market_data_stage: none
   - slug: vaccine
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: fda-approval-forecast
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: decision
+    market_data_stage: none
+  - slug: pre-application
+    market_data_stage: none
+  - slug: score
     market_data_stage: none
   essentials_modes: []
   sectors:

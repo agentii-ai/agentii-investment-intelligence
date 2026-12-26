@@ -37,6 +37,7 @@ parameter_free: false
 | peer_count | 4-6 | Comparable-set size standard for comps |
 | peer_logic | indication/drug overlap first | Med peers are defined by science, not SIC codes |
 | include_med_metrics | true | Pipeline depth, catalyst density, cash runway |
+| framing | variant perception first | Cross-sectional divergence (have/have-not map) is the primary framing (FR-F03) |
 
 ## Preflight
 
@@ -64,6 +65,7 @@ Never fabricate a peer metric when the data surface is absent — annotate `cove
 - Launch-analog selection: for commercial-stage names, match same-class (mechanism/indication class) + same-channel (specialty/retail/hospital/device-rep/vaccine-procurement) analogs so launch trajectories compare like-for-like.
 - Mechanism-overlap scoring: rank candidate peers by shared targets/indications via the drug-knowledge reverse lookups; where sources conflict, keep both values with provenance.
 - Med-relevant metrics: pipeline assets by phase, catalyst density (PDUFA/AdCom/trial readouts), cash runway (quarters), R&D productivity; generic margins only as secondary.
+- **Primary framing — variant perception (FR-F03)**: the benchmark is a cross-sectional divergence map (the have/have-not map), not a neutral metric table with a variant block appended. Lead every output with the four-block variant-perception contract — consensus baseline, variant view, delta and driver, falsifier — and let the comparison table follow the divergence.
 - Grounding frameworks: `references/knowledge-frameworks.md` (道/法 review knowledge + valuation lenses).
 
 ## Data Source Priority
@@ -80,7 +82,7 @@ Never fabricate a peer metric when the data surface is absent — annotate `cove
 structured_only
 
 ### Retrieval Strategy
-1. Resolve the target via `get_company_profile`; pull its drugs (`get_company_drugs`).
+1. Resolve the target via `get_company_profile`; pull its drugs (`get_company_drugs`); frame the divergence — what consensus / the peer set expects versus what the evidence says (the have/have-not map).
 2. Find peers by indication/therapy overlap + med industry membership (`search_companies`).
 3. Map mechanism competitors: `search_drugs_by_indication` / `search_drugs_by_target` per key indication/target; score peers by shared targets/indications (conflicting sources shown with provenance).
 4. Match launch analogs for commercial-stage names: same-class + same-channel; retrieve analog launch history via knowledge tools.
@@ -120,6 +122,12 @@ See frontmatter allowed_tools.
 ## Output File
 
 `{ticker}/{YYYY-MM-DD_HHMM}_peer-bench-med_{affix}.md`
+
+## Variant Perception
+
+Close every output with the four-block variant-perception contract (`contracts/variant-perception.md`): **consensus baseline** (source + as-of, or "no consensus retrievable") · **variant view** (or "no variant view") · **delta and driver** · **falsifier** (metric + threshold + source).
+
+**Primary framing (FR-F03):** the four blocks are this skill's output spine — the cross-sectional divergence (have/have-not map) leads, and the comparison table supports it.
 
 ## Output Structure
 

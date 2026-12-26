@@ -1,4 +1,4 @@
-# ct-status-diff — Knowledge Frameworks
+# clinical-trial-status-tracker — Knowledge Frameworks
 
 Original paraphrase of publicly taught clinical-trial monitoring discipline. No external research text is quoted.
 

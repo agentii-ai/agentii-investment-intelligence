@@ -1,4 +1,4 @@
-# ct-status-diff — Analyst Mode Definitions
+# clinical-trial-status-tracker — Analyst Mode Definitions
 
 Derived from the skill's own methodology structure (scripts/mode_backfill.py, spec 046 M1).
 

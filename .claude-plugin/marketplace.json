@@ -48,7 +48,7 @@
     {
       "name": "bio-pharm",
       "source": "./plugins/vertical-plugins/bio-pharm",
-      "description": "15 med-sector skills (spec 052): fda-catalyst-{devices,medicines,vaccines} (dated PDUFA/AdCom/device catalyst calendars), pipeline-{devices,medicines,vaccines} (risk-adjusted pipeline + runway), trial-readout-analysis (AdCom-style six-axis scrutiny), market-share-tracking, med-market-sizing, med-event-takeaways, ct-status-diff, plus med-adapted sector-overview-med, peer-bench-med, earnings-preview-med and recent-quarter-med. Naming rule: same-name sector adaptations use {base}-{sector} suffixes. Backed by the med knowledge base (130 strategies / 320 cases) and the structured AdCom calendar (122 meetings)."
+      "description": "15 med-sector skills (spec 052): fda-catalyst-{devices,medicines,vaccines} (dated PDUFA/AdCom/device catalyst calendars), pipeline-{devices,medicines,vaccines} (risk-adjusted pipeline + runway), trial-readout-analysis (AdCom-style six-axis scrutiny), market-share-tracking, med-market-sizing, med-event-takeaways, clinical-trial-status-tracker, plus med-adapted sector-overview-med, peer-bench-med, earnings-preview-med and recent-quarter-med. Naming rule: same-name sector adaptations use {base}-{sector} suffixes. Backed by the med knowledge base (130 strategies / 320 cases) and the structured AdCom calendar (122 meetings)."
     },
     {
       "name": "idea-generation",

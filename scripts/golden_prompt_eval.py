@@ -22,7 +22,7 @@ SKILL_DIR = ROOT / "plugins" / "vertical-plugins" / "bio-pharm" / "skills" / "ag
 
 _SKILL_HINTS = {
     "market-share-tracking": ["launch_board", "loe_erosion"],
-    "ct-status-diff": ["diff_weekly"],
+    "clinical-trial-status-tracker": ["diff_weekly"],
     "med-market-sizing": ["funnel_completeness"],
     "med-event-takeaways": ["ada_note"],
     "fda-catalyst-medicines": ["catalyst_medicines"],
@@ -36,6 +36,10 @@ _SKILL_HINTS = {
     "peer-bench-med": ["peer_analog"],
     "earnings-preview-med": ["earnings_whats_changed"],
     "recent-quarter-med": ["recent_quarter_whats_changed"],
+    "counter-consensus-screen": ["counter_consensus"],
+    "catalyst-scan": ["catalyst_scan"],
+    "fda-approval-forecast": ["fda_approval_forecast"],
+    "company-lifecycle-report": ["company_lifecycle"],
 }
 
 

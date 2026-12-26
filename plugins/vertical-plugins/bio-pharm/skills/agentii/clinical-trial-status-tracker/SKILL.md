@@ -1,5 +1,5 @@
 ---
-name: ct-status-diff
+name: clinical-trial-status-tracker
 description: "Weekly clinical-trial status diff — the 11-category change report over the stored weekly snapshots (spec 055 FR-B03). Surfaces exactly what changed on the trial registry for your coverage: New / Suspended / Withdrawn / Terminated / Recruiting / Recruitment-Complete / Completed / Ahead / Delayed / Upsized / Downsized, every row carrying previous and new values, with risk flags on Terminated and Downsized and re-timing flags on Ahead and Delayed. The stored-previous-value discipline makes each week's diff reproducible."
 sectors: [med.medicines_biotech, med.medical_devices]
 multi_ticker_semantics: basket_v1_1
@@ -110,7 +110,11 @@ See frontmatter allowed_tools.
 
 ## Output File
 
-`{ticker}/{YYYY-MM-DD_HHMM}_ct-status-diff_{affix}.md` (watchlist: `watchlist/{YYYY-MM-DD_HHMM}_ct-status-diff_{affix}.md`)
+`{ticker}/{YYYY-MM-DD_HHMM}_clinical-trial-status-tracker_{affix}.md` (watchlist: `watchlist/{YYYY-MM-DD_HHMM}_clinical-trial-status-tracker_{affix}.md`)
+
+## Variant Perception
+
+Close every output with the four-block variant-perception contract (`contracts/variant-perception.md`): **consensus baseline** (source + as-of, or "no consensus retrievable") · **variant view** (or "no variant view") · **delta and driver** · **falsifier** (metric + threshold + source).
 
 ## Output Structure
 

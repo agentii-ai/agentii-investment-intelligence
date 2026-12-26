@@ -71,7 +71,7 @@ subset of the registry), not a defect in the skill.
 | `competitive-positioning` | **produced-nothing** | 0 | — | — |
 | `constitution` | **produced-nothing** | 0 | — | — |
 | `converge` | **produced-nothing** | 0 | — | — |
-| `ct-status-diff` | **produced-nothing** | 0 | — | — |
+| `clinical-trial-status-tracker` | **produced-nothing** | 0 | — | — |
 | `currency-analysis` | **produced-nothing** | 0 | — | — |
 | `dcf` | **produced-nothing** | 0 | — | — |
 | `ddm-valuation` | **produced-nothing** | 0 | — | — |

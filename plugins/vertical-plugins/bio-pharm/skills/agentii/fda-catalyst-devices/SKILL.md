@@ -124,6 +124,10 @@ reported/lagging. Guidance: `search_documents(ticker, period_role='guidance')`, 
 
 `{ticker}/{YYYY-MM-DD_HHMM}_fda-catalyst-devices_{affix}.md` (watchlist: `watchlist/{YYYY-MM-DD_HHMM}_fda-catalyst-devices-calendar_{affix}.md`)
 
+## Variant Perception
+
+Close every output with the four-block variant-perception contract (`contracts/variant-perception.md`): **consensus baseline** (source + as-of, or "no consensus retrievable") · **variant view** (or "no variant view") · **delta and driver** · **falsifier** (metric + threshold + source).
+
 ## Output Structure
 
 1. **Executive Summary** — highest-impact device-track catalysts in the window, 2-3 sentences

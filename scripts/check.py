@@ -918,6 +918,9 @@ FR011_TOOLS = {
     "search_drugs_by_target", "search_drugs_by_indication",
     "search_acip_events", "get_acip_event",
     "search_commercial_track", "get_ct_status_changes",
+    # Spec 055 Phase 10 tools (2026-12-05; registered in mcp.js P0_TOOLS 2026-12-26)
+    "search_approval_forecasts", "record_approval_forecast", "get_adcom_decision",
+    "search_approval_base_rates", "get_drug_safety_signals", "search_catalyst_calendar",
 }
 # Claude Code built-in tools usable by skills (e.g. xlsx-financials runs an
 # openpyxl script via Bash per contracts/office-tooling.md).
