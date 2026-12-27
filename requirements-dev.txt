@@ -9,7 +9,6 @@ openpyxl>=3.1          # XLSX build/read/audit
 python-pptx>=1.0       # native PPTX build/refresh
 lxml>=5.0              # OOXML theme/master/comments and package XML
 Pillow>=10.0           # chart/render image checks
-PyMuPDF>=1.24          # PDF page inspection for visual QC
 pytest-timeout>=2.3    # bounded benchmark/task runs
 pyarrow>=15           # spec 067 promotion archive (real Parquet encoding)
 boto3>=1.34            # spec 067 promotion R2 upload

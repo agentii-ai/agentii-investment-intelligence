@@ -98,7 +98,7 @@ SKILLS = [
      "Excel workbook author: build formula-driven workbooks from an xlsx_spec using openpyxl-headless or Office JS binding.",
      "single_target", ""),
     ("models-and-pitches", "pitch-deck",
-     "Pitch deck builder: 12-16 slide investment-thesis presentation with sourced-footers, financial highlights, comps, risks, and catalysts.",
+     "Pitch deck builder: deck-spec v2.2, 8-12 slides per ten minutes, twelve-archetype investment-thesis presentation with native exhibits and sourced footers.",
      "single_target", "composite-origin: pptx-author + ppt-template-creator + deck-refresh + ib-check-deck"),
 ]
 

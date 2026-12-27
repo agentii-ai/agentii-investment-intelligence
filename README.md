@@ -143,7 +143,7 @@ Expected: structured, citation-backed report with real SEC filing data and click
 | `/agentii:3-statement` | Integrated IS/BS/CF with XBRL calculation-arc balancing → `.xlsx` |
 | `/agentii:risk` | Regulatory, competitive, macro, and technology risk assessment |
 | `/agentii:peer-bench` | Multi-ticker comparison, growth/value matrix, z-score ranking |
-| `/agentii:pitch-deck` | 12–16 slide investment thesis presentation → `.pptx` |
+| `/agentii:pitch-deck` | 8–12 slide per ten minutes investment thesis presentation (deck-spec v2.2) → `.pptx` |
 | `/agentii:sector-overview` | TAM estimation, competitive concentration (HHI), regulatory landscape |
 | `/agentii:constitution` | Scaffold a workspace's investment constitution (spec 046) |
 
