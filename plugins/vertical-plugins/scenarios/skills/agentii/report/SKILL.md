@@ -39,8 +39,8 @@ agentii.synthesize ...                          # deprecated alias (one release)
 ```
 
 If the file is absent the skill asks for one of `thematic`, `tracker`,
-`takeaways`, `market_share`, `company_lifecycle` and writes the file before `pack`. There is **no
-default type**. Changing the type after the body is final invalidates the
+`takeaways`, `market_share`, `company_lifecycle`, `approval_forecast`, `counter_consensus` and writes
+the file before `pack`. There is **no default type**. Changing the type after the body is final invalidates the
 skeleton.
 
 ## The loop
@@ -115,6 +115,8 @@ one of:
 - `references/takeaways-playbook.md`
 - `references/market-share-playbook.md`
 - `references/company-lifecycle-playbook.md`
+- `references/approval-forecast-playbook.md`
+- `references/counter-consensus-playbook.md`
 
 Read the playbook for the declared type before authoring. The registry is the
 single source of truth; this file does not restate its skeletons.

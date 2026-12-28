@@ -23,11 +23,12 @@ FIXTURE = ROOT / "tests" / "fixtures" / "072" / "thesis"
 TYPE_DIR = ROOT / "plugins" / "vertical-plugins" / "scenarios" / "report-types"
 
 
-def test_registry_loads_five_types():
+def test_registry_loads_seven_types():
     reg = rt.load_registry()
-    assert reg["registry_version"] == "1.1.0"
+    assert reg["registry_version"] == "1.2.0"
     assert set(reg["types"]) == {"thematic", "tracker", "takeaways", "market_share",
-                                 "company_lifecycle"}
+                                 "company_lifecycle", "approval_forecast",
+                                 "counter_consensus"}
     for type_def in reg["types"].values():
         assert rt._SEMVER.match(type_def["version"])
         assert type_def["chapter_skeleton"], "every type declares a skeleton"
@@ -39,7 +40,8 @@ def test_unknown_type_lists_the_valid_ids():
     with pytest.raises(rt.RegistryError) as exc:
         rt.get_type(reg, "nope")
     message = str(exc.value)
-    for tid in ("thematic", "tracker", "takeaways", "market_share", "company_lifecycle"):
+    for tid in ("thematic", "tracker", "takeaways", "market_share", "company_lifecycle",
+                "approval_forecast", "counter_consensus"):
         assert tid in message
 
 

@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import measure_report  # noqa: E402
 import render_report  # noqa: E402
+import report_types  # noqa: E402
 import report_v2  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "072" / "thesis"
@@ -32,7 +33,8 @@ def assembled():
 
 def test_cover_names_the_type_and_registry_version(assembled):
     html = assembled.read_text(encoding="utf-8")
-    assert "registry 1.0.0" in html
+    registry = report_types.load_registry()
+    assert f"registry {registry['registry_version']}" in html
     assert "THESIS" in html
 
 
