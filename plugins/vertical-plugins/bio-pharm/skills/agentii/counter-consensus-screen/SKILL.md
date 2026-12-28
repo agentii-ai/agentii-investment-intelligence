@@ -20,6 +20,8 @@ allowed_tools:
   - search_catalyst_calendar
   - get_upcoming_pdufa
   - search_fda_approvals
+  - search_institutional_holdings
+  - search_insider_trades
   - search_documents
   - read_source_outline
   - read_source_pages
@@ -73,6 +75,7 @@ Run canonical pre-flight per `contracts/preflight.md`. Include the `X-Agentii-Tr
 - Runs at `market_data_stage: none` — no price-momentum input.
 - Closes with the four-block variant-perception contract (`contracts/variant-perception.md`) — the screen's per-name rows ARE the four blocks.
 - Badge discipline: `[FACT]` sourced rows, `[DEDUCTED]` gap arithmetic, `[VIEW]` the variant view.
+- **Institutional / insider signal block** (FR-C08, FR-D14): 13G/13F accumulation via `search_institutional_holdings` and insider selling / resignation via `search_insider_trades` — a stated signal block where available; unloaded → typed absence; float and short interest remain excluded (`market_data_stage: none`).
 
 ## Data Source Priority
 
@@ -83,7 +86,8 @@ Run canonical pre-flight per `contracts/preflight.md`. Include the `X-Agentii-Tr
 5. `search_fda_approvals` — approval history.
 6. `search_documents` / `read_source_outline` / `read_source_pages` — filings and transcripts for the evidence.
 7. `search_companies` / `get_company_profile` — company context and coverage.
-8. `search_knowledge_entries` / `search_investment_cases` / `search_by_analogue` — method and analogue grounding.
+8. `search_institutional_holdings` / `search_insider_trades` — the institutional / insider signal block (13G/13F accumulation, insider selling / resignation).
+9. `search_knowledge_entries` / `search_investment_cases` / `search_by_analogue` — method and analogue grounding.
 
 ## Methodology
 
