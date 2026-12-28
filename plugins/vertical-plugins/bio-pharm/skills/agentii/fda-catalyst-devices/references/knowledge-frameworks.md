@@ -52,3 +52,9 @@ Unadjusted peak x POS = modeled number; both terms shown; POS changes logged wit
 ## Authoring-time citations
 
 Spec 055 med strategies and cases are linked here as they reach `approved` status; at runtime retrieve via `search_investment_cases` / `search_by_analogue` and cite with /v/ URLs.
+
+## Designation premium (FR-C08, 2026-12-27)
+
+breakthrough device designation, priority review (PMA / De Novo) — a designation premium pattern (provisional — corpus-only pattern, no probability
+adjustment): state which designations the asset holds and how they change the review clock or the
+applicable base-rate stratum; a missing designation is stated as unknown, never assumed.

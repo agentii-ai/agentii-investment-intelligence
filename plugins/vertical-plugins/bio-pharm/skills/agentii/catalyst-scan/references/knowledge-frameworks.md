@@ -46,3 +46,27 @@ contract closes the scan.
 - `[FACT]` — sourced calendar rows and their dates.
 - `[DEDUCTED]` — runway arithmetic, ranking materiality.
 - `[VIEW]` — the scan's framing judgments.
+
+## Pitch-analyst trade-mechanics block (FR-C08, FR-I05, 2026-12-27)
+
+Methodology patterns mined from the BioPharmCatalyst pitch corpus (23 Biotech Bulls episodes + 2
+webinars — methodology-only, no content ingested, FR-A02). **Provisional** (corpus-only, below
+the ≥5 primary-record floor, FR-A03): the patterns shape framing only and cannot drive a
+probability adjustment.
+
+- **Catalyst-date exactness grade** — exact-date catalyst (a dated PDUFA / AdCom / decision) vs
+  date-less catalyst (no actionable date).
+- **Days-to-catalyst runup window** — the window before the event in which a position is built;
+  stated beside the event date, never as a price target.
+- **Sell-the-news / trim-and-trail framing** — the event may be fully priced at the date: state
+  the two-sided framing (approval → sell-the-news risk; CRL → remedy path).
+- **Low-float / cash-above-book screen** — small float and cash above book are context flags for
+  an event's move; a line-item screen only, never a ranking key (ranking stays by event date and
+  binary materiality).
+- **FDA designation premium** — priority review / PRV, breakthrough, orphan designation: a
+  designation premium factor in the base-rate stratum reading (FR-G02(5)).
+- **CRL-resubmission uplift** — a CRL does not end the asset: the resubmission clock and remedy
+  ladder (efficacy · CMC-only · labeling-only · RTF) frame the follow-on catalyst.
+- **Conference catalyst windows** — AACR · ASCO · ESMO · ASH · SABCS · JPM dates come from the
+  static conference calendar as period-only `window` rows (date precision `window`, verification
+  `confirmed`; never abstracts).

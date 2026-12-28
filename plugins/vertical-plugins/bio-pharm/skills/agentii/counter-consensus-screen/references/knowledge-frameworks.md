@@ -47,3 +47,10 @@ baseline must be cited or declared unretrievable — never fabricated.
 - `[FACT]` — sourced consensus rows, trial and catalyst rows.
 - `[DEDUCTED]` — gap arithmetic, ranking.
 - `[VIEW]` — our expectation and the falsifier.
+
+## Institutional / insider signal block (FR-C08, FR-D14, 2026-12-27)
+
+13G/13F accumulation via `search_institutional_holdings` and insider selling / resignation via
+`search_insider_trades` — a stated signal block where available (provisional — corpus-only
+pattern, no probability adjustment). Unloaded → typed absence; float and short interest remain
+excluded (`market_data_stage: none`).

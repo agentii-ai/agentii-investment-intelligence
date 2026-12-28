@@ -62,3 +62,22 @@ def test_sector_scope_excludes_hc_services_and_life_sciences_tools():
         for s in sectors:
             assert s in ("med.medicines_biotech", "med.medical_devices"), \
                 f"{skill.name}: unexpected sector {s}"
+
+
+def test_pitch_analyst_patterns_present_sc019():
+    """SC-019: the pitch-analyst bounded upgrade map (FR-C08, FR-I05) is stated in
+    the named skills' knowledge-frameworks and marked provisional (FR-A03)."""
+    required = {
+        "catalyst-scan": ["trade-mechanics", "Catalyst-date exactness grade", "runup"],
+        "fda-catalyst-medicines": ["Designation premium"],
+        "fda-catalyst-devices": ["Designation premium"],
+        "fda-catalyst-vaccines": ["Designation premium"],
+        "fda-approval-forecast": ["Designation premium"],
+        "counter-consensus-screen": ["Institutional / insider signal block"],
+    }
+    for skill, needles in required.items():
+        kf = BIO_PHARM / skill / "references" / "knowledge-frameworks.md"
+        text = kf.read_text(encoding="utf-8")
+        for needle in needles:
+            assert needle in text, f"{skill}: missing {needle!r} in knowledge-frameworks"
+        assert "provisional" in text.lower(), f"{skill}: pattern admission floor not stated"

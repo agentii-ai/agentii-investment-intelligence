@@ -69,3 +69,9 @@ At a caller-declared threshold `pt` (or harm ratio `h = pt/(1−pt)`):
 - `[FACT]` — sourced facts and cited rows.
 - `[DEDUCTED]` — anchor arithmetic, log-odds conversion, decision-value readout.
 - `[VIEW]` — the judgment and any LLM holistic view.
+
+## Designation premium (FR-C08, 2026-12-27)
+
+priority review / PRV, breakthrough therapy, orphan designation — a designation premium pattern (provisional — corpus-only pattern, no probability
+adjustment): state which designations the asset holds and how they change the review clock or the
+applicable base-rate stratum; a missing designation is stated as unknown, never assumed.
