@@ -962,7 +962,7 @@ CANONICAL_TOOLS.update(DOCUMENT_TOOLS)
 # served tools are listed nowhere** (these) and **27 names are listed but not served** (retired tools such as
 # `get_stock_quote`, `search_catalysts`, `read_rendered_statement`). Pruning those 27 is a capability-declaration
 # decision for that requirement's owner; the three below are added because a served, granted tool must be canonical.
-SERVED_BUT_UNLISTED = {"search_institutional_holdings", "get_eps_growth", "retrieve_and_contextualize"}
+SERVED_BUT_UNLISTED = {"search_institutional_holdings", "get_eps_growth", "retrieve_and_contextualize", "search_transcript_turns"}
 CANONICAL_TOOLS.update(SERVED_BUT_UNLISTED)
 CANONICAL_TOOLS.update(KNOWLEDGE_CASE_TOOLS)
 CANONICAL_TOOLS.update(BUILTIN_TOOLS)

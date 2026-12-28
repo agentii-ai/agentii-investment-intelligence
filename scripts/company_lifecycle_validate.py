@@ -6,8 +6,14 @@ from `contracts/company-event-codes.md`; an unknown value fails validation.
 
 Public surface:
   load_enums()            -> (groups: {group: set(code)}, listing_types: set[str])
+  ct_to_canonical(registry_code, phase=None) -> str | None
   validate_company_json(doc) -> list[str]   (empty list = valid)
   main(argv)              -> exit 0 valid / 1 invalid (prints the problems)
+
+CT registry codes (`CT_POST` …) are mapped to the closed canonical enum (contracts/company-event-codes.md,
+2026-12-28): the raw `CT_*` code belongs in `note`, never in `code`; phase-4 milestones use the phase-3
+code family (`FPI3` / `END3` / `RESULT3`) with `phase_4` in `note`. Non-canonical reference codes
+(`DATA`, `FDA_HISTORY`, `NEGOTIATE`, `PLAN`, …) are narrative notes only and never valid `events[].code`.
 """
 from __future__ import annotations
 
@@ -25,6 +31,41 @@ EVENT_FIELDS = (
     "actualText", "announcement", "timeET", "target", "round", "deal", "netM",
     "cashM", "note", "source",
 )
+
+# CT registry -> canonical mapping (contracts/company-event-codes.md, 2026-12-28).
+# The original registry code is kept in `note`; `{phase}` is the trial phase digit.
+CT_TO_CANONICAL = {
+    "CT_POST": "DISC",
+    "CT_START": "FPI{phase}",
+    "CT_PRIMARY": "END{phase}",
+    "CT_END": "END{phase}",
+    "CT_RESULTS": "RESULT{phase}",
+    "CT_STOP": "HOLD",
+}
+# Phase-4 registry milestones map to the phase-3 code family with `phase_4` in `note`.
+PHASE_4_FAMILY = {"FPI3", "END3", "RESULT3"}
+# Documented non-canonical reference bucket — narrative notes, never events[].code.
+NON_CANONICAL_REFERENCE_CODES = {"DATA", "FDA_HISTORY", "NEGOTIATE", "PLAN", "CALL", "UPDATE"}
+
+
+def ct_to_canonical(registry_code: str, phase: str | int | None = None) -> str | None:
+    """Map a CT registry code (`CT_START`, …) to the closed canonical code.
+
+    `{phase}` templates use the phase digit; phase 4 maps to the phase-3 family
+    (`FPI3` / `END3` / `RESULT3`) — the note carries `phase_4`. Returns None when the
+    code is unknown or a phase-dependent code has no valid phase digit (1/2/3/4).
+    """
+    tpl = CT_TO_CANONICAL.get(registry_code)
+    if tpl is None:
+        return None
+    if "{phase}" not in tpl:
+        return tpl
+    digit = str(phase if phase is not None else "").strip()
+    if digit not in ("1", "2", "3", "4"):
+        return None
+    if digit == "4":
+        digit = "3"
+    return tpl.format(phase=digit)
 
 
 def load_enums(path: Path = CODES) -> tuple[dict[str, set[str]], set[str]]:
@@ -89,7 +130,21 @@ def validate_company_json(doc: object) -> list[str]:
             continue
         code = e.get("code")
         if code not in groups[g]:
-            errors.append(f"event {eid}: code {code!r} not in group {g} enum")
+            if str(code) in CT_TO_CANONICAL:
+                errors.append(
+                    f"event {eid}: raw registry code {code!r} must be mapped to the canonical code "
+                    f"(CT_* -> canonical mapping; original code kept in note)")
+            elif str(code) in NON_CANONICAL_REFERENCE_CODES:
+                errors.append(
+                    f"event {eid}: non-canonical reference code {code!r} — keep it as a narrative note, "
+                    f"never in events[].code")
+            else:
+                errors.append(f"event {eid}: code {code!r} not in group {g} enum")
+        note = str(e.get("note") or "")
+        if "phase_4" in note and code not in PHASE_4_FAMILY:
+            errors.append(
+                f"event {eid}: note carries phase_4 but code {code!r} is not a phase-3 family code "
+                f"(FPI3 / END3 / RESULT3)")
         if not _stage_ok(g, e.get("stage", "")):
             errors.append(f"event {eid}: stage {e.get('stage')!r} invalid for group {g}")
         r = e.get("round")

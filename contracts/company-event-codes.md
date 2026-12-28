@@ -28,6 +28,24 @@ Closed canonical enum for `events[].group` and `events[].code` in the `company_l
 
 `MA_ANN`, `MA_VOTE`, `MA_CANCEL`, `MA_CLOSE`, `LAST`, `SUSPEND`, `FORM25`, `DELIST`
 
+## CT registry → canonical mapping (2026-12-28, FR-B09)
+
+Registry milestone `CT_*` codes map into the closed enum; the original registry code is kept in `note`:
+
+| Registry code | Canonical code |
+|---|---|
+| `CT_POST` | `DISC` |
+| `CT_START` | `FPI{phase}` (`FPI1` / `FPI2` / `FPI3`) |
+| `CT_PRIMARY` / `CT_END` | `END{phase}` (`END1` / `END2` / `END3`) |
+| `CT_RESULTS` | `RESULT{phase}` (`RESULT1` / `RESULT2` / `RESULT3`) |
+| `CT_STOP` | `HOLD` |
+
+Phase-4 registry milestones map to the phase-3 code family (`FPI3` / `END3` / `RESULT3`) with `note` carrying `phase_4` — no phase-4 code family is added.
+
+## Non-canonical reference codes (2026-12-28, FR-B09)
+
+Codes outside this enum (e.g. `DATA`, `FDA_HISTORY`, `NEGOTIATE`, `PLAN`, `CALL`, `UPDATE`, …) are a documented non-canonical bucket: kept as narrative `note` text, never added to the closed enum and never accepted as `events[].code`.
+
 ## Stage vocabulary
 
 `stage` carries the standard's DD stage numbering for A-group pipeline events — `4.1`–`4.8` (IND), `5.1`–`5.8` (Phase I–III), `5.9`–`6.4` (submission), `6.5`–`6.12` (decision) — the transaction stage label for B/C/D, the fiscal-period label (`YYYY Qn`) for Q, and `baseline` for the listing baseline.

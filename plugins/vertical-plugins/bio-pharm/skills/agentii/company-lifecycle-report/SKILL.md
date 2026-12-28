@@ -13,6 +13,7 @@ allowed_tools:
   - read_source_outline
   - read_source_pages
   - search_keyword_in_source
+  - search_transcript_turns
   - list_sources
   - search_companies
   - get_company_profile
@@ -26,6 +27,7 @@ allowed_tools:
   - search_approval_forecasts
   - search_catalyst_calendar
   - search_earnings_calendar
+  - list_upcoming_earnings
   - search_xbrl_facts
   - get_company_financials
   - get_statement
@@ -37,7 +39,7 @@ min_tool_diversity: 4
 parameter_free: false
 ---
 
-> Methodology follows the owner's four-category company event review standard; all text is an original paraphrase.
+> Methodology: owner's four-category company event review standard; original paraphrase.
 
 ## Defaults
 
@@ -80,6 +82,8 @@ Run canonical pre-flight per `contracts/preflight.md`. Include the `X-Agentii-Tr
 - **Fail closed**: required `src_documents`, `clinical_trials_history`, `fda_approval_event`, `fda_calendar_event` (+ the verified JSON) — any unavailable → fail closed; else section-level `coverage_gap`.
 
 ## Data Source Priority
+
+**MCP-tools-only**: all inputs via MCP tools (`allowed_tools`); no local/mount/Neon/harness reads; missing tool → `coverage_gap`.
 
 1. `search_documents` / `search_sec_filings` / `read_source_outline` / `read_source_pages` — filings, transcripts, 8-K event tags, 10-K/424B4/S-1.
 2. `search_clinical_trials` / `get_clinical_trial` + `clinical_trials_history` — pipeline and stage-band derivation.

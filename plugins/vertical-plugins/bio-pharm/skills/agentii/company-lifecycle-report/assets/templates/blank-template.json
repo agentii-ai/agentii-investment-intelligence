@@ -1,0 +1,47 @@
+{
+  "company": "",
+  "ticker": "",
+  "cik": "",
+  "listingType": "IPO",
+  "exchange": "NASDAQ",
+  "window": {
+    "ipo": "",
+    "lastTrade": "",
+    "close": "",
+    "delist": "",
+    "delistBasis": "",
+    "source": ""
+  },
+  "programs": [
+    {
+      "id": "",
+      "drug": "",
+      "modality": "",
+      "indication": "",
+      "route": "",
+      "application": ""
+    }
+  ],
+  "events": [
+    {
+      "id": "",
+      "group": "A",
+      "project": "",
+      "stage": "",
+      "code": "",
+      "label": "",
+      "phase": "",
+      "actual": "",
+      "actualText": "",
+      "announcement": "",
+      "timeET": "",
+      "target": "",
+      "round": 0,
+      "deal": "",
+      "netM": null,
+      "cashM": null,
+      "note": "",
+      "source": ""
+    }
+  ]
+}
