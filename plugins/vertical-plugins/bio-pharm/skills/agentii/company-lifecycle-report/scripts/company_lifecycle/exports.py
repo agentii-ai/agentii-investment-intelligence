@@ -10,7 +10,7 @@ from typing import Any
 from . import config
 from .assemble import EVENT_FIELDS
 
-TEMPLATE_PATH = config.TEMPLATES_DIR / "blank-template.json"
+TEMPLATE_PATH = config.BIOTECH_STOCK_REVIEW_DIR / "新公司空白数据.json"
 
 EVENT_CSV_COLUMNS = list(EVENT_FIELDS) + ["evidence_source_kind", "evidence_field", "evidence_value",
                                           "evidence_locator", "evidence_quote"]

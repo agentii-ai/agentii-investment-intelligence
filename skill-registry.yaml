@@ -104,17 +104,17 @@ skills:
   aliases: []
   modes:
   - slug: full-lifecycle
-    market_data_stage: none
+    market_data_stage: early
   - slug: observation-date
-    market_data_stage: none
+    market_data_stage: early
   - slug: ct-only
-    market_data_stage: none
+    market_data_stage: early
   essentials_modes: []
   sectors:
   - med.medicines_biotech
   - med.medical_devices
   freshness_window: 7
-  market_data_stage: none
+  market_data_stage: early
   quality_score: null
   quality_score_prev: null
   last_enriched: null

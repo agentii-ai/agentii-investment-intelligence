@@ -1,19 +1,22 @@
 id: company_lifecycle
-version: 1.0.0
+version: 1.1.0
 display_name: Company lifecycle report
 badge: COMPANY LIFECYCLE
 cadence: episodic
 purpose: >
   Reconstruct one company's listing lifecycle — IPO first trade to delisting — with the
-  four-category event calendar (A pipeline/approval, Q periodic disclosure, B refinancing,
-  C BD, D M&A) on one date frame, the four-cross-section pipeline matrix, the computed
-  measures and the pending-verification list.
+  six-dimension Biotech Stock Review 1.0 review (A pipeline/approval, Q filings & call notices,
+  B refinancing, C BD, D M&A, E quarterly earnings, plus ⑤ daily OHLCV) on one date frame, the
+  pipeline matrix, the computed measures, the pending-verification list and the per-company
+  1.0 data JSON / review.html alongside the editable PPTX primary.
 audience: [portfolio_manager, research_analyst, investment_committee]
 source: owner-standard
 provenance_notes: >
-  The chapter skeleton and exhibit floor are the owner's four-category company event
-  review standard (2026-12-26); the claim-heading rule and the golden-ratio cover are
-  owner-standard.
+  The chapter skeleton and exhibit floor are the owner's six-dimension Biotech Stock Review 1.0
+  company event review standard (2026-12-28, superseding the 2026-12-26 four-category standard);
+  the per-company JSON is the 1.0 data JSON (contracts/company-lifecycle-data-json.md) and the
+  review.html is rendered by the 1.0 generator; the PPTX stays the primary output. The
+  claim-heading rule and the golden-ratio cover are owner-standard.
 
 chapter_skeleton:
   - {id: company_boundary, required: true}
@@ -25,10 +28,11 @@ chapter_skeleton:
   - {id: disclaimer, required: true, template_owned: true}
 
 methods:
-  - four-category event reconstruction
-  - four-cross-section pipeline matrix
+  - six-dimension event reconstruction (A/Q/B/C/D/E + daily OHLCV)
+  - quarterly earnings actual vs consensus comparison
+  - pipeline matrix
   - computed-measure derivation
-  - observation-date view
+  - observation-date view (announcement vs actual date)
   - pending-verification register
 
 required_data_surfaces:
@@ -45,7 +49,7 @@ required_data_surfaces:
     description: The pack carries at least one dated FDA event citation (PDUFA / AdCom / ACIP)
     check: {kind: pack_citation, pattern: "PDUFA|AdCom|ACIP"}
   - id: company_event_json
-    description: The per-company JSON artifact (window / programs / events) exists
+    description: The per-company Biotech Stock Review 1.0 data JSON artifact (window / programs / events / trials / daily / earnings / earningsNotices / earningsBasis / highlights) exists
     check: {kind: file_glob, pattern: "**/company_lifecycle_*.json"}
 
 exhibit_floor: 5

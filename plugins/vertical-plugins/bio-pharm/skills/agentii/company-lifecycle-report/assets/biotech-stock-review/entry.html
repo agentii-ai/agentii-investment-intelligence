@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biotech Stock Review 1.0 · 生成复盘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;color:#143648;background:#edf3f5}header{background:#0e3041;color:#fff;border-bottom:4px solid #178675}main,.wrap{margin:auto;width:min(1050px,94%)}.wrap{padding:24px 0 19px}h1,h2,p{margin:0 0 6px}h1{font-size:28px}h2{font-size:19px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;color:#7de3cc}header p{color:#b7d2db}.panel{margin:19px 0;border:1px solid #d5e2e6;padding:23px;background:white;border-radius:10px}.fields{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.panel p,small{color:#506c7c}button,.btn{background:white;border:1px solid #bbcfd6;color:#164a62;display:inline-block;border-radius:6px;padding:8px 14px;font:inherit;font-size:14px;text-decoration:none;cursor:pointer}.go{color:white;background:#096c62;border-color:#096c62}button:disabled{opacity:.45;cursor:default}.res{background:#edf6f5;padding:12px;border-left:3px solid #218c7d;overflow-wrap:anywhere;margin-top:14px}.legend{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}.legend span{color:#175970;background:#e6f0f3;padding:5px 9px;border-radius:4px;font-size:13px}.wide{width:97%;margin:0 auto 20px}iframe{width:100%;height:82vh;border:1px solid #c0d6db;background:white;border-radius:7px}input{max-width:100%;font:inherit;font-size:14px}#problem{color:#953b25}.panel p{margin-bottom:14px}
+</style></head><body>
+<header><div class="wrap"><div class="eyebrow">BIOTECH　 /　 历史复盘模板</div><h1>Biotech Stock Review 1.0</h1><p>从首个交易日到并购退市或指定观察日</p></div></header>
+<main><section class="panel"><h2>选择一家公司的数据</h2><p>导入已整理的 JSON，检查日线与事件，再导出可独立打开的复盘页。数据在本机处理。仅输入股票代码无法获取历史数据。</p>
+<div class="fields"><input id="file" type="file" accept=".json,application/json" aria-label="选择单家公司 JSON"><button class="go" id="save" disabled>导出独立复盘 HTML</button><button id="blank">下载空白 JSON</button></div>
+<div class="res" id="status" role="status">等待导入。可选择快照目录里的六维复盘数据 JSON 试用。</div><div id="problem" role="alert"></div>
+<div class="legend"><span>① 研发审批及申报会期</span><span>② 再融资</span><span>③ BD</span><span>④ 并购</span><span>⑤ 每日股价与成交量</span><span>⑥ 季度财报</span></div></section>
+<section id="help" class="panel"><h2>下一家公司需要准备哪些数据</h2><p>公司、上市方式与日期边界，按适应症拆分的药物管线和试验，事件发生日与公告日，OHLCV 日线，季度财报实际值和历史预期。未披露的数据留空。详细字段见版本目录内的《使用说明》。 </p><small>1.0 采用美国市场口径。按美东日期对齐，价格以美元计，成交量以股计。不会将收购对价作为摘牌后的股价。</small></section>
+</main><div class="wide"><iframe hidden id="demo" title="复盘预览" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe></div>
+<script>
+@@PREPARE@@
+const tmpl=@@PAGE@@,blank=@@BLANK@@;
+const el=k=>document.getElementById(k);
+let report='',dest='',seq=0;
+function save(text,type,name){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+el('save').onclick=()=>{if(report)save(report,'text/html;charset=utf-8',dest)};
+el('blank').onclick=()=>save(JSON.stringify(blank,null,2),'application/json','Biotech_Stock_Review_1.0.json');
+el('file').onchange=async e=>{
+ let src=e.target.files[0],pass=++seq;if(!src)return;
+ report='';el('save').disabled=true;el('problem').textContent='';el('demo').hidden=true;el('demo').removeAttribute('srcdoc');el('help').hidden=false;
+ try{
+ let d=prepare(JSON.parse((await src.text()).replace(/^\uFEFF/,'')));if(seq!==pass)return;
+ report=tmpl.replace('@@DATA@@',()=>JSON.stringify(d).replaceAll('<','\\u003c'));
+ dest=d.ticker+'_Biotech_Stock_Review_1.0.html';
+ let q=d.daily.series;
+ el('status').textContent=d.ticker+'　·　'+d.company+'　|　'+d.programs.length+' 条管线　·　'+d.events.length+' 条事件　·　'+q.length+' 个交易日　·　'+d.earnings.length+' 季财报';
+ el('problem').textContent=!q.length?'未导入行情，股价区间留空。':(q[0][0]!==d.window.ipo||d.window.lastTrade&&q.at(-1)[0]!==d.window.lastTrade)?'日线起止与上市或末次交易边界不符，生成前请复核。':'';
+ el('demo').srcdoc=report;el('demo').hidden=false;el('help').hidden=true;el('save').disabled=false
+ }catch(ex){if(seq!==pass)return;el('status').textContent='未导入，请检查 JSON。';el('problem').textContent=ex.message}
+}
+</script></body></html>

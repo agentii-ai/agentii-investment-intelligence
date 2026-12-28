@@ -10,21 +10,41 @@ occurred) and an **announcement date** (`announcement`, the earliest verifiable 
 disclosure). The observation-date view filters on `announcement` — a fact known only later must
 not appear in an earlier view.
 
-## The five groups
+## The six dimensions (Biotech Stock Review 1.0)
 
-- **A — pipeline R&D / approval + listing baseline.** One drug × indication × US application (and
-  its original or supplemental submissions) per row; each approval is its own row. The DD stage
-  numbering runs 4.1–4.8 (IND) · 5.1–5.8 (Phase I–III) · 5.9–6.4 (submission) · 6.5–6.12
-  (decision). Clinical milestones, submission, AdCom, goal dates and decisions are recorded
-  separately.
-- **Q — periodic disclosure.** Earnings releases and periodic filings for each fiscal quarter.
-- **B — refinancing.** PIPE, public offering, registered direct, ATM, convertible — proposed,
-  signed, priced, closed, shoe, cancelled. Net proceeds only; IPO, unused capacity and
-  secondary sales are listed separately.
-- **C — BD.** Partner, drug, territory, license direction, co-development, upfront, milestones,
-  cash received, revenue recognition, royalties, termination. Only cash received accumulates.
-- **D — M&A.** Buyer, signing, formal announcement, price changes, vote, regulatory conditions,
+- **① R&D / approval — A.** One drug × indication × US application (and its original or
+  supplemental submissions) per row; each approval is its own row. Clinical milestones (raw `CT_*`
+  registry codes included), submission, AdCom, goal dates and decisions are recorded separately;
+  the 1.0 vocabulary also carries reference codes (`DATA`, `FDA_HISTORY`, `EXUS`, `ODD`, `SITE`,
+  `UPDATE`, …).
+- **① filings & call notices — Q.** Periodic filings (10-Q / 10-K / 6-K / 20-F) and earnings-call
+  notices / schedules. Quarterly results live in group `E`.
+- **② refinancing — B.** PIPE, public offering, registered direct, ATM, convertible — proposed,
+  signed, priced, closed, shoe, cancelled; `kind` ∈ `FO` · `PIPE` · `ATM` · `IPO` · `OTHER`. Net
+  proceeds only (`netM` single transaction · `periodAmount` period total — exclusive); IPO, unused
+  capacity and secondary sales are listed separately.
+- **③ BD — C.** Partner, drug, territory, license direction, co-development, upfront, milestones,
+  cash received (`CASH` + `periodAmount`), revenue recognition, royalties, termination. Only cash
+  received accumulates.
+- **④ M&A — D.** Buyer, signing, formal announcement, price changes, vote, regulatory conditions,
   cancel, control closing, delisting procedure. One deal id per transaction.
+- **⑤ daily OHLCV — `daily.series`.** US-Eastern trading date, open, high, low, close, volume —
+  one row per trading day, strictly ascending; non-trading days and post-delisting dates stay
+  empty (never interpolated); record the adjustment basis, splits and cross-source differences.
+- **⑥ quarterly earnings — `earnings` / E.** One row per release date (Q4 and full-year released
+  the same day count once): `quarter`, `period`, `release`, actual vs consensus (`eps`, `epsEst`,
+  `epsMark`; `rev`, `revEst`, `revMark`), `releaseTime` / `session`, the reaction fields and
+  `sensitive`. `earningsNotices` (notices / schedules) stay group `Q`.
+
+## Earnings marks
+
+- EPS to $0.01, revenue to $M 3 dp; `delta = actual − estimate`; mark `+` above, `-` below, `*`
+  equal, `NA` when either side is missing.
+- Negative EPS compares numerically — a smaller loss is a higher EPS.
+- `session` derives from `releaseTime`: pre-market (`< 09:30`) reacts the same day, post-market
+  (`>= 16:00`) the next trading day, in-session otherwise; an unverified time does not borrow the
+  SEC receipt time. `sensitive` marks a revenue mark that flips under the alternative consensus
+  estimate.
 
 ## Derived-measure definitions
 

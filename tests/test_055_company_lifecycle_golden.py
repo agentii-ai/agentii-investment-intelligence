@@ -1,12 +1,10 @@
-"""Spec 055 Phase 16 — company_lifecycle 077-reference artifacts (T141–T149).
+"""Spec 055 Phase 16 (legacy) — company_lifecycle 077-reference artifacts (T141–T149).
 
-Covers:
-- the 055-owned template + view-model contract (schema `agentii-company-lifecycle-view/1`);
-- deterministic replay of the view model built from the frozen golden baseline;
-- the CT_* canonical mapping validation (phase-4 → phase-3 family + `phase_4` note;
-  non-canonical reference bucket);
-- the SC-021 golden comparison self-check (event-level match, 1.0);
-- no spec-077 runtime path references in the skill assets.
+The 077 view model + template are retired to `legacy/055-company-lifecycle-077/` (Round 5,
+2026-12-28; not shipped). These tests pin the legacy four-category path: the CT_* canonical
+mapping validation, the golden-5ticker fixture + comparator, and the mirrored event-code contract.
+
+The Biotech Stock Review 1.0 six-dimension tests live in test_055_company_lifecycle_sixdim.py.
 """
 from __future__ import annotations
 
@@ -27,9 +25,6 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import company_lifecycle_golden_compare as gcc  # noqa: E402
 import company_lifecycle_validate as clv  # noqa: E402
 
-sys.path.insert(0, str(SKILL / "scripts"))
-from company_lifecycle import html_report, view_model  # noqa: E402
-
 TICKERS = ["RYTM", "CRNX", "VRDN", "SLNO", "INSM"]
 
 
@@ -48,35 +43,21 @@ def _golden_doc() -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-# --------------------------------------------------------------------------- view model + template
+# --------------------------------------------------------------------------- legacy assets retired
 
 
-def test_view_model_schema_055():
-    assert view_model.SCHEMA == "agentii-company-lifecycle-view/1"
-    vm = view_model.build(_report("CRNX"), _pending("CRNX"))
-    assert vm["schema"] == "agentii-company-lifecycle-view/1"
-    for key in ("company", "axis", "groups", "timeline", "density", "disclosureTiming",
-                "trialGantt", "programProgress", "matrix", "viewLinks", "measures",
-                "method", "pendingSummary"):
-        assert key in vm, f"view model missing {key}"
-
-
-def test_view_model_replay_is_deterministic():
-    a = json.dumps(view_model.build(_report("CRNX"), _pending("CRNX")), sort_keys=True)
-    b = json.dumps(view_model.build(_report("CRNX"), _pending("CRNX")), sort_keys=True)
-    assert a == b
-    h1 = hashlib.sha256(a.encode("utf-8")).hexdigest()
-    h2 = hashlib.sha256(b.encode("utf-8")).hexdigest()
-    assert h1 == h2
-
-
-def test_template_assets_and_render():
-    for name in ("report.html", "report.css", "report.js", "agentii-logo.png",
-                 "blank-template.json"):
-        assert (SKILL / "assets" / "templates" / name).is_file(), name
-    html = html_report.render_report_html(_report("CRNX"), _pending("CRNX"))
-    assert 'id="report-data"' in html
-    assert "agentii-company-lifecycle-view/1" in html
+def test_legacy_view_model_retired_from_shipping():
+    """Round 5: the 077-copied view-model + template assets are kept in legacy/, not shipped."""
+    assert not (SKILL / "scripts" / "company_lifecycle" / "view_model.py").exists()
+    assert not (SKILL / "scripts" / "company_lifecycle" / "html_report.py").exists()
+    assert not (SKILL / "assets" / "templates").exists()
+    legacy = ROOT / "legacy" / "055-company-lifecycle-077"
+    for rel in ("scripts/company_lifecycle/view_model.py",
+                "scripts/company_lifecycle/html_report.py",
+                "assets/templates/report.html",
+                "assets/templates/report.css",
+                "assets/templates/report.js"):
+        assert (legacy / rel).is_file(), rel
 
 
 def test_no_spec_077_path_references():
@@ -175,6 +156,7 @@ def test_phase_4_note_requires_phase_3_family():
 
 def test_contract_files_present_and_mirrored():
     assert SPEC.joinpath("contracts", "company-lifecycle-view-model.md").is_file()
+    assert SPEC.joinpath("contracts", "company-lifecycle-data-json.md").is_file()
     src = SPEC / "contracts" / "company-event-codes.md"
     kit = ROOT / "contracts" / "company-event-codes.md"
     assert src.is_file() and kit.is_file()

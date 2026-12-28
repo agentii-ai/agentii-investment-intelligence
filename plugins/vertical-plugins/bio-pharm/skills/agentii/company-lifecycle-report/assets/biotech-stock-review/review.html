@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biotech Stock Review 1.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f4;color:#15344a;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main,.box{width:min(1490px,96%);margin:auto}header{background:#0e2f40;color:white;padding:24px 0 20px}header p{color:#bcd4df;margin:3px 0}.k{color:#6ddac9;font-weight:650;letter-spacing:2px;font-size:12px}h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:.3px}h2{font-size:18px}h3{font-size:15px}.fl{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.spread{justify-content:space-between}.small,small{color:#536f80;font-size:12px}a{color:#12628a;text-decoration:none}a:hover{text-decoration:underline}header a{color:#d5edf7}.panel{background:white;border-radius:11px;margin:14px auto;padding:18px 22px;border:1px solid #d8e3e8}.cfg{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:12px 0}.cfg button{border:0;border-top:3px solid #4583a0;background:#eff6f8;text-align:left;padding:7px 10px;white-space:nowrap;border-radius:0}.cfg button:nth-child(n+4){border-color:#845ea2;background:#f5f1f8}.cfg button.sel{background:#0e5261;color:white}.cfg b{display:block;font-size:16px}.cfg span{font-size:12px}.chart,.scroll{overflow-x:auto}.chart svg{width:100%;min-width:1120px;display:block}svg text{font-family:inherit}.rule{background:#f2f7f8;border-left:3px solid #70acbc;padding:9px 13px;margin-top:10px;color:#466778;font-size:13px}button,input,select{font:inherit;font-size:13px;min-height:33px;border:1px solid #cbdbe0;background:white;border-radius:5px;color:#173b50;padding:5px 10px;max-width:100%}button,select,summary{cursor:pointer}button:hover{background:#edf4f6}button.prime,.on{background:#11675f;color:white;border-color:#11675f}.time{flex:1;accent-color:#15786e;min-width:160px;padding:0}.top{margin:12px 0 8px}.tag{background:color-mix(in srgb,var(--c) 9%,white);color:var(--c);font-size:12px;font-weight:600;padding:4px 7px;border-radius:4px;display:inline-block;white-space:nowrap}.m{display:flex;gap:16px;flex-wrap:wrap}.m div{flex:1;min-width:135px;border-left:2px solid #86aebc;padding:2px 12px}.m b{display:block;font-size:20px}.m span{font-size:12px;color:#496a7f}.cut{font-weight:650;color:#11675f}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}th,td{border-bottom:1px solid #e1e9ed;padding:9px 8px;vertical-align:top}th{color:#476476;background:#eef4f6;white-space:nowrap;position:sticky;top:0;z-index:1}tr:hover td{background:#f6f9fa}.w{white-space:nowrap}.cw{min-width:190px}.nt{min-width:260px}.dim{color:#5b7381}.warn{color:#96510b}.link{color:#14697a;background:transparent;border:0;padding:0 3px;min-height:22px;font-weight:650}.scroll{margin-top:9px;max-height:730px}.refs a{display:block;white-space:nowrap}.compact td{padding:7px 8px}.mut{font-size:12px;color:#6c7c85}.dot{margin:5px 6px;display:inline-block;width:8px;height:8px;border-radius:12px;vertical-align:middle}footer{margin:16px 0 40px;font-size:13px;color:#597588}.sub{font-size:12px;display:block;color:#536f80}.tab{margin:12px 0}.em{font-weight:600;color:#0b6e65}.tip{padding:10px;background:#f5f7f8;font-size:13px}.tw{display:grid;grid-template-columns:1fr 1fr;gap:18px}.tw p{margin-top:6px}.timeline{font-weight:600;color:#49728a}.hide{display:none}.disabled{opacity:.5}#status{color:#087968;font-size:13px}.ledger td:nth-child(3),.ledger td:nth-child(4){min-width:100px}.ledger td:nth-child(2){min-width:115px}.ledger td:nth-child(5){min-width:100px}.ledger td:nth-child(6){min-width:170px}summary{font-weight:600}header .nav{margin-top:5px;font-size:13px}#filters{border-top:1px solid #e3ebed;padding-top:12px}
+@media(max-width:940px){.cfg{grid-template-columns:repeat(4,minmax(0,1fr))}.panel{padding:14px 12px}.tw{grid-template-columns:1fr}.cfg b{font-size:14px}}@media(max-width:540px){h1{font-size:21px}.cfg{grid-template-columns:repeat(2,minmax(0,1fr))}.m div{padding:0 6px;min-width:125px}.m b{font-size:18px}.time{flex-basis:100%}}@media print{.cfg,.ctl,.nav,#ledger{display:none}.chart svg{min-width:0}.panel{break-inside:avoid}.scroll{max-height:none}body{background:white}*{print-color-adjust:exact}}
+</style></head>
+<body>
+<header><div class="box fl spread"><div><div class="k" id="brand"></div><h1 id="title"></h1><p id="summary"></p></div><div class="nav fl"><a href="#earnlog">查财报</a><a href="#marketlog" onclick="document.getElementById('logOpen').open=true">查日线</a><a href="#ledger">查事件</a><a href="#compare">看管线</a><a href="#explain">核对口径</a></div></div></header>
+<main>
+<section class="panel" id="chartPanel">
+<div class="fl spread"><h2>日线行情、季度业绩与四类事件</h2><div class="small">选择观察日可隐藏后续行情与披露　·　日期按美东时间定位</div></div>
+<div id="dates" class="cfg"></div>
+<div class="fl ctl"><label>观察日　<input type="date" id="when"></label><b class="cut" id="di"></b><input class="time" type="range" min="0" id="slider" aria-label="移动观察日"><button id="back">上一公告</button><button id="next">下一公告</button><button id="all">回到全程</button></div>
+<div class="fl spread top"><span id="as" class="timeline"></span><div id="key" class="fl"></div></div>
+<style>
+header{padding:17px 0 15px}header .box{gap:4px}#chartPanel{padding-top:14px}.cfg{margin:8px 0}.cfg button{padding:4px 10px}.cfg b{font-size:15px}#chartPanel .top{margin:8px 0}.cfg button.sel{background:#145664}.pricecfg{border-top:1px solid #d9e5e8;padding:11px 0 9px;gap:7px}.pricesel{gap:5px}.pricesel button{min-height:29px;padding:3px 9px;font-weight:600}.pricesel .on{background:#163f54;border-color:#163f54;color:white}.pricesel select{min-height:29px;padding:3px 6px}#win{color:#48677b;font-size:12px}.strip{background:#103246;display:grid;grid-template-columns:1.6fr repeat(4,1fr) 1.25fr 1.5fr;padding:9px 6px;color:white;border-radius:6px}.strip>div{padding-left:15px;border-left:1px solid #345366;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.strip>div:first-child{border:0}.strip span{font-size:12px;color:#bbd4dc;display:block}.strip b{font-size:19px;letter-spacing:.2px;line-height:1.4}.strip .dateval{color:#83e0cf}.strip .positive{color:#77e6ce}.strip .negative{color:#ffb49a}
+#tape{overflow-x:auto;position:relative}#tape .chart{overflow:visible}#scene{min-width:1030px}#scene svg{display:block;width:100%;min-width:0;user-select:none}#price svg{touch-action:pan-y;cursor:crosshair}#price{position:relative}#price [data-mark],#chart [data-mark]{cursor:pointer}#cross{position:absolute;top:0;bottom:20px;border-right:1px dashed #0b495c;pointer-events:none;display:none;z-index:2}#tipbox{position:fixed;z-index:12;pointer-events:none;width:min(310px,85vw);font-size:12px;color:white;background:#102e40f5;box-shadow:0 5px 16px #132e3922;padding:10px 13px;border-radius:7px;line-height:1.7}#tipbox b{color:#95eadb;font-size:13px}#tipbox p{margin:2px 0}#tipbox hr{border:0;border-top:1px solid #496574}#dr{position:absolute;inset:0 auto 0 auto;background:#2a719425;pointer-events:none;display:none}#read{margin:7px 0 6px;background:#f2f7f8;border-radius:6px;border:1px solid #dbe8ec;padding:9px 13px;display:grid;grid-template-columns:185px 1fr;gap:8px;font-size:13px}#read b{font-size:14px}#read .news{display:grid;gap:3px;max-height:175px;overflow-y:auto}#read .tag{margin-right:6px;padding:2px 5px}.trilo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.trilo button{text-align:left;display:block;border-left:3px solid var(--col);padding:8px 11px;background:#f6f9fa;color:#21475d}.trilo b{font-size:14px;color:var(--col)}.trilo strong{float:right;font-size:16px}.trilo span{display:block;margin-top:3px}.trilo button:hover{background:#eaf2f4}#marktables td,#marktables th{text-align:right;white-space:nowrap}#marktables td:last-child,#marktables th:last-child{text-align:left;min-width:220px;white-space:normal}#marktables td:first-child{font-weight:600}#marktables .hi{background:#eff9f6}#marktables .hi td{border-color:#72ad9e}.pos{color:#057762}.neg{color:#b34226}details.quotenote{padding:11px 0 1px;font-size:13px;color:#48677b}details.quotenote p{margin:6px 0}.jumper{background:none;padding:0;border:0;color:#196185;min-height:0;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;white-space:nowrap}.markethead{font-size:15px;color:#17394e;font-weight:650}.sideguide{border-top:1px solid #cadddf;margin:14px 0 4px;padding-top:11px}.quotefoot{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.tinybtn{font-size:12px;min-height:25px;padding:3px 8px}#key{gap:5px}#key .tag{padding:2px 7px} #as{font-size:13px}
+@media(max-width:900px){.strip{grid-template-columns:1.6fr repeat(3,1fr);gap:8px}.strip>div{padding-left:9px}.strip b{font-size:15px}.trilo{grid-template-columns:1fr}#read{grid-template-columns:1fr}.strip>div:last-child{grid-column:span 2}.strip>div:nth-child(5){border-left:0}}
+@media(max-width:510px){#win{display:block}.strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.strip>div:first-child{grid-column:span 2}.strip>div:last-child{grid-column:span 2}.strip>div:nth-child(5){border-left:1px solid #345366}.strip>div:nth-child(3),.strip>div:nth-child(6){border:0}.strip b{font-size:14px}.strip>div{padding-left:6px}#read .news{max-height:220px}}
+@media print{.pricecfg button,.trilo,#read,#tipbox,.quotefoot,#marketlog{display:none}#scene{min-width:0}#tape{overflow:visible}}
+.eventfocus{font-size:12px;background:#f3f7f8;padding:5px 10px;margin:4px 0;color:#476678;border-radius:5px}.eventfocus input{min-height:24px;padding:1px 4px;font-size:12px}#eventHint{flex:1;min-width:150px;text-align:right;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.eventfocus button:disabled,button[disabled]{opacity:.55;cursor:default}#scene{position:relative}#quote{scroll-margin:8px}@media(max-width:800px){#eventHint{text-align:left;white-space:normal}.eventfocus .fl{gap:5px}.eventfocus{padding:4px}}@media print{.eventfocus{display:none}}
+</style>
+<div class="fl spread pricecfg"><div class="fl"><span class="markethead">⑤ 股价与成交量</span><span id="win"></span></div>
+<div class="fl pricesel"><button data-span="30">1 个月</button><button data-span="91">3 个月</button><button data-span="365">1 年</button><button data-span="0">全程</button><select id="basis" aria-label="事件定位日期"><option value="announcement">按公告日标记</option><option value="actual">按发生日标记</option></select><select id="voltype" aria-label="成交量坐标"><option value="sqrt">量柱 · 平方根</option><option value="lin">量柱 · 线性</option></select><button id="dumpday">导出日线</button></div></div>
+<div id="quote" class="strip"></div>
+<div class="fl spread eventfocus"><div class="fl"><button id="prevbar" class="tinybtn" title="上一交易日">‹ 前日</button><label>定位日期　<input type="date" id="focusWhen"></label><button id="nextbar" class="tinybtn" title="下一交易日">次日 ›</button></div><a href="#read" id="eventHint"></a></div>
+<style>
+#seriesNav{--ink:#174963;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;background:#fff;margin:7px 0 5px;padding:0}
+#seriesNav .pickbox{display:flex;align-items:center;gap:6px;min-width:0;flex:1;flex-wrap:wrap}
+#seriesNav select,#seriesNav button{font-size:13px;min-height:32px;margin:0;line-height:1.3}
+#seriesNav select{padding:4px 24px 4px 9px;background-color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seriesNav #series{font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,white);border-color:color-mix(in srgb,var(--ink) 34%,white);width:153px;border-left:4px solid var(--ink);font-size:14px}
+#seriesNav #series option{background:white;color:#15344a}
+#seriesNav #epicker{flex:1;min-width:173px;max-width:465px;width:0}
+#seriesNav #cmpProject{width:203px;max-width:100%}
+#seriesNav button{color:var(--ink);font-weight:600;padding:3px 9px;white-space:nowrap}
+#seriesNav button:disabled{opacity:.42}
+#seriesNav .tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px}
+#seriesNav label{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+#onlySeries{margin:0;accent-color:var(--ink);min-height:auto}
+#seriesNav [hidden],#focusSeries[hidden]{display:none!important}
+#seriesNav .eflags{gap:5px}
+#seriesNav .eb{font-size:13px;line-height:18px;min-width:18px}
+#seriesNav .viewLog{color:var(--ink);font-size:12px}
+#focusSeries{border-left:3px solid var(--ink);background:color-mix(in srgb,var(--ink) 4%,white);padding:7px 11px;font-size:12px;overflow-wrap:anywhere}
+#focusSeries .selhead{display:flex;align-items:center;flex-wrap:wrap;gap:5px 15px}
+#focusSeries .what{font-size:13px;font-weight:650;color:var(--ink)}
+#focusSeries .subinfo{font-size:12px;margin-top:4px;color:#436378}
+#focusSeries a{font-weight:600}#focusSeries .same{padding:0 5px;font-size:12px;min-height:22px;background:#fff}
+#focusSeries .cashbox{color:#24465b;white-space:nowrap}
+#focusSeries .activeEvent{background:#fff;border-radius:3px;padding:0 5px}
+#plot [data-series]{cursor:pointer}
+#plot .cmp-row text{user-select:none}
+@media(max-width:1060px){#seriesNav .pickbox{flex-basis:100%}#seriesNav #epicker{max-width:none}#seriesNav .tools{width:100%;justify-content:space-between}}
+@media(max-width:690px){
+ #seriesNav .pickbox{display:grid;grid-template-columns:1fr auto auto;gap:5px}
+ #seriesNav #series{width:100%;min-width:0}
+ #seriesNav #cmpProject,#seriesNav #epicker{grid-column:1/-1;width:100%;max-width:100%;min-width:0}
+ #seriesNav #prevE{grid-column:2;grid-row:1}#seriesNav #nextE{grid-column:3;grid-row:1}
+ #seriesNav .eflags{font-size:11px;gap:3px}#seriesNav button{padding:4px 7px}#seriesNav .tools{gap:4px 10px}
+}
+</style>
+<div id="seriesNav" class="enav">
+ <div class="pickbox">
+  <select id="series" aria-label="选择与股价对比的事件系列">
+   <option value="E">⑥ 季度财报</option>
+   <option value="A">① 研发审批</option>
+   <option value="Q">① 申报及会期</option>
+   <option value="B">② 再融资</option>
+   <option value="C">③ BD</option>
+   <option value="D">④ 并购</option>
+  </select>
+  <select id="cmpProject" aria-label="按管线筛选研发审批" hidden></select>
+  <button id="prevE">‹ 上季</button>
+  <select id="epicker" aria-label="选择事件定位到股价图"></select>
+  <button id="nextE">下季 ›</button>
+ </div>
+ <div class="tools small">
+  <div id="earnLegend" class="fl eflags"><span class="eb ebp">+</span>超预期<span class="eb ebm">-</span>未达预期<span class="eb ebe">*</span>符合预期<span class="eb ebn">NA</span>待核　† 分歧</div>
+  <label><input id="onlySeries" type="checkbox">仅看所选</label>
+  <a id="seriesLink" href="#earnlog" class="viewLog">财报明细 ↘</a>
+ </div>
+</div>
+<div id="focusSeries" class="esingle" aria-live="polite" hidden></div>
+<div id="focusE" class="esingle" hidden></div>
+
+<div id="tape"><div id="scene"><div id="cross"></div><div id="price"><div id="plot"></div><div id="dr"></div></div>
+<div id="chart" class="chart"></div></div></div><div id="tipbox" hidden></div>
+<div class="quotefoot"><div class="small">悬停读数，单击选日，横拖放大。收盘线叠加每日高低区间，放大到半年内显示日 K。下拉选择系列，价格线上的圆点对应当日收盘，底部三角表示无交易。数字表示同日条数。财报按发布日定位，管线色带按披露更新。</div><div class="fl"><button id="snap" class="tinybtn">以选中日为观察日</button></div></div>
+<div id="read"></div>
+<div class="fl spread sideguide"><h3>从披露日看下一交易日</h3><span class="small">点击放大至事件前后约一个月　·　涨跌幅按相邻交易日收盘价计算</span></div><div id="examples" class="trilo"></div>
+<div class="small" style="margin-top:9px">色带按可查公告更新，圆点标示披露，菱形标示原始 NDA / BLA 批准。灰色带表示暂停或停止，待核带仅说明后续披露不足。FO 为承销增发，私为 PIPE。只显示已披露的方向，名称按最终资产对照。点击管线名查看明细。</div>
+</section>
+<style>
+#earnlog{scroll-margin-top:8px}.earnsum{margin:10px 0 9px;display:flex;flex-wrap:wrap;gap:8px}.earnsum>div{flex:1;min-width:260px;padding:10px 12px;border:1px solid #d9e5ea;border-radius:7px}.earnsum strong{color:#16445a;font-size:15px}.earnsum .fl{gap:12px}.eb{min-width:21px;font:700 15px/21px "Segoe UI",sans-serif;text-align:center;display:inline-block;border-radius:5px}.ebp{background:#def4eb;color:#056753}.ebm{background:#ffe9e2;color:#a03b1f}.ebe{background:#e0eaff;color:#254d96}.ebn{background:#eaf0f3;color:#677d8b;font-size:11px}.eflags{gap:7px}.eflags .eb{vertical-align:middle}#erows{max-height:590px;margin:7px 0 0}#erows table{font-size:12.5px}#erows td{vertical-align:middle;padding:7px;white-space:nowrap}#erows td:nth-child(n+3):nth-child(-n+10),#erows th:nth-child(n+3):nth-child(-n+10){text-align:right}#erows th{padding:8px 7px}#erows td:last-child{min-width:150px;text-align:left}#erows td:first-child{font-weight:650;color:#19394e}#erows tr.activeE td{background:#e8f6f3}#erows a{white-space:nowrap}#erows .xs{font-size:11px;color:#5b7484}#erows tr td:nth-child(7),#erows th:nth-child(7),#erows td:nth-child(3),#erows th:nth-child(3){border-left:1px solid #d4e3e8}
+#earnlog h2{color:#143e58}.efilters{margin:10px 0}.efilters select{font-size:12px}.esingle{background:#f1f6fa;border:1px solid #d8e4eb;padding:8px 12px;border-radius:6px;margin-top:5px;color:#223e51}.esingle[hidden]{display:none}.esingle .fl{gap:13px;font-size:13px}.esingle b{font-size:13px}.esingle .small{margin-top:3px}.enav{padding-top:6px;gap:8px}.enav select,.enav button{min-height:26px;padding:2px 7px;font-size:12px}.enav a{font-weight:650;white-space:nowrap}.erelease{display:inline-flex;align-items:center;gap:4px}.erline{color:#486779;margin:7px 0;font-size:13px}#eno{padding-top:5px}.ebox{padding:6px 0 8px}.eskip{color:#466676}.erfoot{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:8px;font-size:12.5px;color:#496a7f}.erfoot div{background:#f5f8fa;border-radius:7px;padding:10px 12px}.erfoot p{margin-top:4px}
+@media(max-width:700px){.erfoot{grid-template-columns:1fr}#erows td:first-child{position:sticky;left:0;background:#f5f9fb;z-index:1}#erows thead th{z-index:2}.enav select{max-width:245px}.enav{gap:5px}.earnsum .fl{gap:6px}}
+@media print{.enav,.efilters{display:none}#erows{max-height:none}}
+</style>
+<section id="earnlog" class="panel">
+<div class="fl spread"><h2>⑥ 季度财报与市场预期　<span id="etotal" class="small"></span></h2><div class="fl eflags small"><span class="eb ebp">+</span> 超预期 <span class="eb ebm">-</span> 未达预期 <span class="eb ebe">*</span> 符合预期 <span class="eb ebn">NA</span> 无可比预期</div></div>
+<div id="esum" class="earnsum"></div>
+<div class="fl spread"><div class="fl efilters"><select id="metric" aria-label="财报比较项目"><option value="eps">每股收益 EPS</option><option value="rev">总营收</option></select><select id="outcome" aria-label="预期符号"><option value="all">全部结果</option><option value="+">+ 超预期</option><option value="-">- 未达预期</option><option value="*">* 符合预期</option><option value="NA">NA 无可比预期</option></select><select id="eyear" aria-label="报告财年"><option value="">所有财年</option></select><label class="small"><input type="checkbox" id="eframe"> 仅图示区间</label><span id="ecount" class="small"></span></div><div class="fl"><button id="eclr">清除财报筛选</button><button class="prime" id="edownload">导出财报 CSV</button></div></div>
+<div class="small">点发布日查看前后日 K。预期和实际均为单季数据，EPS 单位为美元 / 股，营收单位为百万美元。差额 = 实际 − 预期。† 表示换用另一来源后，营收比较方向会改变。</div>
+<div id="erows" class="scroll"></div>
+<div class="erfoot"><div><b>预期比较规则</b><p>实际值高于、低于或等于预期时分别标为 +、-、*。每股亏损较小意味着 EPS 较高。缺少可比数据记为 NA。EPS 以美元计至美分，季度总营收以百万美元计至千分位。第四季度与全年同日发布只计一次。</p><p id="estimatePolicy"></p></div>
+<div><b>公布、申报和行情日期</b><p>发布日按正式新闻稿，按美东日期定位。第四季度与年报合并发布时只计一次。表内单列 10-Q 或 10-K 的申报日，CSV 同时收录 8-K 接收时间。具体时刻未核实的记录只标日期。盘前发布对应当日，盘后对应下一交易日，涨跌幅相对前一交易日收盘价。预告日指公司预先公布会期的日期，电话会列示计划时间。</p><p id="eno"></p></div></div>
+</section>
+<section class="panel" id="marketlog"><details id="logOpen"><summary>逐日行情明细　<span id="marketcount" class="small"></span></summary><div class="fl spread top"><span class="small">与图示区间、观察日同步。点击日期回到图上，导出日线包含图示区间所有可见交易日。</span><label><input type="checkbox" id="newsOnly">仅列对应事件的交易日</label></div><div class="scroll" id="marktables"></div></details>
+<details class="quotenote"><summary>行情定义、来源与跨源差异</summary>
+<p id="dailyPolicy"></p>
+
+
+<p>所选事件按照选定日期字段定位，含试验登记及定期披露。公告视角不把首次公开日未知的事项放入事件轨道。发生日切换仅纳入日期精确的事后记录，包含后来才披露的事实。下方阶段色带仅以公开日更新，明细筛选独立。跨日公告保持原日期，下一交易日严格晚于公告日。财报与申报、发布与交易日分列。仅凭时间重合无法判断因果。</p>
+<p id="mkrefs"></p></details></section>
+<section class="panel" id="facts"><div class="fl spread"><h2>全程核对结果</h2><span class="small">美元，单位为百万　·　四舍五入　·　按最终披露汇总</span></div><div class="m top" id="counts"></div>
+<div class="rule" id="reviewMemo"></div></section>
+<section class="panel" id="ledger">
+<div class="fl spread"><h2>事件与原始依据　<span id="cnt" class="small"></span></h2><div class="fl"><button id="export" class="prime">导出所选明细 CSV</button><button id="reset">清空筛选</button></div></div>
+<div id="tabs" class="fl tab"></div>
+<div id="filters" class="fl"><select id="mode" aria-label="时间口径"><option value="research">事后复原 · 发生日排序</option><option value="market">公开视角 · 公告日排序</option><option value="gap">首次公开日待核</option><option value="interval">发生日未精确到日</option></select><select id="program" aria-label="路径"></select><input id="query" placeholder="查事件、药名、试验号…" aria-label="检索"><label class="fl"><input type="checkbox" id="keep" checked>保留公司事件</label><label class="fl"><input type="checkbox" id="pre" checked>含上市前背景</label></div>
+<div id="info" class="rule"></div><div id="grid" class="scroll"></div></section>
+<section class="panel" id="compare"><h2>关键时点的管线对照</h2><p class="small">按公开资料回看各日最后可核实阶段。没有后续披露的路径保留最后状态，尤其是临床前项目。表格展示全程，独立于观察日。方向披露、共用药物的不同适应症和更换分子分别建档，路径数不能视为独立药物数。</p><div class="scroll" id="matrix"></div></section>
+<section class="panel" id="explain"><h2>复盘结论与核对方法</h2><div class="tw top"><div><h3>上市及退出边界</h3><p id="boundaries"></p></div><div><h3>证据覆盖</h3><p id="limits"></p></div><div><h3>融资与 BD</h3><p id="fundingPolicy"></p></div><div><h3>研发审批</h3><p>同一分子的适应症分别建档。登记上网、实际入组、首剂、读出、申请递交、受理和 FDA 决定分别记录。临床阶段色带只随已披露的进展更新。</p></div></div></section>
+
+
+
+
+
+
+
+<footer id="credit"></footer>
+</main>
+<script id="payload" type="application/json">@@DATA@@</script><script>
+
+
+const $=x=>document.getElementById(x),db=JSON.parse($('payload').textContent),events=db.events,pg=db.programs,trial=db.trials;
+const w=db.window,start=w.ipo,end=w.end,ms=x=>Date.parse(x+'T00:00Z')/86400000,dates=db.dates,date=x=>new Date(x*86400000).toISOString().slice(0,10);
+const h=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const grp={A:'① 研发审批',Q:'① 申报及会期',B:'② 再融资',C:'③ BD',D:'④ 并购',E:'⑥ 业绩发布'},cols={A:'#0c796e',Q:'#407088',B:'#285dbc',C:'#a35611',D:'#7c489d',E:'#174963'},badge=k=>'<span class="tag" style="--c:'+cols[k]+'">'+grp[k]+'</span>';
+const byid=Object.fromEntries(pg.map(p=>[p.id,p])),label=Object.fromEntries(pg.map(p=>[p.id,p.short]));
+const norm=e=>e.announcement&&(e.group==='A'&&e.project&&e.phase&&!e.code.startsWith('CT_')),mil=events.filter(norm),last=(id,d)=>mil.filter(e=>e.project===id&&e.announcement<=d).at(-1),tag=(t,c)=>'<span class="tag" style="--c:'+c+'">'+h(t)+'</span>';
+const asDays=[...new Set(events.map(e=>e.announcement).filter(d=>d>=start&&d<=end))].sort();
+let day=end,chosen='',exportData=[],xd=db.ticker;$('slider').max=ms(end)-ms(start);
+$('key').innerHTML=Object.keys(grp).map(badge).join('');
+$('dates').innerHTML=dates.map(([d,k])=>'<button data-date="'+d+'"><span>'+h(k)+'</span><b>'+d+'</b></button>').join('');
+$('program').innerHTML='<option value="">全部管线</option>'+pg.map(p=>'<option value="'+p.id+'">'+p.id+' · '+h(label[p.id])+'</option>').join('');
+const tabs={'':'全部事件',...grp,T:trial.length+' 项试验',F:'融资对账'};
+$('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>'<button data-tab="'+k+'">'+v+'</button>').join('');
+const financing=events.filter(e=>e.group==='B'&&e.kind!=='IPO'&&(e.netM!=null||e.periodAmount!=null)),cashBD=events.filter(e=>e.group==='C'&&e.code==='CASH'&&e.periodAmount!=null),sumM=arr=>arr.reduce((s,r)=>s+(r.netM??r.periodAmount??0),0);
+const funds=k=>financing.filter(r=>r.kind===k),sumStr=a=>a.length?amount(sumM(a)):'—';
+const amount=n=>n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const approvals=events.filter(e=>e.group==='A'&&e.code==='APPROVAL'&&e.actual>=start&&e.actual<=end),approvalN=new Set(approvals.map(e=>e.approvalId||((byid[e.project]?.application||e.project||e.id)+' '+e.actual))).size;
+const exchange=db.exchange||'美股',via=db.listingType,ref=name=>db[name]||'';
+document.title=db.ticker+' · Biotech Stock Review 1.0';
+$('brand').textContent='Biotech Stock Review 1.0　/　'+db.ticker+'　/　'+exchange;
+$('title').textContent=db.company+'　'+via+' 至'+(w.delist?'退市':'观察截止日');
+$('summary').textContent=[start+' — '+end,db.cik?'CIK '+db.cik:'',db.daily.series.length.toLocaleString('en-US')+' 个交易日',pg.length+' 条管线路径',db.earnings.length+' 次财报'].filter(Boolean).join('　·　');
+for(const id of ['when','focusWhen']){$(id).min=start;$(id).max=end}
+$('dates').style.gridTemplateColumns='repeat(auto-fit,minmax(135px,1fr))';
+$('estimatePolicy').textContent=db.estimatePolicy||'参考预期来源见各季链接，预期缺失时不以零替代。';
+$('dailyPolicy').textContent=[db.daily.source,db.daily.note,'按美东日期列示，美元 / 股，量为股。非交易日不补价格。每日涨跌幅相对上一交易日收盘价计算。'].filter(Boolean).join('　');
+$('credit').textContent=db.ticker+'　/　Biotech Stock Review 1.0　·　'+start+' — '+end;
+$('reviewMemo').textContent=db.memo||'数据来自本次导入记录。缺少公告日的事件不进入公告轨道。';
+$('fundingPolicy').textContent=db.fundingNote||'净融资计入已核净额及独立报告的 ATM 期间金额。BD 仅合计 CASH 实收行。潜在里程碑不计作现金。';
+$('boundaries').textContent=[[start,via+' 首日'],[w.maAnnouncement,'收购公告'],[w.lastTrade,'最后交易'],[w.close,'交割'],[w.delist,'摘牌 '+(w.delistBasis||'')],[w.delist?'':end,'观察截止']].filter(x=>x[0]).map(x=>x.join(' ')).join('　');
+$('counts').innerHTML=[['原始 NDA / BLA 批准',approvalN+' 次','按申请及日期核对'],['上市后净融资',sumStr(financing),'不含首次发行'],['增发 / PIPE',sumStr(funds('FO'))+' / '+sumStr(funds('PIPE')),'按交割净额'],['ATM 净额',sumStr(funds('ATM')),'期间独立披露'],['BD 实收',sumStr(cashBD),'仅计确认到账'],['公告至交割',w.maAnnouncement&&w.close?(ms(w.close)-ms(w.maAnnouncement))+' 天':'—','按自然日计算']].map(([n,x,t])=>'<div><span>'+n+'</span><b>'+x+'</b><span>'+t+'</span></div>').join('');
+$('limits').textContent='共 '+events.length+' 条分项记录，含 '+events.filter(e=>e.actual&&e.announcement).length+' 条双日期精确到日的记录，'+events.filter(e=>!e.actual).length+' 条发生日只知区间或最迟时间，'+events.filter(e=>!e.announcement).length+' 条首次公开日待核。公告日采用可查的公开依据，原始文件首次发布时间、注册版本和公司公告可能不同。季度财报单列，同一事项不重复计数。共用研究可关联多个适应症，行数不代表独立试验数。';
+const tb=(heads,body,cls='')=>'<table class="'+cls+'"><thead><tr>'+heads.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const proj=id=>'<button class="link" data-p="'+id+'">'+id+'　'+h(byid[id].drug)+'</button>',phaseColor=t=>!t?'#778791':/暂停|终止|评估|待核/.test(t)?'#78838e':/商业化|已获批/.test(t)?'#064560':/审评|申报|准备/.test(t)?'#497893':/III 期/.test(t)?'#0c786d':/II 期|Ib|读出/.test(t)?'#2a8490':'#597886';
+const snapshots=[[start,'首日'],[w.maAnnouncement,'并购公告'],[w.close,'交割'],[end,w.delist?'摘牌':'截至日']].filter(r=>r[0]);
+$('matrix').innerHTML=tb(['路径与资产','适应症',...snapshots.map(r=>r[1]),'最后可查的非登记公告'],pg.map(p=>{let tail=last(p.id,end);return [proj(p.id)+'<span class="sub">'+h(p.modality)+'</span>',h(p.indication),...snapshots.map(([d])=>{let e=last(p.id,d);return e?tag(e.phase,phaseColor(e.phase)):'<span class="dim">未见披露</span>'}),tail?tail.announcement+' · '+h(tail.label):'未见披露']}),'compact');
+function chart(){
+market();
+let rows=pg.filter(p=>last(p.id,day)),H=rows.length*32+202,x=X,s='';
+const rect=(a,b,w,f,c)=>'<rect x="'+a+'" y="'+b+'" width="'+Math.max(0,w)+'" height="'+f+'" rx="2" fill="'+c+'"/>',txt=(a,b,t,c='#527689',f=12,anch='start',w=450)=>'<text x="'+a+'" y="'+b+'" fill="'+c+'" font-size="'+f+'" text-anchor="'+anch+'" font-weight="'+w+'">'+h(t)+'</text>',dot=(a,b,c,e,r)=>'<circle data-mark="'+e.announcement+'" cx="'+a+'" cy="'+b+'" r="'+r+'" fill="'+c+'"><title>'+h(e.announcement+' · '+e.label)+'</title></circle>';
+if(day<hi)s+=rect(x(day),29,1311-x(day),H-49,'#f2f5f6');
+for(let [d,tickLabel] of ticks()){
+ s+=rect(x(d),31,1,H-57,'#dce6eb')+txt(x(d),19,tickLabel,'#536e80',12,'middle')}
+s+=txt(1,19,'路径 / 最近公开阶段','#536e80',12);
+for(let [i,p] of rows.entries()){
+ let y=51+i*32,id=p.id,ev=mil.filter(t=>t.project===id&&t.announcement<=day),cuts=ev.filter((t,j)=>!j||t.phase!==ev[j-1].phase);
+ s+='<g data-p="'+id+'" style="cursor:pointer"><title>'+h(p.drug+' · '+p.indication)+'</title>'+txt(1,y+3,id,'#087065',12,'start',650)+txt(33,y+3,Array.from(label[id]).reduce((s,t)=>s.length<23?s+t:s,""),'#183e52',12.6,'start',600)+'</g>';
+ s+=rect(199,y+1,1112,.7,'#dfebef');
+ cuts.forEach((t,j)=>{let a=x(t.announcement),b=x(cuts[j+1]?.announcement||day),ph=t.phase,c=phaseColor(ph);if(b>a){s+=rect(a,y-10,b-a-.65,18,c);if(b-a>ph.length*12+8)s+=txt((a+b)/2,y+3,ph,'#fff',11.5,'middle',560)}});
+ for(let t of ev.filter(t=>inside(t.announcement))){
+ let a=x(t.announcement);s+=dot(a,y+11,cols.A,t,2.6);
+ if(t.code==='APPROVAL')s+='<path d="M'+a+' '+(y-10)+'l8 9 -8 9 -8 -9Z" fill="#ffd16e"><title>'+t.announcement+' · FDA 批准</title></path>'}
+}
+for(let [i,k] of ['Q','B','C','D'].entries()){
+ let y=63+rows.length*32+34*i;s+=rect(199,y,1112,1,'#d7e3e7')+txt(1,y+4,grp[k],cols[k],13,'start',620);
+ let ev=events.filter(t=>t.group===k&&inside(t.announcement)&&(k!=='Q'||t.code==='FILING')&&(k!=='C'||!['REV','GRANT'].includes(t.code))&&(k!=='B'||t.deal!=='IPO'));
+ for(let r of ev){let a=x(r.announcement);s+=dot(a,y,cols[k],r,k==='Q'?3.1:3.85);
+ let v=r.code==='CLOSE'?r.deal.replace('P0','私'):r.code==='LICENSE'?r.deal:r.code==='MA_ANN'?'并购公告':'';
+ if(v)s+=txt(Math.min(1290,a)+(v==='私1'?-6:0),y-8,v,cols[k],10.8,'middle',600)}
+}
+if(inside(focusDay))s+='<path d="M'+x(focusDay)+' 28V'+(H-25)+'" stroke="#153d55" stroke-dasharray="3 4"/>';
+$('chart').innerHTML='<svg role="img" aria-label="按公告日期绘制的 '+db.ticker+' 管线及四类事件" viewBox="0 0 1348 '+H+'">'+s+'</svg>';
+$('as').textContent='截至 '+day+'　·　'+rows.length+' 条已披露路径　·　'+(w.delist&&day>=w.delist?(/推算/.test(w.delistBasis||'')?'摘牌生效（推算）':'摘牌'):w.close&&day>=w.close?'已交割':w.maAnnouncement&&day>=w.maAnnouncement?'并购已公告':'上市观察期');
+}
+const aurl=(u,t)=>u?'<a target="_blank" rel="noopener" href="'+h(u)+'">'+h(t||(/clinicaltrials\.gov/.test(u)?u.split('/').pop():u.includes('sec.gov')?'SEC 原文':u.includes('fda.gov')?'FDA 文件':u.includes('nasdaq')?'Nasdaq':'出处'))+' ↗</a>':'';
+const source=e=>'<div class="refs">'+aurl(e.source)+aurl(e.source2,'补证')+'</div>';
+function dtcell(d,t){return d?(d>=start&&d<=end?'<button data-jump="'+d+'" class="jumper" title="查看附近行情">'+d+'</button>':'<span class="w">'+d+'</span>'):'<span class="warn">'+h(t||'待核')+'</span>'}
+function ledger(){
+ let id=$('program').value,md=$('mode').value,kw=$('query').value.trim().toLowerCase(),keep=$('keep').checked,pre=$('pre').checked;
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===chosen));$('filters').classList.toggle('hide',chosen==='F'||chosen==='T');let heads,body,rs,ex,tip;
+ if(chosen==='T'){
+ tip='试验事实表覆盖全程，日期据注册记录回溯。晚于观察终点的日期及预计值留空。首次上网与结果首次上网各有日期，均不替代实际入组或数据发布日。';
+ heads=['路径','研究','登记编号','首版上网','研究开始','主要完成','研究结束','结果上网','窗口内可查末版¹','说明'];ex=trial.map(r=>[...r,'https://clinicaltrials.gov/study/'+r[2]]);body=trial.map(r=>r.map((v,j)=>j===0?'<button class="link" data-p="'+v+'">'+v+'</button>':j===2?aurl('https://clinicaltrials.gov/study/'+v,v):j>2&&j<9?dtcell(v,'—'):'<span class="'+(j===9?'nt':'')+'">'+h(v)+'</span>'));tip+=' ¹ 仅在登记页当前版本的更新时间不晚于观察截止日时显示。';
+ }else if(chosen==='F'){
+ tip='已核上市后净融资 '+sumStr(financing)+'，单位为百万美元。首次发行不计入后续融资。';
+ heads=['交易','事实 / 期间','已核公告','事项','净额','说明','证据'];rs=financing.slice().sort((a,b)=>(a.actual||a.announcement).localeCompare(b.actual||b.announcement));body=rs.map(r=>[h(r.deal),dtcell(r.actual,r.actualText),r.announcement,h(r.label),'<b>'+amount(r.netM??r.periodAmount)+'</b>',h(r.note),source(r)]);ex=rs.map(r=>[r.deal,r.actual||r.actualText,r.announcement,r.label,r.netM??r.periodAmount,r.note,r.source,r.source2]);
+ }else{
+ let rel=e=>{if(!id||e.group==='A')return '';let m=last(id,e.announcement);return m?'距 '+m.label+' '+(ms(e.announcement)-ms(m.announcement))+' 天':'当时未见管线披露'};let flag=md==='market',key=e=>flag?e.announcement:e.actual||e.announcement;
+ rs=events.filter(e=>(!chosen||chosen===e.group)&&(!id||id===e.project||keep&&(!e.project||(e.alsoProjects||[]).includes(id)))&&(!kw||[e.label,e.note,e.project,e.stage,e.deal,e.code,e.source,byid[e.project]?.drug,byid[e.project]?.indication].join(' ').toLowerCase().includes(kw))&&(pre||key(e)>=start)&&key(e)&&key(e)<=day&&(!flag||e.announcement)&&(!(md==='gap')||!e.announcement)&&(!(md==='interval')||!e.actual)).sort((a,b)=>key(a).localeCompare(key(b))||a.id.localeCompare(b.id));
+ tip=(flag?'只列截至观察日有可查公开日的事件。公告日按可查材料定位，未核实为全网首发的日期可能更早。':md==='gap'?'仅列有发生日、未核实首次公开日期的事实。请勿用于当时已知信息的筛选。':md==='interval'?'保留原有日期精度。季报确认的金额和事件不按季度末虚构交易日。':'按实际日期回溯至观察日，含后来才披露的事实。发生日只知区间时按公告日排序。')+' 上方管线色带按披露日绘制。金额单位为百万美元。'+(id?' 公司事项按所选管线最近公开里程碑标注间隔。':'');
+ heads=['编号 / 类别','项目 / 阶段','发生日','公告日','日期依据','事项','目标日','金额 / 备注','依据'];
+ body=rs.map(e=>[badge(e.group)+'<span class="sub">'+e.id+'</span>',h((e.project||e.deal||'公司')+' · '+e.stage)+(e.round?'<br>R'+h(e.round):''),dtcell(e.actual,e.actualText),dtcell(e.announcement,'未核实')+(e.timeET?'<span class="sub">'+aurl(e.timeSource,e.timeET+' ET')+'</span>':''),h(e.basis),'<b>'+h(e.label)+'</b>',dtcell(e.target,'—'),'<div class="nt">'+(e.netM||e.periodAmount?'<b class="em">'+(e.group==='B'?'净额 ':'实收 ')+amount(e.netM||e.periodAmount)+'</b>　':'')+h(e.note)+(rel(e)?'<span class="sub">'+h(rel(e))+'</span>':'')+'</div>',source(e)]);
+ ex=rs.map(e=>[e.id+' '+grp[e.group],(e.project||e.deal||'公司')+' '+e.stage,e.actual||e.actualText,e.announcement,e.basis,e.label,e.target,e.note,e.source,e.source2,e.netM||e.periodAmount||'',e.deal,e.code,e.round||'',e.phase,e.actual&&e.announcement?ms(e.announcement)-ms(e.actual):'',e.actual?ms(e.actual)-ms(start)+1:'',e.announcement?ms(e.announcement)-ms(start)+1:'',rel(e)])
+ }
+ $('info').textContent=tip;$('cnt').textContent=body.length+' 条';$('grid').innerHTML=body.length?tb(heads,body,chosen==='F'||chosen==='T'?'':'ledger'):'<p class="tip">所选条件下没有记录。</p>';$('grid').scrollTop=0;
+ exportData=[[...heads,...(chosen==='T'?['来源']:chosen==='F'?['补证']:['补证','融资净额或现金首付（百万美元）','交易 ID','事件代码','轮次','披露阶段','公告减发生天数','发生相对日','公告相对日','与所选管线的公告间隔'])],...ex];xd=db.ticker+'_'+(chosen||'全部')+'_'+(chosen==='T'||chosen==='F'?'全程':day);
+}
+function set(d,market=true){if(!d)return;if(market&&d===day){focusDay=d;setWindow()}day=d<start?start:d>end?end:d;$('when').value=day;$('slider').value=ms(day)-ms(start);$('di').textContent='Day '+(ms(day)-ms(start)+1);document.querySelectorAll('[data-date]').forEach(b=>b.classList.toggle('sel',b.dataset.date===day));if(market){$('mode').value='market';if(['F','T'].includes(chosen))chosen=''}chart();ledger()}
+document.addEventListener('click',e=>{let v=e.target.closest('[data-date],[data-p],[data-tab]');if(!v)return;if(v.hasAttribute('data-p')){let id=v.dataset.p;chosen='A';$('program').value=id;$('query').value='';$('keep').checked=false;if(!last(id,day)){$('mode').value='research';set(end,false)}else if(day===end)$('mode').value='research';;ledger();$('ledger').scrollIntoView()}else if(v.hasAttribute('data-date')){set(v.dataset.date);if(focusDay!==v.dataset.date)pick(v.dataset.date)}else{chosen=v.dataset.tab;ledger()}});
+$('when').onchange=e=>set(e.target.value);$('slider').oninput=e=>set(date(ms(start)+Number(e.target.value)));$('back').onclick=()=>set(asDays.filter(d=>d<day).at(-1)||start);$('next').onclick=()=>set(asDays.find(d=>d>day)||end);$('all').onclick=()=>{cmpId='';span=0;lo=start;hi=end;focusDay=lastTrade;$('mode').value='research';set(end,false)};
+for(let id of ['program','mode','pre','keep','query'])$(id).oninput=ledger;
+$('reset').onclick=()=>{cmpKey='E';cmpId='';cmpPath='';$('onlySeries').checked=false;span=0;lo=start;hi=end;focusDay=lastTrade;$('basis').value='announcement';$('voltype').value='sqrt';$('newsOnly').checked=false;chosen='';$('program').value='';$('query').value='';$('keep').checked=true;$('pre').checked=true;$('mode').value='research';set(end,false)};
+$('export').onclick=()=>{let body=exportData.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',body],{type:'text/csv;charset=utf-8'}));a.download=xd+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+const bars=db.daily.series,trade=Object.fromEntries(bars.map(r=>[r[0],r])),idx=Object.fromEntries(bars.map((r,i)=>[r[0],i])),lastTrade=bars.at(-1)?.[0]||end,news={},facts={},cash=v=>v==null?'—':v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:3}),shares=v=>v==null?'—':v.toLocaleString('en-US'),pct=v=>v==null?'—':(v>0?'+':'')+v.toFixed(2)+'%',ret=d=>idx[d]>0?(trade[d][4]/bars[idx[d]-1][4]-1)*100:null;
+for(let e of events){if(e.announcement)(news[e.announcement]??=[]).push(e);if(e.actual)(facts[e.actual]??=[]).push(e)}
+const before=d=>bars.findLast(r=>r[0]<d),after=d=>bars.find(r=>r[0]>d),joinDay=d=>$('basis').value==='actual'?facts[d]||[]:news[d]||[],region=d=>w.lastTrade&&d>w.lastTrade?'交易已结束':[0,6].includes(new Date(ms(d)*86400000).getUTCDay())?'周末休市':'无日线';
+let lo=start,hi=end,focusDay=lastTrade,span=0,prevObs=end,viewRows=[],drag=null,markerMode='announcement';
+const X=d=>199+1112*Math.max(0,Math.min(1,(ms(d)-ms(lo))/Math.max(1,ms(hi)-ms(lo)))),inside=d=>d>=lo&&d<=hi&&d<=day;
+const keyDates=db.highlights;document.querySelector('.sideguide').hidden=!keyDates.length;if(!keyDates.length)document.querySelector('.sideguide').style.display='none';
+const svgText=(x,y,t,c='#4d6e7d',f=12,w=500,a='start')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+f+'" font-weight="'+w+'" text-anchor="'+a+'">'+h(t)+'</text>';
+const line=(x,y,xx,yy,c='#dfe8ed',w=1,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+xx+'" y2="'+yy+'" stroke="'+c+'" stroke-width="'+w+'" '+d+'/>';
+function ticks(){
+ let n=ms(hi)-ms(lo),out=[lo],a=ms(lo),b=ms(hi);if(!n)return [[lo,lo]];
+ for(let i=a+1;i<b;i++){let d=date(i),t=new Date(i*86400000),ok=n>1700?d.endsWith('01-01'):n>750?t.getUTCMonth()%6===0&&d.endsWith('-01'):n>400?t.getUTCMonth()%3===0&&d.endsWith('-01'):n>160?d.endsWith('-01'):n>36?t.getUTCDay()===1:n>14?!(i%3):true;if(ok&&i-ms(out.at(-1))>n*(n>1700?.051:.078)&&b-i>n*(n>1700?.051:.078))out.push(d)}
+ out.push(hi);return out.map(d=>[d,n>1700?(d===hi||d===lo?d.slice(0,7):d.slice(0,4)):n>400?d.slice(0,7):d.slice(5)])
+}
+function setWindow(d=focusDay){
+ if(!span){lo=start;hi=end;return}
+ if(ms(end)-ms(start)<=span){lo=start;hi=end;return}let a=ms(d)-Math.round(span*.48);a=Math.max(ms(start),Math.min(ms(end)-span,a));lo=date(a);hi=date(a+span)
+}
+function strip(d){
+ let b=trade[d],c=ret(d);$('quote').innerHTML=[['美东日期 · '+(b?'第 '+shares(idx[d]+1)+' 日':region(d)),d,'dateval'],['开盘 USD',cash(b?.[1])],['最高',cash(b?.[2])],['最低',cash(b?.[3])],['收盘',cash(b?.[4])],['较前收',pct(c),c>0?'positive':c<0?'negative':''],['成交量 · 股',shares(b?.[5])]].map(([l,v,k])=>'<div><span>'+l+'</span><b class="'+(k||'')+'">'+v+'</b></div>').join('')
+}
+function brief(d){
+ $('focusWhen').value=d;$('focusWhen').max=day;
+ let r=trade[d],key=$('basis').value==='actual',es=joinDay(d),p=before(d),n=after(d);
+ $('prevbar').disabled=!p;$('nextbar').disabled=!n||n[0]>day;
+ $('eventHint').innerHTML='<strong>'+d+'　'+(key?'发生':'公告')+' '+es.length+' 条</strong>　'+(es.length?es.slice(0,2).map(e=>h((e.project||e.deal||'')+' '+e.label)+(e.timeET?' '+e.timeET+' ET':'')).join('　·　')+(es.length>2?'　等':''):'无对应记录');
+ let desc=(b,k)=>b&&b[0]<=day?'<button class="jumper" data-focus="'+b[0]+'">'+k+' '+b[0]+' · $'+cash(b[4])+'</button>':'';
+ let alert=h(db.daily.alerts?.[d]||'');
+ $('read').innerHTML='<div><b>'+d+'　'+(key?'发生':'公告')+' '+es.length+'</b><div class="small">'+(r?'收盘 $'+cash(r[4])+' · '+shares(r[5])+' 股':region(d)+'，无日线')+'</div></div><div class="news">'+(alert?'<span class="warn">'+alert+'</span>':'')+(es.map(e=>'<div>'+badge(e.group)+h([e.project||e.deal,e.label].filter(Boolean).join(' · '))+' <span class="small">'+e.id+'　发生 '+h(e.actual||e.actualText||'不详')+'　公告 '+(e.announcement||'待核')+' '+(e.timeET?aurl(e.timeSource,e.timeET+' ET'):'')+'　'+aurl(e.source)+'</span></div>').join('')||'<span class="small">该日无对应'+(key?'发生日':'公告日')+'记录。</span>')+'<div class="fl">'+desc(p,'前一交易日')+desc(n,'下一交易日')+'</div></div>';
+}
+function market(){
+ if(prevObs!==day){focusDay=day===end?lastTrade:day;prevObs=day;setWindow()}
+ if(focusDay>day)focusDay=day;
+ prepareCompare();
+ viewRows=bars.filter(b=>inside(b[0]));let r=viewRows,N=r.length,n=ms(hi)-ms(lo),candle=n<=184,raw=$('voltype').value==='lin',key=$('basis').value==='actual',s='',a=199,z=1311;
+ document.querySelectorAll('[data-span]').forEach(b=>b.classList.toggle('on',Number(b.dataset.span)===span));
+ $('win').textContent=lo+' 至 '+hi+'　·　可见 '+shares(N)+' 个交易日';$('dumpday').disabled=!N;
+ let bottom=224,top=37,base=306,vh=62,up='#07836f',down='#c75e3a',ink='#164966',dark='#12364b';
+ let low=N?Math.min(...r.map(v=>v[3])):0,high=N?Math.max(...r.map(v=>v[2])):1,step=(high-low||.8)/4,unit=10**Math.floor(Math.log10(step)),step2=([1,1.5,2,2.5,3,4,5,6,8,10].find(v=>v*unit>=step)||10)*unit;
+ low=Math.max(0,Math.floor((low-step*.08)/step2)*step2);high=Math.ceil((high+step*.08)/step2)*step2;
+ let Y=v=>top+(bottom-top)*(high-v)/(high-low),maxV=Math.max(1,...r.map(v=>v[5])),V=v=>base-vh*(raw?v/maxV:Math.sqrt(v/maxV));
+ let lab=svgText,bw=Math.max(.8,Math.min(17,1112/Math.max(1,n)*.7)),highlight=X(focusDay);
+ s+='<defs><clipPath id="pad"><rect x="198" y="25" width="1115" height="286"/></clipPath><linearGradient id="ae" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a93a9" stop-opacity=".25"/><stop offset="100%" stop-color="#3a93a9" stop-opacity=".025"/></linearGradient></defs>';
+ if(day<hi)s+='<rect x="'+X(day)+'" y="26" width="'+(z-X(day))+'" height="'+(cmpHeight-34)+'" fill="#f2f5f6"/>';
+ for(let [d,l] of ticks())s+=line(X(d),25,X(d),cmpHeight-8,'#e4eaee')+lab(X(d),17,l,'#567586',12,550,'middle');
+ s+=lab(1,17,db.ticker+'   /   '+exchange.split(' ')[0],'#45697c',12,650)+lab(1,55,candle?'每日 K 线':'每日收盘价',dark,15,700)+lab(1,75,candle?'影线为最高与最低':'浅蓝线为每日高低',undefined,12)+lab(1,95,'美元 / 股',undefined,12);
+ if(N){
+ for(let v=low;v<=high+step2*.01;v+=step2)s+=line(a,Y(v),z,Y(v),'#e0e9ed')+lab(a-10,Y(v),Number(v.toFixed(step2<.01?3:2)),'#597888',11.8,500,'end');
+ let maxrow=r.reduce((m,v)=>v[2]>m[2]?v:m),minrow=r.reduce((m,v)=>v[3]<m[3]?v:m);
+ s+=lab(1,128,'区间高点  $'+cash(maxrow[2]),ink,12,600)+lab(1,145,maxrow[0])+lab(1,174,'区间低点  $'+cash(minrow[3]),ink,12,600)+lab(1,191,minrow[0]);
+ s+='<g clip-path="url(#pad)">';
+ let lineD='',wicks='',vol=['',''],ps=v=>v.toFixed(2);
+ r.forEach(([d,o,h,l,c,v],i)=>{
+ let x=X(d),y=Y(c),buy=c>=o,co=buy?up:down;lineD+=(i?' L':'M')+ps(x)+' '+ps(y);
+ if(candle)s+=line(x,Y(h),x,Y(l),co,1.25)+'<rect x="'+(x-bw/2)+'" y="'+Math.min(Y(o),y)+'" height="'+Math.max(1.3,Math.abs(Y(o)-y))+'" width="'+bw+'" fill="'+co+'"/>';
+ else wicks+='M'+ps(x)+' '+ps(Y(h))+'V'+ps(Y(l));
+ vol[+buy]+='M'+ps(x)+' '+base+'V'+ps(V(v))
+ });
+ if(!candle)s+='<path d="'+lineD+'L'+X(r.at(-1)[0])+' '+bottom+'H'+X(r[0][0])+'Z" fill="url(#ae)"/><path d="'+wicks+'" fill="none" stroke="#82b7cb" stroke-width="1.35"/><path d="'+lineD+'" fill="none" stroke="#145677" stroke-width="1.65" stroke-linejoin="round"/>';
+ vol.forEach((p,i)=>{if(p)s+='<path d="'+p+'" fill="none" stroke="'+(i?up:down)+'" stroke-opacity=".79" stroke-width="'+bw+'"/>'});
+ s+='</g>';
+ let vPeak=r.find(v=>v[5]===maxV);
+ s+=lab(1,251,'成交量  /  股',dark,13.6,700)+lab(1,270,'峰值 '+shares(maxV),ink,12,600)+lab(1,287,vPeak[0])+lab(a-10,248,raw?'线性':'√ 量',undefined,11,500,'end')+line(a,base,z,base,'#bed2db');
+ s+=lab(1,306,'● 收 ≥ 开',up,11.5,600)+lab(68,306,'● 收 < 开',down,11.5,600);
+ }else s+=lab(750,140,w.lastTrade&&lo>w.lastTrade?'该时段已结束交易，保留事件记录。':'此区间无可见日线。',ink,16,600,'middle');
+ if(day<hi&&z-X(day)>135)s+=lab((X(day)+z)/2,58,'观察日之后已隐藏','#7892a2',12,600,'middle');
+ let guide='';
+ for(let [d,t,desc,k] of keyDates.filter(([d,t,m,k])=>inside(d)&&!$('onlySeries').checked&&(cmpKey==='E'||cmpKey===k))){
+ let x=X(d),co=cols[k],right=x>1145;
+ guide+=line(x,30,x,306,co,1.1,'stroke-dasharray="3 4" opacity=".72"')+lab(x+(right?-6:6),33,t,co,12,700,right?'end':'start');
+ }
+ s+=guide;
+ if(N)s+=priceOverlay(Y,top,bottom);
+ s+=seriesTracks();
+ if(inside(focusDay)){
+ s+=line(highlight,26,highlight,cmpHeight-8,'#264e60',1.1,'stroke-dasharray="4 3" opacity=".75"');
+ if(trade[focusDay]&&!cmpByDay.has(focusDay))s+='<circle cx="'+highlight+'" cy="'+Y(trade[focusDay][4])+'" r="4" stroke="#fff" stroke-width="1.5" fill="#103c55"/>'
+ }
+ $('plot').innerHTML='<svg role="img" aria-label="'+db.ticker+' 每日价格、成交量与'+compareKinds[cmpKey]+'" viewBox="0 0 1348 '+cmpHeight+'">'+s+'</svg>';
+ strip(focusDay);brief(focusDay);
+ $('examples').innerHTML=keyDates.map(([d,t,m,k])=>{let r=after(d);return '<button data-example="'+d+'" style="--col:'+cols[k]+'" '+(r[0]>day?'disabled':'')+'>'+(r[0]<=day?'<strong class="'+(ret(r[0])>0?'pos':ret(r[0])<0?'neg':'')+'" >'+pct(ret(r[0]))+'</strong><b>'+h(t)+'</b><span>'+d+'　'+h(m)+'</span><span class="small">'+r[0]+' 收盘 $'+cash(r[4])+'　'+shares(r[5])+' 股</span>':'观察日后隐藏')+'</button>'}).join('');
+ tableDays();renderEarnings()
+}
+function pick(d,zoom=false){
+ if(!d||d<start||d>day)return;focusDay=d;
+ if(zoom){span=61;setWindow()}else if(!inside(d))setWindow();
+ chart();clearHint()
+}
+function tableDays(){
+ let data=$('newsOnly').checked?viewRows.filter(b=>joinDay(b[0]).length):viewRows;
+ $('marketcount').textContent=shares(data.length)+' 个交易日';
+ let rows=data.map(([d,o,hi,lo,c,v])=>['<button class="jumper" data-focus="'+d+'">'+d+'</button>',cash(o),cash(hi),cash(lo),cash(c),'<span class="'+(ret(d)>0?'pos':ret(d)<0?'neg':'')+'">'+pct(ret(d))+'</span>',shares(v),joinDay(d).map(e=>'<span class="sub">'+h(e.id+' '+e.label)+'</span>').join('')||'—']);
+ $('marktables').innerHTML=$('logOpen').open?tb(['交易日 ET','开盘','最高','最低','收盘','日涨跌幅','成交量（股）',$('basis').value==='actual'?'当日发生（回溯）':'同日公告'],rows):''
+}
+function hit(e){
+ let box=$('plot').getBoundingClientRect(),u=(e.clientX-box.left)*1348/box.width;
+ if(u<193||u>1318)return;
+ let mark=e.target.closest('[data-mark]')?.dataset.mark,dt=ms(lo)+Math.max(0,Math.min(1,(u-199)/1112))*(ms(hi)-ms(lo));
+ if(mark)return mark;
+ let d=date(Math.round(dt));if(d>day)return;
+ if(e.clientY<=box.top+box.width*315/1348&&d<=lastTrade&&viewRows.length&&ms(hi)-ms(lo)>184){
+ let j=0,l=viewRows.length-1;while(j<l){let m=(j+l)>>1;if(ms(viewRows[m][0])<dt)j=m+1;else l=m}
+ if(j>0&&dt-ms(viewRows[j-1][0])<ms(viewRows[j][0])-dt)j--;return viewRows[j][0]
+ }return d
+}
+function clearHint(){$('tipbox').hidden=true;$('cross').style.display='none';$('dr').style.display='none';strip(focusDay)}
+function hover(e){
+ let d=hit(e);if(!d){clearHint();return}
+ let g=$('tipbox'),r=trade[d],ev=joinDay(d).filter(e=>e.group!==cmpKey&&!$('onlySeries').checked),bd=$('plot').getBoundingClientRect(),z=(X(d)/1348)*bd.width;
+ if(drag&&Math.abs(e.clientX-drag.x)>5){let w=$('dr');w.style.display='block';w.style.left=Math.min(drag.x-bd.left,z)+'px';w.style.width=Math.abs(drag.x-bd.left-z)+'px';drag.moved=true;drag.end=d;g.hidden=true;return}
+ $('cross').style.display='block';$('cross').style.left=z+'px';strip(d);
+ g.innerHTML='<b>'+d+'　'+(r?'$'+cash(r[4])+'　'+pct(ret(d)):region(d))+'</b>'+(r?'<p>开 '+cash(r[1])+'　高 '+cash(r[2])+'　低 '+cash(r[3])+'<br>成交量 '+shares(r[5])+' 股</p>':'')+(cmpKey==='E'?ehover(d):compareHover(d))+(ev.length?'<hr><b>'+($('basis').value==='actual'?'当日发生':'当日公告')+' · '+ev.length+'</b>'+ev.slice(0,4).map(x=>'<p>'+h((x.project||x.deal||'')+' '+x.label)+'</p>').join('')+(ev.length>4?'点击查看全部':''):'');
+ g.hidden=false;g.style.left=Math.max(4,e.clientX+g.offsetWidth+24>innerWidth?e.clientX-g.offsetWidth-15:e.clientX+15)+'px';g.style.top=Math.max(4,Math.min(innerHeight-g.offsetHeight-8,e.clientY+15))+'px'
+}
+$('tape').onpointermove=hover;$('tape').onpointerleave=clearHint;
+$('plot').onpointerdown=e=>{let d=hit(e);if(!d||e.button!==0)return;drag={x:e.clientX,d,series:e.target.closest('[data-series]')?.dataset.series,mark:e.target.closest('[data-mark]')?.dataset.mark};if(e.pointerType==='mouse')$('plot').setPointerCapture(e.pointerId)};
+$('plot').onpointerup=e=>{if(!drag)return;let t=drag;drag=null;clearHint();if(t.mark&&t.series&&!t.moved){markSelect(t.series,t.mark);return}if(t.moved&&t.end&&Math.abs(ms(t.d)-ms(t.end))>=4){[lo,hi]=[t.d,t.end].sort();span=ms(hi)-ms(lo);focusDay=hi;chart()}else pick(t.mark||t.d)};
+$('plot').onpointercancel=()=>{drag=null;clearHint()};
+$('chart').onclick=e=>{if(e.target.closest('[data-p]'))return;let d=hit(e);if(d)pick(d)};
+$('voltype').onchange=market;
+$('focusWhen').onchange=e=>{let v=e.target.value;if(v>=start&&v<=day)pick(v);else e.target.value=focusDay};
+$('prevbar').onclick=()=>pick(before(focusDay)?.[0]);$('nextbar').onclick=()=>pick(after(focusDay)?.[0]);$('snap').onclick=()=>set(focusDay);
+$('newsOnly').onchange=tableDays;$('logOpen').ontoggle=tableDays;
+document.addEventListener('click',e=>{
+ let b=e.target.closest('[data-span],[data-focus],[data-example],[data-jump]');if(!b)return;
+ let a=b.dataset;if(a.span!==undefined){span=+a.span;setWindow();chart();return}
+ if(a.jump){if(a.jump>day)set(end,false);pick(a.jump,true)}
+ else pick(a.focus||a.example,!!a.example);
+ if(!b.closest('#read'))$('quote').scrollIntoView({block:'start'})
+});
+$('dumpday').onclick=()=>{
+ let rows=[['美东日期','开盘_USD','最高_USD','最低_USD','收盘_USD','成交量_股','日涨跌幅_pct','公告日对应ID','发生日对应ID_回溯','财季','EPS结果','EPS预期','EPS实际','营收结果','营收预期_百万美元','营收实际_百万美元'],...viewRows.map(r=>[...r,ret(r[0])?.toFixed(5)??'',(news[r[0]]||[]).map(e=>e.id).join('|'),(facts[r[0]]||[]).map(e=>e.id).join('|'),...['quarter','epsMark','epsEst','eps','revMark','revEst','rev'].map(k=>ern[r[0]]?.[k]??(ern[r[0]]&&k==='revMark'?'NA':''))])];
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=db.ticker+'_OHLCV_'+viewRows[0][0]+'_'+viewRows.at(-1)[0]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+
+
+const er=db.earnings,ern=Object.fromEntries(er.map(v=>[v.release,v])),digits=(v,n=2)=>v==null?'—':v.toFixed(n),signed=(v,n)=>v==null?'—':(v>0?'+':'')+v.toFixed(n);
+const ef=m=>'<span class="eb eb'+({'+':'p','-':'m','*':'e'}[m]||'n')+'">'+(m||'NA')+'</span>';
+const epair=(r,k)=>{let n=k==='eps'?2:3;return ef(r[k+'Mark'])+' '+(k==='eps'?'EPS':'营收')+'　实际 '+digits(r[k],n)+' ／ 预期 '+digits(r[k+'Est'],n)+(k==='rev'?' 百万美元':' 美元')};
+const ehover=d=>{let r=ern[d];if(!r)return '';return '<hr><b>⑥ '+r.quarter+'　'+(r.releaseTime?r.session+' '+r.releaseTime+' ET':'发布时刻待核')+'</b><p>'+epair(r,'eps')+'</p><p>'+epair(r,'rev')+(r.sensitive?' †':'')+'</p><p>差额按实际减预期计算</p>'};
+function etracks(){
+ let s='',rs=er.filter(v=>inside(v.release)),t=svgText;
+ let bg={'+':'#087965','-':'#b54e32','*':'#355fa5','NA':'#e6edf1'},size=ms(hi)-ms(lo)>2600?17:19;
+ for(let [n,k] of ['eps','rev'].entries()){
+  let y=328+n*26;
+  s+=line(199,y,1311,y,'#e3eaee',.9)+t(1,y+4,n?'　 营收':'⑥ EPS 业绩','#174963',13,680);
+  let nums=['+','-','*'].map(a=>rs.filter(r=>r[k+'Mark']===a).length);
+  s+=t(97,y+4,'+ '+nums[0],bg['+'],11.7,700)+t(133,y+4,'- '+nums[1],bg['-'],11.7,700)+t(169,y+4,'* '+nums[2],bg['*'],11.7,700);
+  for(let r of rs){let d=r.release,x=X(d),m=r[k+'Mark']||'NA',na=m==='NA',v=r[k],u=r[k+'Est'],sel=d===focusDay;
+   s+='<g data-mark="'+d+'" role="button" aria-label="'+r.quarter+' '+k+' '+m+'，'+d+'"><rect x="'+(x-size/2)+'" y="'+(y-9)+'" width="'+size+'" height="18" fill="'+bg[m]+'" rx="4" stroke="'+(sel?'#102a3e':'white')+'" stroke-width="'+(sel?2:1)+'"/>'+t(x,y+(m==='*'?7:4.8),m,na?'#637989':'#fff',na?9.3:16,730,'middle');
+   if(k==='rev'&&r.sensitive)s+=t(x+9.7,y-3,'†','#8b480f',11,700);
+   if(ms(hi)-ms(lo)<=200){let right=x>1152,where=right?x-15:x+15;s+=t(where,y+4,n?digits(v,3)+' / '+digits(u,3):r.quarter+' · '+digits(v)+' / '+digits(u),'#315769',11.5,600,right?'end':'start')}
+   s+='</g>'
+  }
+ }
+ return s
+}
+let erExport=[];
+function erDetail(d){
+ let r=ern[d],box=$('focusE');box.hidden=!r;
+ if(!r)return;
+ box.innerHTML='<div class="fl"><b>'+r.quarter+'　'+d+'　'+(r.releaseTime?r.session+' '+r.releaseTime+' ET':'新闻稿时刻待核')+'</b><span>'+epair(r,'eps')+'</span><span>'+epair(r,'rev')+'</span>'+aurl(r.statement,'业绩原文')+aurl(r.secForm,r.form)+'</div><div class="small">'+h(r.summary)+' '+h(r.comment)+'</div>'
+}
+function renderEarnings(){
+ let src=er.filter(r=>r.release<=day),base=$('eframe').checked?src.filter(r=>inside(r.release)):src,k=$('metric').value,sel=$('outcome').value,year=$('eyear').value;
+ let rs=base.filter(r=>(!year||r.quarter.startsWith(year))&&(sel==='all'||(r[k+'Mark']||'NA')===sel));
+ $('etotal').textContent='截至 '+day+' · 已发布 '+src.length+' 季';$('ecount').textContent='选中 '+rs.length+' 季';$('edownload').disabled=rs.length===0;
+ $('esum').innerHTML=['eps','rev'].map((m,i)=>'<div><div class="fl spread"><strong>'+(i?'季度营收':'每股收益 EPS')+'</strong><span class="small">可比 '+rs.filter(r=>r[m+'Mark']).length+' / '+rs.length+' 季</span></div><div class="fl" style="margin-top:6px">'+['+','-','*','NA'].map(v=>'<span>'+ef(v)+'　<b>'+rs.filter(r=>(r[m+'Mark']||'NA')===v).length+'</b> 季</span>').join('')+'</div></div>').join('');
+ let hdr=['财季 / 期末','业绩发布日 ET','EPS 结果','预期','实际','差额','营收结果','预期','实际','差额','定期申报','对应交易日','预告日 / 电话会','原文 / 预期依据'];
+ let body=rs.map(r=>{
+  let t=r.release,pt=r.releaseTime,td=r.reactionDate,show=td&&td<=day;
+  let dif=(m,n)=>'<span class="'+(r[m+'Delta']>0?'pos':r[m+'Delta']<0?'neg':'')+'">'+signed(r[m+'Delta'],n)+'</span>';
+  return [r.quarter+'<span class="sub">'+r.period+'</span>','<button class="jumper" data-ezoom="'+t+'">'+t+'</button><span class="sub">'+(pt?aurl(r.timingSource,r.session+' '+pt):'时刻待核')+'</span>',ef(r.epsMark),digits(r.epsEst),'<b>'+digits(r.eps)+'</b>',dif('eps',2),ef(r.revMark)+(r.sensitive?'<b class="warn" title="备查营收预期 '+h(r.altRevEst)+'"> †</b>':''),digits(r.revEst,3),'<b>'+digits(r.rev,3)+'</b>',dif('rev',3),!r.filing?'—':r.filing<=day?aurl(r.secForm,r.form)+'<span class="sub">'+r.filing+'</span>':'待提交',show?td+'<span class="sub">'+pct(r.reactionReturn)+'</span>':'—',(r.schedule?aurl(r.scheduleSource,r.schedule):'—')+'<span class="sub">'+(r.call?aurl(r.callSource,r.call):'—')+'</span>',aurl(r.statement,'业绩稿')+' '+aurl(r.sec8k,'8-K')+' '+aurl(r.epsSource,'EPS')+'<span class="sub">'+(r.revSource?aurl(r.revSource,r.revProvider):'营收预期待核')+(r.sensitive?' '+aurl(r.altRevSource,'备查 '+digits(r.altRevEst,3)):'')+'</span>']
+ });
+ $('erows').innerHTML=rs.length?tb(hdr,body):'<p class="tip">所选条件下没有财报。可调整观察日或清除财报筛选。</p>';
+ let tr=$('erows').querySelector('[data-ezoom="'+focusDay+'"]');if(tr)tr.closest('tr').classList.add('activeE');
+ $('eno').innerHTML=db.earningsNotices.filter(([d])=>d<=day).map(([d,t,s,u])=>aurl(u,d+' '+t)+' '+h(s)).join('<br>');
+ renderCompare();
+ erExport=[['财季','报告期末','业绩发布日','时间 ET','发布时段','EPS 符号','EPS预期','EPS实际','EPS差额','营收符号','营收预期_百万美元','营收实际_百万美元','营收差额_百万美元','营收预期来源','8-K 接收 ET','表单','申报日','对应交易日','较前收涨跌幅_pct','业绩原文','EPS来源','营收来源','新闻稿时点来源','定期报告','备注','预告发布日的公告日期','预告原文','当日电话会安排','会期依据'],...rs.map(r=>[r.quarter,r.period,r.release,r.releaseTime,r.session,r.epsMark,r.epsEst,r.eps,r.epsDelta,r.revMark||'NA',r.revEst,r.rev,r.revDelta,r.revProvider,r.secTime,r.form,r.filing<=day?r.filing:'',r.reactionDate<=day?r.reactionDate:'',r.reactionDate<=day?r.reactionReturn:'',r.statement,r.epsSource,r.revSource,r.timingSource,r.filing<=day?r.secForm:'',r.comment,r.schedule,r.scheduleSource,r.call,r.callSource])];
+}
+function goEarn(d){if(!d)return;cmpKey='E';cmpId='';pick(d,true);$('quote').scrollIntoView({block:'start'})}
+$('erows').onclick=e=>{let b=e.target.closest('[data-ezoom]');if(b)goEarn(b.dataset.ezoom)};
+$('eyear').innerHTML+=[...new Set(er.map(r=>r.quarter.slice(0,4)))].map(y=>'<option>'+y+'</option>').join('');
+for(let f of ['metric','outcome','eyear','eframe'])$(f).onchange=renderEarnings;
+$('eclr').onclick=()=>{$('metric').value='eps';$('outcome').value='all';$('eyear').value='';$('eframe').checked=false;renderEarnings()};
+$('edownload').onclick=()=>{let body=erExport.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',body],{type:'text/csv;charset=utf-8'}));a.download=db.ticker+'_Earnings_'+day+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+
+
+const compareKinds={E:'⑥ 季度财报',A:'① 研发审批',Q:'① 申报及会期',B:'② 再融资',C:'③ BD',D:'④ 并购'};
+let cmpKey='E',cmpId='',cmpPath='',cmpRows=[],cmpIndex=-1,cmpByDay=new Map(),cmpVisible=[],cmpGrouped={},cmpHeight=512;
+const cmpDate=e=>e.group==='E'?e.announcement:e[$('basis').value];
+const cmpName=e=>[e.project?e.project+' '+(label[e.project]||''):e.deal,e.label].filter(Boolean).join(' · ');
+const cmpWhen=()=>cmpKey==='E'?'发布日':$('basis').value==='actual'?'发生日':'公告日';
+const cmpKeyColor=()=>cols[cmpKey];
+function prepareCompare(){
+ cmpGrouped=Object.fromEntries(Object.keys(compareKinds).map(k=>[k,[]]));
+ $('chart').hidden=$('onlySeries').checked;
+ for(let e of events){
+  let d=cmpDate(e);
+  if(!d||d<start||d>day||!cmpGrouped[e.group])continue;
+  if(cmpKey==='A'&&e.group==='A'&&cmpPath&&e.project!==cmpPath)continue;
+  cmpGrouped[e.group].push(e)
+ }
+ for(let rs of Object.values(cmpGrouped))rs.sort((a,b)=>cmpDate(a).localeCompare(cmpDate(b))||a.id.localeCompare(b.id));
+ cmpRows=cmpGrouped[cmpKey];cmpByDay=new Map();
+ for(let e of cmpRows){
+  let d=cmpDate(e);if(!cmpByDay.has(d))cmpByDay.set(d,[]);
+  cmpByDay.get(d).push(e)
+ }
+ cmpVisible=[...cmpByDay].filter(([d])=>inside(d));
+ let group=cmpByDay.get(focusDay)||[],ev=group.find(e=>e.id===cmpId)||group[0];
+ cmpId=ev?.id||'';cmpIndex=ev?cmpRows.indexOf(ev):-1;
+ cmpHeight=$('onlySeries').checked?(cmpKey==='E'?372:358):512;
+}
+function cmpTag(r){
+ if(cmpKey==='E'){let f=ern[r.announcement];return f.quarter+'　'+f.release+'　EPS '+f.epsMark+'　营收 '+(f.revMark||'NA')}
+ let d=cmpDate(r);return d+'　'+cmpName(r)+(cmpByDay.get(d).length>1?'　'+r.id:'')
+}
+function renderCompare(){
+ let isE=cmpKey==='E',ink=cmpKeyColor(),sel=cmpRows[cmpIndex],chosenDay=sel?cmpDate(sel):'',total=cmpRows.length;
+ $('series').value=cmpKey;$('cmpProject').hidden=cmpKey!=='A';$('cmpProject').value=cmpPath;
+ $('seriesNav').style.setProperty('--ink',ink);$('focusSeries').style.setProperty('--ink',ink);
+ $('earnLegend').hidden=!isE;
+ $('prevE').textContent=isE?'‹ 上季':'‹ 上一条';$('nextE').textContent=isE?'下季 ›':'下一条 ›';
+ $('prevE').disabled=cmpIndex>=0?cmpIndex===0:!cmpRows.some(e=>cmpDate(e)<focusDay);
+ $('nextE').disabled=cmpIndex>=0?cmpIndex===total-1:!cmpRows.some(e=>cmpDate(e)>focusDay);
+ let prompt=!total?'截至观察日无可定位记录':isE?'跳转财报 · '+total+' 季':'按'+cmpWhen()+'跳转 · '+total+' 条 / '+cmpByDay.size+' 天';
+ let opt='<option value="">'+prompt+'</option>',year='';
+ for(let r of cmpRows){
+  let cur=cmpDate(r).slice(0,4);
+  if(cur!==year){if(year)opt+='</optgroup>';opt+='<optgroup label="'+cur+' 年">';year=cur}
+  opt+='<option value="'+(isE?r.announcement:r.id)+'">'+h(cmpTag(r))+'</option>'
+ }
+ $('epicker').innerHTML=opt+(year?'</optgroup>':'');$('epicker').disabled=!total;
+ $('epicker').value=sel?(isE?chosenDay:sel.id):'';$('epicker').title=sel?cmpTag(sel):prompt;
+ $('seriesLink').textContent=isE?'财报明细 ↘':'事件明细 ↘';$('seriesLink').href=isE?'#earnlog':'#ledger';
+ $('focusSeries').hidden=isE;
+ if(isE){erDetail(focusDay);return}
+ $('focusE').hidden=true;
+ let title=compareKinds[cmpKey]+(cmpKey==='A'&&cmpPath?' · '+cmpPath:''),seen=cmpVisible.reduce((n,[,v])=>n+v.length,0);
+ let count='区间内 '+seen+' 条 / '+cmpVisible.length+' 天';
+ if(!sel){
+  let msg=total?(seen?'选取事件或点击图中标记，查看相邻交易日表现。':'当前区间没有该系列事件，可从列表跳转。'):'截至观察日没有可定位的'+cmpWhen()+'，可调整日期或筛选条件。';
+  $('focusSeries').innerHTML='<div class="selhead"><span class="what">'+h(title)+'</span><b>'+count+'</b><span>'+msg+'</span></div>';return
+ }
+ let cohort=cmpByDay.get(chosenDay),i=cohort.indexOf(sel),v=trade[chosenDay],p=before(chosenDay),n=after(chosenDay);
+ let around=(r,t)=>r&&r[0]<=day?'<span class="cashbox">'+t+' '+r[0]+'　$'+cash(r[4])+'　'+pct(ret(r[0]))+'</span>':'';
+ let money=sel.netM??sel.periodAmount,amt=money!=null?'　'+(sel.group==='B'?'净额 ':'金额 ')+money+' 百万美元':'';
+ let mrk=cmpWhen()+' '+chosenDay;
+ let other=cmpWhen()==='发生日'?'公告 '+(sel.announcement||'待核'):'发生 '+(sel.actual||sel.actualText||'未精确到日');
+ let match=cohort.length>1?'同日 '+(i+1)+' / '+cohort.length+' 条':'';
+ $('focusSeries').innerHTML='<div class="selhead"><span class="what">'+h(mrk+'　'+cmpName(sel))+'</span><span>'+h(match)+'</span><span>'+h(other+amt)+'</span>'+aurl(sel.source,'原文')+aurl(sel.source2,'补证')+'</div><div class="selhead subinfo"><b>'+sel.id+'　'+(cmpIndex+1)+' / '+total+'</b>'+around(p,'前一交易日')+(v?around(v,'当日'):'<span>'+region(chosenDay)+'，无当日日线</span>')+around(n,'下一交易日')+'<a href="#read">同日全部事件 ↘</a></div>';
+}
+function compareInk(rs){
+ return cmpKey!=='E'?cmpKeyColor():({'+':'#087965','-':'#b54e32','*':'#355fa5'}[ern[rs[0].announcement].epsMark])
+}
+function priceOverlay(Y,top,bottom){
+ let s='',dense=cmpVisible.length>52;
+ for(let [d,rs] of cmpVisible){
+  let ink=compareInk(rs),x=X(d),r=trade[d],active=focusDay===d,y=r?Y(r[4]):bottom-1;
+  s+='<g data-series="'+cmpKey+'" data-mark="'+d+'">';
+  if(!dense||active||!r)s+=line(x,top,x,bottom,ink,active?1.7:1,'stroke-dasharray="3 3" opacity="'+(active?.85:.21)+'"');
+  if(r)s+='<circle cx="'+x+'" cy="'+y+'" r="'+(active?5.6:dense?2.8:4.1)+'" stroke="#fff" stroke-width="'+(active?1.6:1)+'" fill="'+ink+'"/>';
+  else s+='<path d="M'+x+' '+y+'l-4 -7h8Z" fill="'+ink+'"/>';
+  s+='</g>'
+ }
+ return s
+}
+function seriesTracks(){
+ let only=$('onlySeries').checked,s='',keys=['A','Q','B','C','D'];
+ function track(k,y,active){
+  let ink=cols[k],grouped=new Map(),n=0;
+  for(let e of cmpGrouped[k]){
+   let d=cmpDate(e);if(!inside(d))continue;n++;
+   if(!grouped.has(d))grouped.set(d,[]);grouped.get(d).push(e)
+  }
+  s+='<g class="cmp-row" data-series="'+k+'">';
+  if(active)s+='<rect x="0" y="'+(y-15)+'" width="1332" height="30" rx="5" fill="'+ink+'" opacity=".055"/>';
+  s+=line(199,y,1311,y,active?ink:'#deeaee',active?1.2:1,'opacity="'+(active?.42:1)+'"')+svgText(3,y+4,compareKinds[k],ink,13,active?750:600)+svgText(187,y+4,n+' 条',ink,11.5,600,'end');
+
+  for(let [d,rs] of grouped){
+   let x=X(d),sel=d===focusDay&&active,r=active?Math.min(8,5+Math.log2(rs.length)):Math.min(5,3+Math.log2(rs.length)*.72);
+   s+='<g data-mark="'+d+'">';
+   if(sel)s+='<circle cx="'+x+'" cy="'+y+'" r="'+(r+2.2)+'" fill="white" stroke="'+ink+'"/>';
+   s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="#fff" stroke-width=".85" fill="'+ink+'" opacity="'+(active?1:.82)+'"/>';
+   if(active&&rs.length>1)s+=svgText(x,y+3.1,rs.length,'white',9,700,'middle');
+   s+='</g>';
+  }
+  s+='</g>';
+ }
+ if(cmpKey==='E'){
+  s+='<g data-series="E">'+etracks()+'</g>';
+  if(!only)keys.forEach((k,i)=>track(k,384+i*27,false))
+ }else{
+  track(cmpKey,334,true);
+  if(!only){
+   s+='<g data-series="E" transform="translate(0 37)" opacity=".75">'+etracks()+'</g>';
+   keys.filter(k=>k!==cmpKey).forEach((k,i)=>track(k,411+i*27,false))
+  }
+ }
+ return s
+}
+function compareHover(d){
+ let rows=cmpByDay.get(d);if(!rows?.length||cmpKey==='E')return '';
+ let rs=rows.slice();if(d===focusDay)rs.sort((a,b)=>(b.id===cmpId)-(a.id===cmpId));
+ return '<hr><b>'+compareKinds[cmpKey]+' · '+cmpWhen()+'　'+rows.length+' 条</b>'+rs.slice(0,3).map(r=>'<p>'+h(cmpName(r))+'</p>').join('')+(rs.length>3?'可在菜单逐条查看':'')
+}
+function chooseSeries(k){
+ cmpKey=k;cmpId='';clearHint();market();
+}
+function jumpCompare(e){
+ if(!e){renderCompare();return}
+ cmpId=e.id;
+ let d=cmpDate(e);if(!span)span=61;focusDay=d;setWindow(d);chart();clearHint();
+ if($('tape').scrollWidth>$('tape').clientWidth)$('tape').scrollLeft=X(d)*$('plot').getBoundingClientRect().width/1348-$('tape').clientWidth*.5
+}
+function stepCompare(dir){
+ let row=cmpIndex>=0?cmpRows[cmpIndex+dir]:dir>0?cmpRows.find(e=>cmpDate(e)>focusDay):cmpRows.findLast(e=>cmpDate(e)<focusDay);
+ jumpCompare(row)
+}
+function markSelect(key,d){
+ if(key!==cmpKey){cmpKey=key;cmpId='';prepareCompare()}
+ let rs=cmpByDay.get(d)||[];
+ if(rs.length){let cur=rs.findIndex(r=>r.id===cmpId);jumpCompare(rs[(cur+1)%rs.length])}
+ else pick(d)
+}
+function basisChanged(){
+ let row=cmpRows[cmpIndex];markerMode=$('basis').value;
+ if(row&&cmpKey!=='E'&&cmpDate(row)>=start&&cmpDate(row)<=day){
+  focusDay=cmpDate(row);if(!inside(focusDay))setWindow(focusDay)
+ }
+ clearHint();chart()
+}
+function bindCompare(){
+ $('cmpProject').innerHTML='<option value="">全部管线</option>'+pg.map(p=>'<option value="'+p.id+'">'+p.id+' · '+h(label[p.id])+'</option>').join('');
+ $('series').onchange=e=>chooseSeries(e.target.value);
+ $('cmpProject').onchange=e=>{cmpPath=e.target.value;chooseSeries('A')};
+ $('prevE').onclick=()=>stepCompare(-1);$('nextE').onclick=()=>stepCompare(1);
+ $('epicker').onchange=e=>jumpCompare(cmpRows.find(r=>(cmpKey==='E'?r.announcement:r.id)===e.target.value));
+ $('onlySeries').onchange=()=>{clearHint();market()};
+ $('basis').onchange=basisChanged;
+ $('seriesLink').onclick=()=>{
+  if(cmpKey==='E')return;
+  chosen=cmpKey;$('program').value=cmpKey==='A'?cmpPath:'';$('query').value='';$('pre').checked=false;
+  $('mode').value=$('basis').value==='actual'?'research':'market';ledger()
+ }
+}
+bindCompare();
+
+
+$('mkrefs').innerHTML=db.daily.references.map(([id,t,u])=>aurl(u,id+' · '+t)).join(' · ');
+set(end,false);
+</script></body></html>

@@ -1,8 +1,9 @@
 ---
 name: company-lifecycle-report
-description: "Company lifecycle report — the single-company four-category event review standard (spec 055 FR-B09). Fixes the company boundary and window (IPO first trade → last trade → close → delisting), puts the four event groups on one date frame (A pipeline/approval, Q periodic disclosure, B refinancing, C BD, D M&A), builds the four-cross-section pipeline matrix, the full calendar, the pending-verification list and the computed measures, and ships the per-company JSON, CSVs, static interactive HTML and PPTX. Also runs the CT-only variant for private companies."
+description: "Company lifecycle report — the six-dimension single-company review standard (Biotech Stock Review 1.0, spec 055 FR-B09). Fixes the company boundary and window (IPO first trade → last trade → close → delisting), puts the six dimensions on one date frame (A pipeline/approval, Q filings & call notices, B refinancing, C BD, D M&A, E quarterly earnings), adds ⑤ daily OHLCV and ⑥ quarterly actual-vs-consensus, builds the pipeline matrix, the full calendar, the pending-verification list and the computed measures, and ships the per-company JSON (the 1.0 data JSON verbatim), the 1.0 review.html, CSVs and the PPTX primary. Also runs the CT-only variant for private companies."
 sectors: [med.medicines_biotech, med.medical_devices]
 multi_ticker_semantics: single_target
+market_data_stage: early
 temporal_scope:
   default_quarters: 20
   max_quarters: 20
@@ -34,12 +35,13 @@ allowed_tools:
   - search_commercial_track
   - search_knowledge_entries
   - resolve_period
+  - get_price_history
 retrieval_scope: unstructured_document_search
 min_tool_diversity: 4
 parameter_free: false
 ---
 
-> Methodology: owner's four-category company event review standard; original paraphrase.
+> Methodology: owner's six-dimension Biotech Stock Review 1.0 standard; original paraphrase.
 
 ## Defaults
 
@@ -47,52 +49,53 @@ parameter_free: false
 |-----------|---------------|-----------|
 | subject | ticker or company_key | A listed company passes a ticker, a private one a `sponsor:<company_key>`; a name resolves via `gold.companies` |
 | observation date | report as_of (latest) | Earlier dates re-run the view with only facts disclosed by then |
-| window | IPO first trade → delisting | Both ends must be confirmed; missing end is pending verification |
-| language | English only | FR-J05 — no Chinese labels |
+| window | IPO first trade → delisting (or as_of) | Both ends confirmed; missing end is pending verification |
+| language | English only | FR-J05 — no Chinese labels in the report |
+| data JSON | 1.0 data JSON | per-company JSON verbatim; same JSON is the generator input |
 
 ## Preflight
 
-Run canonical pre-flight per `contracts/preflight.md`. Include the `X-Agentii-Trace` header on every tool call per `contracts/x-agentii-trace-header.md` — carry the `_run_id` from your first tool result and name yourself (and your parent, if you were spawned). Confirm the company identity and the report type `company_lifecycle` before authoring.
+Run canonical pre-flight per `contracts/preflight.md`. Include the `X-Agentii-Trace` header on every tool call per `contracts/x-agentii-trace-header.md` — carry the `_run_id` from your first tool result and name yourself (and your parent, if you were spawned). Confirm the company identity and report type before authoring.
 
 ## Triggers
 
 - "Build the company lifecycle review for [ticker]."
-- "Reconstruct [company]'s four-category event calendar from IPO to delisting."
+- "Reconstruct [company]'s six-dimension review from IPO to delisting."
 - "What did [ticker]'s pipeline look like at IPO and at the acquisition announcement?"
 - "Re-run the lifecycle review as of [date]."
 - "Which quarters has [ticker] not covered with a filing?"
 - "List the pending-verification items for [company]'s event data."
 - "Do the CT-only lifecycle review for the private company [name]."
-- "Export the per-company JSON / pipeline-matrix CSV / filtered-event CSV for [ticker]."
+- "Export the per-company JSON / daily CSV / earnings CSV for [ticker]."
 - "Compare the FDA decisions at the close and delisting cross-sections."
 - "How many days from IND to approval for [drug]?"
 
 ## Production Grounding
 
-- **Company boundary**: legal name, CIK, historical ticker/exchange with renames; `window` = `ipo` (first trade day) · `lastTrade` · `close` (control closing) · `delist` (delisting effective) · `delistBasis` · `source`. Record signing → first formal announcement → last trade → halt → closing → Form 25 → delisting effective; delisting ≠ deregistration; independent operation ends at control closing.
-- **Four event groups on one date frame**: A (pipeline R&D/approval, DD-stage numbering 4.1–6.12), Q (`EARNINGS` / `FILING`), B (refinancing), C (BD), D (M&A). Every event carries `id`, `group`, `project`, `stage`, `code`, `label`, `phase`, `actual` / `actualText`, `announcement` (+ `timeET`), `target`, `round`, `deal`, `netM`, `cashM`, `note`, `source`; one event = one fact; a multi-fact announcement splits into rows sharing the announcement link; a transaction shares `deal`; amounts in USD millions, unknown = null.
-- **Closed enum**: `group` and `code` come only from `contracts/company-event-codes.md` — an unknown value fails validation. `listingType` ∈ `IPO` · `de-SPAC` · `reverse_merger` · `spin_off`.
-- **Computed measures** (natural days, blank when one end missing): listing-relative day (date − first trade day + 1) · disclosure lag (announcement − actual) · stage duration (two confirmed `actual` dates) · M&A duration (close − first formal announcement).
-- **Deliverables**: company profile · pipeline matrix at four cross-sections (Day 1 · acquisition announcement · close · delisting) with each FDA decision and `not approved` / `terminated` / `insufficient public disclosure` flags · full calendar ordered by first disclosure · pending-verification list · per-company JSON (`window` / `programs` / `events`) · export set (matrix CSV, filtered-event CSV, blank template) · static interactive HTML · **PPTX primary output** via the 073 shared builder under the 072 report contract.
-- **Observation-date view**: show only facts disclosed by that date (`announcement`); earlier observation excludes later information; header shows the full boundary for orientation.
-- **Verified JSON override**: an optional filled per-company JSON — user-reviewed facts override derived rows with the same natural key (`group`, `code`, `project`, `actual`); verified-only rows are added; the report marks them; export/import round-trips.
-- **CT-only private mode**: entity key = sponsor/company name (no ticker); per-pipeline table + stage bands + approvals via `fda_approval_event.company_id`; every SEC-derived section emits `coverage_gap`; matrix uses a single as-of cross-section.
-- **Quarterly coverage check**: a fiscal quarter is covered when at least one filing (10-Q/10-K/6-K/20-F) or earnings transcript exists in `src_documents`; otherwise it is an uncovered period in the pending-verification list (never "no events").
-- **Coverage scope**: the 071 `gold.milestone_universe` (2,159 tickers) ∪ the historical acquired/delisted list; outside → explicit `coverage_gap`. One report per issuer (primary ticker); secondary tickers in the historical securities identity block.
-- **Fail closed**: required `src_documents`, `clinical_trials_history`, `fda_approval_event`, `fda_calendar_event` (+ the verified JSON) — any unavailable → fail closed; else section-level `coverage_gap`.
+- **Six dimensions**: ① R&D/approval (A) + filings & call notices (Q) · ② refinancing (B) · ③ BD (C) · ④ M&A (D) · ⑤ daily OHLCV · ⑥ quarterly earnings (E).
+- **Company boundary**: legal name, CIK, historical ticker/exchange with renames; `window` = `ipo` · `maAnnouncement` · `lastTrade` · `close` · `delist` · `delistBasis` · `asOf` · `source`. Delisting ≠ deregistration.
+- **Events**: group `A`–`E`; `code` from the 1.0 vocabulary in `contracts/company-event-codes.md` (raw `CT_*` + reference codes included). Fields per `contracts/company-lifecycle-data-json.md`; B `kind`; `periodAmount` vs `netM` exclusive; optional `alsoProjects`, `approvalId`, `originalGroup`. One event = one fact; amounts USD millions, unknown = null.
+- **Per-company JSON** = the 1.0 data JSON verbatim (`contracts/company-lifecycle-data-json.md`): `window` · `programs` · `events` · `trials` (10-column rows) · `daily` · `earnings` · `earningsNotices` · `earningsBasis` · `highlights`.
+- **Earnings rules**: EPS $0.01, revenue $M 3 dp; actual vs consensus `+` / `-` / `*` / `NA`; a smaller loss is a higher EPS; `session` from `releaseTime` (pre-market reacts same day, post-market next trading day; never borrow the SEC receipt time); `sensitive` = revenue mark flips under `altRevEst`.
+- **Observation vs actual date**: the default announcement-date view shows only facts disclosed by the observation date; the actual-date view is ex-post; a target date is never an actual date.
+- **Computed measures**: listing-relative day · disclosure lag · stage duration · M&A duration (natural days; blank when an end is missing).
+- **No buy/sell signals or investment thresholds** — the 1.0 review keeps facts and sources only.
+- **Deliverables**: editable **PPTX primary** (073 shared builder, 072 contract) · export set (pipeline-matrix CSV, filtered-event CSV, blank template, pending-verification list) · 1.0 `review.html` + data JSON · 072 manifest.
+- **CT-only private mode**: sponsor/company name key; per-pipeline table + stage bands + approvals; SEC-derived sections → `coverage_gap`.
+- **Quarterly coverage**: covered when a filing (10-Q/10-K/6-K/20-F) or earnings transcript exists in `src_documents`; else uncovered (never "no events").
+- **Coverage scope**: `gold.milestone_universe` (2,159 tickers) ∪ historical acquired/delisted list; outside → `coverage_gap`. One report per issuer.
+- **Fail closed**: required `src_documents`, `clinical_trials_history`, `fda_approval_event`, `fda_calendar_event` — any unavailable → fail closed; else section-level `coverage_gap`.
 
 ## Data Source Priority
 
 **MCP-tools-only**: all inputs via MCP tools (`allowed_tools`); no local/mount/Neon/harness reads; missing tool → `coverage_gap`.
 
-1. `search_documents` / `search_sec_filings` / `read_source_outline` / `read_source_pages` — filings, transcripts, 8-K event tags, 10-K/424B4/S-1.
-2. `search_clinical_trials` / `get_clinical_trial` + `clinical_trials_history` — pipeline and stage-band derivation.
-3. `search_fda_approvals` / `get_fda_approval` / `get_upcoming_pdufa` / `get_pdufa_decision` — FDA decisions and targets.
-4. `search_catalyst_calendar` / `search_adcom_meetings` — catalyst targets and AdCom events.
-5. `search_earnings_calendar` / `search_xbrl_facts` / `get_company_financials` — quarterly disclosures, financing, cash.
-6. `search_commercial_track` — product-level commercial observations.
-7. `search_companies` / `get_company_profile` — identity, aliases, listing.
-8. `search_knowledge_entries` — methodology grounding.
+1. `search_documents` / `search_sec_filings` / `read_source_outline` / `read_source_pages` — filings, transcripts, 8-K tags.
+2. `search_clinical_trials` / `get_clinical_trial` — pipeline and stage bands.
+3. `search_fda_approvals` / `get_fda_approval` / `get_upcoming_pdufa` / `get_pdufa_decision` / `search_catalyst_calendar` / `search_adcom_meetings` — FDA decisions, targets, catalyst and AdCom events.
+5. `search_earnings_calendar` / `list_upcoming_earnings` / `search_xbrl_facts` / `get_company_financials` — quarterly actuals; consensus estimates have no surface yet → `coverage_gap` (FR-K05 demand row).
+6. `get_price_history` — daily OHLCV (⑤); the only `market_data_stage: early` bio-pharm skill; missing → `coverage_gap` (FR-K05 demand row).
+7. `search_commercial_track` · `search_companies` / `get_company_profile` · `search_knowledge_entries` — commercial observations, identity, methodology grounding.
 
 ## Methodology
 
@@ -100,26 +103,22 @@ Run canonical pre-flight per `contracts/preflight.md`. Include the `X-Agentii-Tr
 unstructured_document_search
 
 ### Retrieval Strategy
-1. Fix the company boundary: identity block (`company`, `ticker`, `cik`, `listingType`, `exchange`) and `window`.
-2. Rebuild the pipeline (`programs`) from the S-1 and each quarter's report; derive stage bands from `clinical_trials_history` at report time.
-3. Extract events from `src_documents` (8-K `secondary_labels`, 10-K/S-1, transcripts) — classify into A/Q/B/C/D with canonical codes; split multi-fact announcements; cite every row.
-4. Compute the four measures; build the four-cross-section matrix; run the quarterly coverage check; assemble the pending-verification list.
-5. Render the artifacts: per-company JSON, CSVs, blank template, static HTML, PPTX (073 builder, 072 manifest).
-6. Close with the four-block variant-perception contract (`contracts/variant-perception.md`).
+1. Fix the boundary: identity block (`company`, `ticker`, `cik`, `listingType`, `exchange`) + `window`.
+2. Rebuild `programs` from the S-1 and each quarter's report; derive stage bands from `clinical_trials_history`; build `trials` as 10-column rows.
+3. Extract events from `src_documents` (8-K `secondary_labels`, 10-K/S-1, transcripts) into A/Q/B/C/D/E with the 1.0 codes; split multi-fact announcements; cite every row.
+4. Build `daily` (⑤ OHLCV, date-ascending) and `earnings` (⑥ actual vs consensus, marks, session, reaction); `earningsNotices`, `earningsBasis`, `highlights`.
+5. Validate via `prepare.js`; compute measures; build matrix; run coverage check; assemble pending-verification list.
+6. Render: data JSON → `generate.cjs` → `review.html`; plus PPTX (073, 072 manifest), CSVs, blank template.
+7. Close with the four-block variant-perception contract (`contracts/variant-perception.md`).
 
 ### Temporal Scope
-See frontmatter temporal_scope block. The observation date selects which facts are visible (by `announcement`); default = report as_of.
+See frontmatter temporal_scope block. The observation date selects visible facts (by `announcement`); default = report as_of.
 
 ### Tool Allowlist
 See frontmatter allowed_tools.
 
 ### Protocol
-1. Boundary + window
-2. Pipeline rebuild + stage bands
-3. Four-group event extraction + canonical codes
-4. Measures + matrix + coverage check + pending list
-5. Artifacts (JSON · CSV · HTML · PPTX)
-6. Variant-perception close
+1. Boundary + window → 2. programs + trials → 3. six-dimension events (1.0 codes) → 4. daily OHLCV + earnings → 5. measures + matrix + coverage check → 6. artifacts (data JSON · review.html · CSV · PPTX) → 7. variant-perception close
 
 ## Modes
 
@@ -134,20 +133,19 @@ See frontmatter allowed_tools.
 | `search_documents` empty for a quarter | That quarter is an uncovered period in the pending-verification list — never "no events" |
 | `clinical_trials_history` empty | Stage bands from the latest `search_clinical_trials` rows; label the coverage_gap |
 | `fda_approval_event` unavailable | Fail closed (required surface); do not invent approvals |
+| daily OHLCV / consensus estimates unavailable | `coverage_gap` on the ⑤ / ⑥ section (FR-K05 demand rows) |
 | Company outside the coverage set | Explicit `coverage_gap` naming the scope |
 
 ## Output File
 
-`{ticker}/{YYYY-MM-DD_HHMM}_company-lifecycle-report_{affix}.pptx` (primary); JSON `company_lifecycle_{ticker}.json`, CSVs, HTML alongside.
+`{ticker}/{YYYY-MM-DD_HHMM}_company-lifecycle-report_{affix}.pptx` (primary); data JSON `company_lifecycle_{ticker}.json` (the Biotech Stock Review 1.0 data JSON), the 1.0 `review.html`, CSVs, blank template alongside.
 
 ## Output Structure
 
 1. **Company boundary & window** — identity block, key dates, evidence
-2. **Pipeline matrix** — four cross-sections (Day 1 · acquisition announcement · close · delisting)
-3. **Four-category event calendar** — A/Q/B/C/D ordered by first disclosure
-4. **Pending-verification list** — missing dates, conflicts, undisclosed amounts
-5. **Computed measures** — listing-relative day, disclosure lag, stage duration, M&A duration
-6. **Quarterly coverage** — covered vs uncovered periods
+2. **Six-dimension review** — A · Q · B · C · D · E + daily OHLCV
+3. **Pipeline matrix** — cross-sections (Day 1 · acquisition announcement · close · delisting)
+4. **Pending-verification list** · 5. **Computed measures** · 6. **Quarterly coverage**
 7. **Coverage Gaps** — missing surfaces / sections
 
 ## Variant Perception
@@ -158,9 +156,10 @@ See `contracts/variant-perception.md` — the four-block contract: consensus bas
 
 | Error | Fallback |
 |-------|----------|
-| Unknown `group` / `code` / `listingType` | Fail validation — only `contracts/company-event-codes.md` values are accepted |
+| Unknown `group` / off-vocabulary `code` | Fail validation — use the 1.0 vocabulary |
 | Missing window boundary | Pending verification — never backfill from the closing date |
 | Undisclosed amount | `null` — never zero |
+| OHLCV / earnings / highlight rule broken | Fail validation (`prepare.js`) |
 | Required surface unavailable | Fail closed (072 FR-005) |
 
 ## Memory Load
@@ -183,6 +182,9 @@ Include ### Key Citations block with 0-10 clickable /v/ URLs.
 - `contracts/memory-load.md`
 - `contracts/snapshot-synthesis.md`
 - `contracts/preflight.md`
+- `contracts/company-lifecycle-data-json.md`
+- `contracts/company-event-codes.md`
 - `references/company-lifecycle-standard.md`
 - `references/knowledge-frameworks.md`
 - `references/modes.md`
+- `assets/biotech-stock-review/` — 1.0 generator (review.html · prepare.js · generate.cjs · entry.html · 新公司空白数据.json)

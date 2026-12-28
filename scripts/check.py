@@ -964,6 +964,11 @@ CANONICAL_TOOLS.update(DOCUMENT_TOOLS)
 # decision for that requirement's owner; the three below are added because a served, granted tool must be canonical.
 SERVED_BUT_UNLISTED = {"search_institutional_holdings", "get_eps_growth", "retrieve_and_contextualize", "search_transcript_turns"}
 CANONICAL_TOOLS.update(SERVED_BUT_UNLISTED)
+# Kit data-tool gated `market_data_stage: early` (contracts/get-price-history-tool.md; Q45 —
+# g1_gate.check_market_data_allowlist requires an early skill to declare it). Spec 055
+# company-lifecycle-report is the first `early` bio-pharm skill (2026-12-28 Round 5).
+KIT_DATA_TOOLS = {"get_price_history"}
+CANONICAL_TOOLS.update(KIT_DATA_TOOLS)
 CANONICAL_TOOLS.update(KNOWLEDGE_CASE_TOOLS)
 CANONICAL_TOOLS.update(BUILTIN_TOOLS)
 # Also load from tool-name-map for any missing
