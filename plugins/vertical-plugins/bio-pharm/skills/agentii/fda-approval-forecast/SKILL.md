@@ -75,13 +75,15 @@ Run canonical pre-flight per `contracts/preflight.md`. Include the `X-Agentii-Tr
 - **`pre_application`** anchors on the phase-transition stratum (phase x indication x modality) and states the derivable cohort before any probability is published; factors 3, 4, 6 are explicit gaps.
 - **Probability is the deterministic layer's output.** The LLM holistic view is `[VIEW]` only; a vendor PoS, market-implied probability or analyst consensus is a labelled cross-check, never the anchor.
 - **Decision-value readout** (FR-G16) is `[DEDUCTED]`, computed at output time from the probability + the caller's declared threshold or harm ratio — never stored back.
+- **AdCom-risk factor** reads the 049 `no_adcom_signal` + `no_adcom_coverage_ok` from `search_catalyst_calendar` by citation; `no_adcom_coverage_ok=false` → `coverage_gap`, never 'no AdCom planned' (FR-G02(4), SC-028).
+- **`phase_to_approval` view** (FR-G17): one asset × as-of = the drug–indication pair (`decision_key = pre_app:{ticker}:{chembl_id}:{indication}`); read the single no-horizon approval probability (`search_approval_forecasts`, `stage=pre_application`) beside the four trial-level horizon rows (`target_type` · `unit_key=nct_id` · horizons 6/12/24/36), one falsifier, `[DEDUCTED]`, typed absence when either ledger is unloaded.
 - Badge discipline: `[FACT]` sourced facts, `[DEDUCTED]` conversions, `[VIEW]` judgments.
 
 ## Data Source Priority
 
 1. `search_approval_base_rates` — the base-rate anchor and its precedent set (with widening path, `no_stratum`).
 2. `search_fda_approvals` / `get_fda_approval` — the application record (pathway, class, priority).
-3. `get_adcom_decision` / `search_adcom_meetings` — AdCom risk, the ambiguity archetype and the precedent record.
+3. `get_adcom_decision` / `search_adcom_meetings` — AdCom risk, the ambiguity archetype and the precedent record · `search_catalyst_calendar` — `no_adcom_signal` / `no_adcom_coverage_ok` (049, read-only).
 4. `get_drug_safety_signals` — the FAERS safety factor (spontaneous-report caveat).
 5. `search_clinical_trials` / `get_clinical_trial` — efficacy/endpoint evidence and the trial readout.
 6. `search_documents` / `read_source_outline` / `read_source_pages` — filings, transcripts, briefing documents.

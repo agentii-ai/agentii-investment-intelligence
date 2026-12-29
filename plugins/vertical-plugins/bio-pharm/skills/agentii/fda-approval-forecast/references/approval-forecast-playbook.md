@@ -73,3 +73,25 @@ Rolling-origin with as-of dates only; leave-one-meeting-out; Brier / log loss + 
 slope/intercept with bootstrap CIs; recognition probe; post-cutoff; prospective stream (>=24h
 lead). Validation stack: calibration-drift monitoring (CUSUM / change-point), conformal intervals,
 competing-risks time-dependent metrics (pending = censoring). AUC is auxiliary, not the target.
+
+## 9. `phase_to_approval` view (FR-G17, 2026-12-27)
+
+The named composed answer for one asset × as-of — no new ledger, skill or tool:
+
+- **Asset** = drug–indication pair; the `pre_application` `decision_key` = `pre_app:{ticker}:{chembl_id}:{indication}`
+  (one asset = one pair even when several trials exist).
+- Resolve the asset's trials through `search_clinical_trials` (ticker + drug / indication) and read
+  the trial-level probabilities from `search_approval_forecasts` with `target_type` ∈
+  `trial_outcome` · `trial_success` · `phase_transition`, `unit_key = nct_id`, `horizon` ∈
+  6/12/24/36.
+- Read the single no-horizon approval probability from `search_approval_forecasts` with
+  `stage=pre_application` + `decision_key` (the approval ledger has no horizon column).
+- One as-of, one falsifier; `[DEDUCTED]` where it composes member probabilities — never add a
+  probability the ledgers did not record; typed absence (never an empty success) when either ledger
+  is unloaded.
+
+## 10. AdCom-risk factor — the 049 no-AdCom signal (FR-G02(4), SC-028)
+
+`search_catalyst_calendar` rows carry the 049 `no_adcom_signal` + `no_adcom_coverage_ok` read-only.
+Read them by citation: `no_adcom_coverage_ok=false` → `coverage_gap` (never "no AdCom planned");
+055 does not re-derive the no-AdCom state.

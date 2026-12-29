@@ -75,3 +75,16 @@ At a caller-declared threshold `pt` (or harm ratio `h = pt/(1−pt)`):
 priority review / PRV, breakthrough therapy, orphan designation — a designation premium pattern (provisional — corpus-only pattern, no probability
 adjustment): state which designations the asset holds and how they change the review clock or the
 applicable base-rate stratum; a missing designation is stated as unknown, never assumed.
+
+## AdCom-risk no-AdCom signal (FR-G02(4), SC-028)
+
+The 049 `no_adcom_signal` + `no_adcom_coverage_ok` columns are adopted read-only through
+`search_catalyst_calendar` rows: cite them for the AdCom-risk factor; `no_adcom_coverage_ok=false`
+emits `coverage_gap`, never "no AdCom planned". Do not re-derive the no-AdCom state.
+
+## phase_to_approval view (FR-G17)
+
+One asset × as-of = drug–indication pair (`pre_app:{ticker}:{chembl_id}:{indication}`): the single
+no-horizon approval probability (`approval_forecast_ledger`, `stage=pre_application`) beside the
+four trial-level horizon rows (`ct_prediction_ledger` via `target_type` · `unit_key=nct_id` ·
+horizon 6/12/24/36), all read through `search_approval_forecasts`.
