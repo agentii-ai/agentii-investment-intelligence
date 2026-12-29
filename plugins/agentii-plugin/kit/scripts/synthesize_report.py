@@ -42,6 +42,7 @@ import write_boundary  # noqa: E402 — the single write boundary (T172)
 import check_page_overflow  # noqa: E402
 import chart_render  # noqa: E402
 import check_report_readability  # noqa: E402 — the corpus-derived bound (T089)
+import view_pages  # noqa: E402 — view-page citation contract (spec 072 A8 / FR-090–FR-095)
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "plugins" / "vertical-plugins" / "scenarios" / "templates" / "thesis-report.html"
@@ -425,7 +426,11 @@ def pack(thesis: Path, body_limit: int | None = None) -> tuple[Path, str]:
     metrics = extract_metrics(thesis)
     _require_metrics(metrics, thesis)
     out = thesis / "report-input.md"
-    _write_generated(out, pack_text(thesis, body_limit))
+    pack_txt = pack_text(thesis, body_limit)
+    _write_generated(out, pack_txt)
+    # FR-090 / FR-093: the pack records the evidence surfaces it used and the
+    # verbatim view-page URLs (report/sources.json, data-model §18.2).
+    view_pages.write_sources(thesis, view_pages.build_sources_from_pack(pack_txt))
     metrics_path = thesis / "report" / "metrics.json"
     _write_generated(metrics_path,
                      json.dumps(metrics, indent=2, ensure_ascii=False,
@@ -475,7 +480,8 @@ _RESERVED_ID_RE = re.compile(r"^(cover-|stale-bar$)")
 # cover and the disclaimer tail are injected. A collision is a hard validation
 # error, the same shape as a reserved id.
 _RESERVED_CLASSES = frozenset({"disclaimer", "sheet-head", "sheet-foot", "reg",
-                               "page-mark", "cover", "stale-bar", "draft-banner"})
+                               "page-mark", "cover", "stale-bar", "draft-banner",
+                               "view-pages"})
 _CITE_HREF_RE = re.compile(r"https://agentii\.ai/v/([A-Z0-9]+)/([a-z0-9_-]+)/\S*")
 
 
@@ -976,14 +982,12 @@ def _validate_content(content: str, pack_txt: str) -> list[str]:
     if parser.section_depth != 0:
         problems.append("unbalanced <section> tags")
     if not problems:
-        # Citation anti-fabrication gate: every viewer link's
-        # {ticker}/{citation_id} pair must appear in the source pack.
-        allowed = set(re.findall(r"agentii\.ai/v/([A-Z0-9]+)/([a-z0-9_-]+)/", pack_txt))
-        for href in parser.hrefs:
-            m = _CITE_HREF_RE.match(href)
-            if m and (m.group(1), m.group(2)) not in allowed:
-                problems.append(f"citation href '{href}' is not backed by any "
-                                "source file (fabricated citation_id)")
+        # View-page citation gates (spec 072 A8 / FR-090–FR-095): the generalized
+        # anti-fabrication gate (every `agentii.ai/v/…` link is pack-backed AND
+        # resolves in the offline family table) and the citation-coverage gate.
+        sources = view_pages.build_sources_from_pack(pack_txt)
+        problems += view_pages.gate_antifabrication(content, sources)
+        problems += view_pages.gate_coverage(content, sources)
     return problems
 
 

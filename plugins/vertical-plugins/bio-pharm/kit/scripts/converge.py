@@ -405,6 +405,7 @@ def run(thesis: Path, current_pins: dict[str, Any]) -> dict[str, Any]:
         if html.is_file():
             text = html.read_text(encoding="utf-8")
             import report_types as _rt
+            import view_pages as _vp
             _registry = _rt.load_registry()
             try:
                 _decl = json.loads(report_decl.read_text(encoding="utf-8"))
@@ -418,6 +419,9 @@ def run(thesis: Path, current_pins: dict[str, Any]) -> dict[str, Any]:
                     (Path(__file__).resolve().parents[1] / "plugins"
                      / "vertical-plugins" / "scenarios" / "templates"
                      / "design-tokens.json").read_text(encoding="utf-8"))["version"],
+                # FR-091/FR-095: a citation-family table version change marks the
+                # report stale (the offline owner-family table moved).
+                "citation-family": _vp.families_version(),
             }
             if _type_version:
                 wanted["report-type"] = _type_version

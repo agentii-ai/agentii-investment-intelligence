@@ -244,6 +244,18 @@
   .disclaimer-meta { margin-top: 8mm; padding-top: 2mm; border-top: 0.3mm solid #bbb;
                      font-family: 'Courier New', monospace; font-size: 7.4pt; color: #666; }
 
+  /* FR-092(b) — the assembler-owned View pages / Sources appendix page. */
+  .view-pages h2 { font-size: 14pt; margin: 0 0 3mm; color: var(--primary); }
+  .view-pages-intro { font-size: 8.6pt; color: #555; margin: 0 0 4mm; }
+  .view-pages-group { margin: 0 0 4mm; }
+  .view-pages-class { font-size: 9.4pt; letter-spacing: 0.04em; text-transform: uppercase;
+                      color: var(--primary); border-bottom: 0.3mm solid var(--primary);
+                      padding-bottom: 1mm; margin: 0 0 2mm; }
+  .view-pages-list { list-style: none; padding: 0; margin: 0; font-size: 8.8pt;
+                     line-height: 1.5; }
+  .view-pages-list a { color: var(--primary); text-decoration: none;
+                       word-break: break-all; }
+
   @media print {
     html, body { background: #fff; margin: 0 !important; padding: 0 !important; }
     .page { zoom: 1 !important; break-after: page; page-break-after: always;

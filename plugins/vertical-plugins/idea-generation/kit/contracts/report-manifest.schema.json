@@ -100,6 +100,34 @@
       "type": "integer",
       "minimum": 0
     },
+    "view_page_citations": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "View-page citations emitted by the assembler: distinct body links, their classes, and the offline citation-family table version (view-page-citations.md §7).",
+      "required": [
+        "count",
+        "classes",
+        "family_table_version"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "classes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "uniqueItems": true
+        },
+        "family_table_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "slide_count": {
       "type": "integer",
       "minimum": 1

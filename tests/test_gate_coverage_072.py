@@ -92,6 +92,15 @@ GATE_TESTS = {
     "deck-order": ("test_deck", "test_plan_numbers_must_be_contiguous"),
     "deck-disclaimer": ("test_report_golden", "test_deck_regenerates_clean"),
     "format-partial": ("test_report_cli", "test_partial_both_is_exit_5_when_the_deck_is_blocked"),
+    # US8 view-page citations (contracts/view-page-citations.md §4)
+    "citation-antifabrication": ("test_view_page_citations",
+                                 "test_unbacked_non_ticker_url_fails"),
+    "citation-coverage": ("test_view_page_citations",
+                          "test_coverage_gate_fails_a_used_surface_with_zero_links"),
+    "view-pages": ("test_view_page_citations",
+                   "test_appendix_rejects_a_hand_authored_body_absent_entry"),
+    "deck-citations": ("test_view_page_citations",
+                       "test_deck_gate_requires_view_page_links_in_exhibit_source_line"),
 }
 
 

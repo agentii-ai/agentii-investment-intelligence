@@ -1,0 +1,33 @@
+{
+  "unregistered_owner_family": {
+    "url": "https://agentii.ai/v/12345/med1/page1",
+    "gate": "citation-antifabrication",
+    "reason": "the owner key 12345 matches no family pattern (not a ticker, not a structured id)"
+  },
+  "unbacked_non_ticker_url": {
+    "url": "https://agentii.ai/v/CHEMBL1234/med1/page1",
+    "gate": "citation-antifabrication",
+    "reason": "the URL resolves but is absent from the pack view_pages[] (fabricated citation_id)"
+  },
+  "ticker_rewritten_link": {
+    "url": "https://agentii.ai/v/NVDA/med1/page1",
+    "gate": "citation-antifabrication",
+    "reason": "a structured-owner URL rewritten to a ticker is not backed by the pack"
+  },
+  "short_form": {
+    "url": "https://agentii.ai/view?t=NVDA&c=sec101&p=4",
+    "gate": "citation-antifabrication",
+    "reason": "the ticker-less /view?t= short form is rejected (FR-090)"
+  },
+  "used_surface_zero_links": {
+    "surface": "drug_knowledge",
+    "class": "drug_knowledge_card",
+    "gate": "citation-coverage",
+    "reason": "the pack used the drug_knowledge surface but the body cites no med link"
+  },
+  "hand_authored_appendix_entry": {
+    "url": "https://agentii.ai/v/NVDA/sec999/1",
+    "gate": "view-pages",
+    "reason": "an appendix link absent from the body (hand-authored entry) fails"
+  }
+}

@@ -25,7 +25,9 @@ company, and what to do about it.
 
 - The event transcript / channel-check record (required).
 - `artifacts/{TICKER}/*.md` — the per-company analysis.
-- Filings for the baseline facts and the estimate bridge.
+- Filings for the baseline facts and the estimate bridge — full view-page URLs
+  copied verbatim from the pack (`agentii.ai/v/{owner}/{citation_id}/{page}`)
+  across every registered class.
 
 ## Failure modes to avoid
 

@@ -1,6 +1,6 @@
 # Contract — Report/deck CLI and skill entry (072)
 
-**Status**: normative · **Spec**: FR-050–FR-058, FR-070–FR-087
+**Status**: normative · **Spec**: FR-050–FR-058, FR-070–FR-087, FR-090–FR-095
 
 ## 1. Names
 
@@ -21,7 +21,7 @@ The pipeline separates narrative judgment from deterministic execution. The **sk
 | `outline` | skill (LLM) | `/agentii.report` step | pack → `report/outline.md` or `deck/slide-plan.yaml` |
 | `body` | skill (LLM) | `/agentii.report` step | outline + pack → `report/body.html` or `deck/body.html` |
 | `front-matter` | skill (LLM) | `/agentii.report` step | final body → `report/front-matter.json` or `deck/front-matter.json` |
-| `pack` | CLI | `python3 scripts/report_cli.py pack --thesis <dir>` | thesis artifacts → `report-input.md` + `metrics.json` |
+| `pack` | CLI | `python3 scripts/report_cli.py pack --thesis <dir>` | thesis artifacts → `report-input.md` + `metrics.json` + `sources.json` |
 | `validate` | CLI | `python3 scripts/report_cli.py validate --thesis <dir> --artifact report\|deck` | authored artifacts → gate findings |
 | `assemble` | CLI | `python3 scripts/report_cli.py assemble --thesis <dir> [--check-only]` | body + front matter + type → deliverable HTML |
 | `render` | CLI | `python3 scripts/report_cli.py render --thesis <dir> [--keep-pdf] [--verify]` | HTML → PDF + PNGs + manifest |
@@ -59,6 +59,7 @@ theses/{nnn}-{slug}/
 │   ├── body.html              # authored portrait body
 │   ├── front-matter.json      # authored last; body_hash pinned
 │   ├── metrics.json           # pack output
+│   ├── sources.json           # pack output — used surfaces + verbatim view-page URLs (view-page-citations.md)
 │   ├── readability.json       # 058 scored tier (author)
 │   ├── manifest.json          # this contract
 │   └── pages/                 # render PNGs + manifest (scratch)
@@ -90,7 +91,7 @@ A non-zero exit MUST name the failing artifact and the remedy; a silent skip is 
 
 ## 6. Manifest
 
-Every delivered output writes the manifest defined by `contracts/report-manifest.schema.json` (one manifest per output; a `--format both` run writes both). The manifest records the report type and registry version, template and design-token versions, sources/body/front-matter/slide-plan hashes, format, as-of, generated_at, logo source, exhibit count, readability score, overflow-check method, status and a blocked reason when applicable.
+Every delivered output writes the manifest defined by `contracts/report-manifest.schema.json` (one manifest per output; a `--format both` run writes both). The manifest records the report type and registry version, template and design-token versions, sources/body/front-matter/slide-plan hashes, format, as-of, generated_at, logo source, exhibit count, readability score, overflow-check method, `view_page_citations{count,classes[],family_table_version}`, status and a blocked reason when applicable.
 
 ## 7. Staleness
 

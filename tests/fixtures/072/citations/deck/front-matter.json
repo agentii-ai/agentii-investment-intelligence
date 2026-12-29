@@ -1,0 +1,28 @@
+{
+  "body_hash": "607cb5adaa17ddbd0c9bdd1f7f5a041b5f38384d7fe8cb44c4282f27c3b572f4",
+  "cover": {
+    "title": "The Two Margins Are Converging",
+    "subtitle": "Why the model-layer premium is not durable and where the sensing margin holds",
+    "compliance": "Informational analysis only — see the final slide for the full disclaimer."
+  },
+  "governing_thought": "The durable margin sits in the sensing layer, while the model layer's premium is narrowing.",
+  "pillars": [
+    {
+      "text": "NVDA's 74.9% gross margin is a historical peak, not a floor.",
+      "section": "margin_convergence"
+    },
+    {
+      "text": "ISRG's 84% recurring revenue keeps the sensing margin durable.",
+      "section": "sensing_durability"
+    },
+    {
+      "text": "The position stays in the sensing layer until the gap stabilises.",
+      "section": "positioning"
+    }
+  ],
+  "sections": {
+    "margin_convergence": "The two margins are converging, so the model-layer premium is not durable.",
+    "sensing_durability": "Vertical integration keeps the sensing margin durable.",
+    "positioning": "The position belongs in the sensing layer until the gap stabilises."
+  }
+}

@@ -24,7 +24,10 @@ the current share, the prior share, and the change.
 
 - Segment/product data and peer financials (required).
 - `report/metrics.json` for the series.
-- Filing citations for every fact.
+- Filing citations for every fact — full view-page URLs copied verbatim from
+  the pack (`agentii.ai/v/{owner}/{citation_id}/{page}`); a used universe
+  snapshot (`universe/drugsN|devicesN`) or drug-knowledge card
+  (`CHEMBL…/med1/pageN`) needs its class link too.
 
 ## Failure modes to avoid
 

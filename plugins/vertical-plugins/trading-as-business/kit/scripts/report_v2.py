@@ -28,6 +28,7 @@ from pathlib import Path
 
 import synthesize_report as sr
 import report_types as rt
+import view_pages as vp
 
 ROOT = sr.ROOT
 DESIGN_TOKENS = ROOT / "plugins" / "vertical-plugins" / "scenarios" / "templates" / "design-tokens.json"
@@ -800,7 +801,17 @@ def build_html_v2(thesis: Path, pages_html: str, front: dict, facts: dict,
     disclaimer = sr._disclaimer_section(total, thesis, facts2, generated_at,
                                         str(thesis.name).upper(),
                                         str(thesis.name).split("-", 1)[0])
-    html = html.replace(tail, disclaimer, 1)
+    # FR-092(b): the assembler-owned "View pages / Sources" appendix sits
+    # immediately BEFORE the disclaimer (the disclaimer stays the final page).
+    appendix_html = ""
+    if vp.find_urls(pages_html):
+        appendix_section = vp.render_report_appendix(
+            pages_html, vp.sources_for(thesis), page_no=total - 1)
+        if appendix_section:
+            appendix_html = sr._inject_page_chrome(
+                appendix_section, total, str(thesis.name).upper(),
+                str(thesis.name).split("-", 1)[0])
+    html = html.replace(tail, appendix_html + disclaimer, 1)
 
     body_attrs = (f'<body data-sources-hash="{shash}" '
                   f'data-overflow-check="{overflow_method}" '
@@ -811,7 +822,8 @@ def build_html_v2(thesis: Path, pages_html: str, front: dict, facts: dict,
                   f'data-design-token-version="'
                   f'{esc(json.loads(DESIGN_TOKENS.read_text())["version"])}" '
                   f'data-body-hash="{body_hash(thesis)}" '
-                  f'data-front-matter-hash="{front_matter_hash(thesis)}">')
+                  f'data-front-matter-hash="{front_matter_hash(thesis)}" '
+                  f'data-citation-family-version="{vp.families_version()}">')
     if "<body>" not in html:
         raise ValueError("report template body tag changed; the assembler cannot "
                          "inject the source/body/front-matter pins")
@@ -919,6 +931,12 @@ def _manifest(thesis: Path, type_def: dict, registry: dict, front: dict,
         "overflow_check": {"method": method, "pages": total},
         "status": "delivered",
     }
+    try:
+        body_text = body_file(thesis).read_text(encoding="utf-8")
+        manifest["view_page_citations"] = vp.manifest_block(
+            body_text, vp.sources_for(thesis))
+    except OSError:
+        pass
     _validate_manifest(manifest)
     return manifest
 
@@ -1045,7 +1063,10 @@ def assemble_v2(thesis: Path, out_path: Path | None = None, *,
     with_toc = authored >= 5
     start = 3 if with_toc else 2
     pages_html = _renumber_pages_start(content, start)
-    total = authored + (3 if with_toc else 2)
+    # FR-092(b): the assembler injects the View pages / Sources appendix page
+    # before the disclaimer when the body cites view-page links.
+    appendix_pages = 1 if vp.find_urls(content) else 0
+    total = authored + (3 if with_toc else 2) + appendix_pages
     shash = sr.sources_hash(thesis)
     facts = sr._header_facts(thesis)
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -1097,6 +1118,13 @@ def assemble_v2(thesis: Path, out_path: Path | None = None, *,
             if floor_problems:
                 raise ValueError("report readability floor failed on the assembled "
                                  "HTML:\n- " + "\n- ".join(floor_problems))
+            # FR-092(b): the assembler-owned View pages / Sources appendix lists
+            # exactly the distinct body links, grouped by class, immediately
+            # before the disclaimer.
+            vp_problems = vp.gate_view_pages(html, body, vp.sources_for(thesis))
+            if vp_problems:
+                raise ValueError("view-pages gate failed:\n- "
+                                 + "\n- ".join(vp_problems))
             sr._write_generated(report_path, html)
             _logo_source = _logo(thesis, _primary_ticker(facts)[0])[1]
             exhibits = len(re.findall(

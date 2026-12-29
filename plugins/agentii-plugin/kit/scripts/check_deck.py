@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import synthesize_report as sr  # noqa: E402
 import report_v2 as rv  # noqa: E402
+import view_pages as vp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "contracts" / "slide-plan.schema.json"
@@ -510,7 +511,12 @@ def gate_template_and_output(thesis: Path, plan: dict, *,
     if check_output and out.is_file():
         html = out.read_text(encoding="utf-8")
         numbers = [int(n) for n in re.findall(r'data-slide="(\d+)"', html)]
-        if numbers != list(range(1, len(plan["slides"]) + 1)):
+        expected = list(range(1, len(plan["slides"]) + 1))
+        if 'data-view-pages="view-pages"' in html:
+            # FR-095: the assembler-owned sources appendix slide adds one slide
+            # immediately before the disclaimer.
+            expected.append(expected[-1] + 1)
+        if numbers != expected:
             problems.append("assembled deck slide numbers are not contiguous 1..N")
         if 'class="slide cover"' not in html:
             problems.append("assembled deck has no cover slide")
@@ -540,6 +546,35 @@ def gate_template_and_output(thesis: Path, plan: dict, *,
     return problems
 
 
+def gate_deck_citations(body: str, plan: dict, sources: dict) -> list[str]:
+    """`deck-citations` (FR-095): when the deck cites view-page links at all,
+    every content slide's exhibit source line carries a pack-backed one."""
+    if not vp.find_urls(body):
+        return []
+    pack_urls = {str(v.get("url")) for v in (sources or {}).get("view_pages", [])}
+    problems: list[str] = []
+    for attrs, inner in _sections(body):
+        cls = (attrs.get("class") or "").split()
+        if "slide" not in cls or "content" not in cls:
+            continue
+        n = attrs.get("data-slide") or "?"
+        fig = re.search(
+            r'<figure\b[^>]*class="[^"]*slide-exhibit[^"]*"[^>]*>.*?</figure>',
+            inner, re.S | re.I)
+        if not fig:
+            continue  # the exhibit gate already names the missing exhibit
+        links = vp.find_urls(fig.group(0))
+        if not links:
+            problems.append(
+                f"slide {n} exhibit source line carries no view-page link for its "
+                f"data surface (FR-095)")
+        elif not any(u in pack_urls for u in links):
+            problems.append(
+                f"slide {n} exhibit source line carries a view-page link that is "
+                f"not backed by the pack (FR-095)")
+    return problems
+
+
 def validate(thesis: Path, *, check_output: bool = True) -> list[str]:
     thesis = Path(thesis).resolve()
     decl = rv._load_declared(thesis)
@@ -551,11 +586,16 @@ def validate(thesis: Path, *, check_output: bool = True) -> list[str]:
         raise DeckError("deck/body.html not found — author the slides after the "
                         "slide plan is final")
     body = body_path.read_text(encoding="utf-8")
+    sources = vp.sources_for(thesis)
     problems = gate_plan(plan, type_def)
     problems += gate_front_matter(front, plan, thesis)
     problems += gate_body(body, plan, front)
     problems += gate_notes(thesis, plan)
     problems += gate_template_and_output(thesis, plan, check_output=check_output)
+    # FR-095: the same anti-fabrication and coverage gates apply to the deck.
+    problems += vp.gate_antifabrication(body, sources)
+    problems += vp.gate_coverage(body, sources, exhibit_source_attr=False)
+    problems += gate_deck_citations(body, plan, sources)
     if str(plan.get("deck_type")) != str(type_def.get("id")):
         problems.append(f"slide plan deck_type {plan.get('deck_type')!r} does not "
                         f"match the declared report type {type_def.get('id')!r}")
@@ -646,8 +686,17 @@ def assemble_deck(thesis: Path, out_path: Path | None = None) -> Path:
     facts = sr._header_facts(thesis)
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     total = len(plan["slides"])
+    sources = vp.sources_for(thesis)
+    # FR-095: the assembler-owned sources appendix slide sits immediately before
+    # the disclaimer slide (not a content section).
+    appendix_slide = ""
+    if vp.find_urls(body):
+        appendix_slide = vp.render_deck_appendix(body, sources, slide_no=total)
+        if appendix_slide:
+            total += 1
     slides = _cover_slide(thesis, front, facts, type_def, total, generated_at)
     slides += "\n" + body.strip() + "\n"
+    slides += appendix_slide
     slides += _disclaimer_slide(thesis, facts, generated_at, total)
     template = TEMPLATE.read_text(encoding="utf-8")
     if "/* @design-tokens */" not in template:
@@ -664,7 +713,8 @@ def assemble_deck(thesis: Path, out_path: Path | None = None) -> Path:
              f'{json.loads(TOKENS.read_text())["version"]}" '
              f'data-body-hash="{body_hash(thesis)}" '
              f'data-front-matter-hash="{fm_hash}" '
-             f'data-slide-plan-hash="{plan_hash(thesis)}">')
+             f'data-slide-plan-hash="{plan_hash(thesis)}" '
+             f'data-citation-family-version="{vp.families_version()}">')
     if '<body data-artifact="deck">' not in html:
         raise DeckError("deck template body tag changed; the assembler cannot "
                         "inject the body/front-matter/slide-plan pins")
@@ -720,6 +770,7 @@ def assemble_deck(thesis: Path, out_path: Path | None = None) -> Path:
                             "recorded by score_report_readability.py"
                             if rd.get("score") else "deck scored tier not run"))},
         "overflow_check": {"method": method, "pages": total},
+        "view_page_citations": vp.manifest_block(body, sources),
         "status": "delivered",
     }
     schema = json.loads((ROOT / "contracts" / "report-manifest.schema.json")
