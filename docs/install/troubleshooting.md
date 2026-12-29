@@ -29,6 +29,34 @@ environment — export `HTTPS_PROXY` (or `HTTP_PROXY`) for it separately.
 skill stops and reports. It waits once, then stops — it never loops, and never
 substitutes WebSearch/WebFetch or model memory for agentii data.
 
+## Existing install from before 2026-12-29 (pre-fix local copy)
+
+**Symptom**: after pulling the 2026-12-29 package fixes, `/agentii:<name>` for a
+newer skill (e.g. `/agentii:company-lifecycle-report`) reports "Unknown command",
+and the skill bodies are still the pre-fix text (no `MCP probe UNREACHABLE → stop
+and report` line).
+
+**Cause**: the workspace's `.claude/` still carries the pre-fix local copy — 53
+legacy command wrappers and the pre-flatten skill bodies. The files on disk are
+older; nothing was un-installed.
+
+**Fix**: re-run the installer from the checkout once (restart Claude Code after):
+
+```bash
+bash scripts/copy-skills-local.sh <workspace>   # --dry-run previews without writing
+```
+
+It writes the 85 flat skills, replaces the legacy wrapper set with the 86-file
+set (85 registry wrappers + the `deck` alias), re-extracts
+`<workspace>/.claude/agentii-kit/`, and prunes only names a previous run of this
+same installer recorded. A new session re-reads the `/agentii:*` command list.
+
+**Do not** run an older refresh script whose globs still point at
+`plugins/vertical-plugins/*/skills/agentii/*` or
+`plugins/vertical-plugins/*/commands/*`: those paths were removed by
+FR-E08(a)/(b), so the script finds no sources and its manifest prune deletes the
+installed skills and wrappers.
+
 ## Workspace git bootstrap (U13)
 
 A workspace should be a git repository on `main`:
