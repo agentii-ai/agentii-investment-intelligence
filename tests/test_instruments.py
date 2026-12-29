@@ -293,6 +293,31 @@ def test_fresh_scaffold_is_correctly_unratifiable():
         assert agentii_cmd.scaffold_problems(ws) == []
 
 
+def test_legacy_constitution_ids_still_ratify(tmp_path):
+    """The T190 rename (POS_SINGLE → max_single_position_pct; max_theses_active →
+    max_active_theses) must not un-ratify a workspace ratified from the
+    pre-FR-E08(n) template — all four live workspaces carry the old ids."""
+    (tmp_path / "constitution.md").write_text("# C\n", encoding="utf-8")
+    (tmp_path / "constitution.yaml").write_text(
+        "version: 0\n"
+        "constraints:\n"
+        "  - {id: POS_SINGLE, arity: scalar, field: position_pct, max: 10}\n"
+        "  - {id: POS_BINARY, arity: scalar, field: position_pct, max: 2,"
+        " when: catalyst_type == binary}\n"
+        "  - {id: STOP_THESIS, arity: scalar, field: stop_loss_pct, max: 35}\n"
+        "  - {id: CONC_SECTOR, arity: aggregate, group_by: sector, max: 40}\n"
+        "  - {id: EXPO_MACRO, arity: aggregate, group_by: macro_driven, max: 25}\n"
+        "budgets:\n"
+        "  max_concurrent_subagents: 4\n"
+        "  max_tasks_per_day: 20\n"
+        "  max_theses_active: 1\n"
+        "regime:\n"
+        "  declared: EXPANSION\n",
+        encoding="utf-8")
+    assert agentii_cmd.core_gate_problems(tmp_path) == []
+    assert agentii_cmd.constitution_ratified(tmp_path) is True
+
+
 def test_lowercase_placeholder_blocks_ratification(tmp_path):
     """The specific cost of the case-sensitive check: a lowercase placeholder is
     exactly what a human types when filling one in partially."""
