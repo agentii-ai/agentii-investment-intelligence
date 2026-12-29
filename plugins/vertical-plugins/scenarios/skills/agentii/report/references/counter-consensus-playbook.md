@@ -5,8 +5,7 @@
 ## What this report is
 
 A coverage-universe screen that ranks names by the size of variant perception — the
-gap between the market's consensus baseline and the evidence-backed view (spec 055
-FR-F01–F04, FR-J01, 2026-12-27). One screen per universe × as-of.
+gap between the market's consensus baseline and the evidence-backed view. One screen per universe × as-of.
 
 ## The chapter skeleton
 

@@ -6,7 +6,7 @@
 
 A forward regulatory judgment for one decision — an application (NDA/BLA) or a
 `pre_application` drug–indication asset — anchored on the approval base rate, the
-six-factor basis and the precedent set (spec 055 FR-G01–G16, FR-J01, 2026-12-27).
+six-factor basis and the precedent set.
 One judgment per report: one as-of date, one falsifier, one probability.
 
 ## The chapter skeleton

@@ -5,7 +5,7 @@
 ## What this report is
 
 A single-company, full-lifecycle review — IPO first trade → delisting — with the **six-dimension
-Biotech Stock Review 1.0** standard on one date frame (spec 055 FR-B09, 2026-12-28 Round 5). One
+Biotech Stock Review 1.0** standard on one date frame. One
 report per issuer; the **editable PPTX is the primary output**, with the 1.0 `review.html` + data
 JSON, the export set (pipeline-matrix CSV, filtered-event CSV, blank template, pending-verification
 list) alongside — all listed in the 072 manifest.

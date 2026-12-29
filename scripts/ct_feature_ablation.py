@@ -570,8 +570,10 @@ def build_evidence(result: dict[str, Any], rows: list[dict[str, Any]],
                 "multi_hot": list(E_MULTI),
                 "columns": len(e_columns),
                 "note": ("tractability_multi_hot / pathway_multi_hot expanded to "
-                         "binary columns; 27 observed tractability labels, 487 "
-                         "pathway_id + 29 top-level pathway terms in the dataset"),
+                         "binary columns; dataset-wide vocabulary: 27 observed "
+                         "tractability labels, 487 pathway_id + 29 top-level pathway "
+                         "terms; the design matrix uses the per-split union of "
+                         "observed values (first split E: 568 columns)"),
             },
             "block_F": {
                 "bool": list(F_BOOL),

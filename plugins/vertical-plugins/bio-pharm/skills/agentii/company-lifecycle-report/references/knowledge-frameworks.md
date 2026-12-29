@@ -1,7 +1,7 @@
 # company-lifecycle-report — Knowledge Frameworks
 
 Original paraphrase of publicly taught single-company biotech event-review discipline
-(spec 055 FR-B09). No external research text is quoted.
+No external research text is quoted.
 
 ## The date-frame discipline
 

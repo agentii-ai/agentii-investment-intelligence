@@ -47,7 +47,7 @@ contract closes the scan.
 - `[DEDUCTED]` — runway arithmetic, ranking materiality.
 - `[VIEW]` — the scan's framing judgments.
 
-## Pitch-analyst trade-mechanics block (FR-C08, FR-I05, 2026-12-27)
+## Pitch-analyst trade-mechanics block (FR-C08, FR-I05)
 
 Methodology patterns mined from the BioPharmCatalyst pitch corpus (23 Biotech Bulls episodes + 2
 webinars — methodology-only, no content ingested, FR-A02). **Provisional** (corpus-only, below

@@ -1,6 +1,6 @@
 ---
 name: company-lifecycle-report
-description: "Company lifecycle report — the six-dimension single-company review standard (Biotech Stock Review 1.0, spec 055 FR-B09). Fixes the company boundary and window (IPO first trade → last trade → close → delisting), puts the six dimensions on one date frame (A pipeline/approval, Q filings & call notices, B refinancing, C BD, D M&A, E quarterly earnings), adds ⑤ daily OHLCV and ⑥ quarterly actual-vs-consensus, builds the pipeline matrix, the full calendar, the pending-verification list and the computed measures, and ships the per-company JSON (the 1.0 data JSON verbatim), the 1.0 review.html, CSVs and the PPTX primary. Also runs the CT-only variant for private companies."
+description: "Company lifecycle report — the six-dimension single-company review standard (Biotech Stock Review 1.0). Fixes the company boundary and window (IPO first trade → last trade → close → delisting), puts the six dimensions on one date frame (A pipeline/approval, Q filings & call notices, B refinancing, C BD, D M&A, E quarterly earnings), adds ⑤ daily OHLCV and ⑥ quarterly actual-vs-consensus, builds the pipeline matrix, the full calendar, the pending-verification list and the computed measures, and ships the per-company JSON (the 1.0 data JSON verbatim), the 1.0 review.html, CSVs and the PPTX primary. Also runs the CT-only variant for private companies."
 sectors: [med.medicines_biotech, med.medical_devices]
 multi_ticker_semantics: single_target
 market_data_stage: early
@@ -50,7 +50,7 @@ parameter_free: false
 | subject | ticker or company_key | A listed company passes a ticker, a private one a `sponsor:<company_key>`; a name resolves via `gold.companies` |
 | observation date | report as_of (latest) | Earlier dates re-run the view with only facts disclosed by then |
 | window | IPO first trade → delisting (or as_of) | Both ends confirmed; missing end is pending verification |
-| language | English only | FR-J05 — no Chinese labels in the report |
+| language | English only | no Chinese labels in the report |
 | data JSON | 1.0 data JSON | per-company JSON verbatim; same JSON is the generator input |
 
 ## Preflight
@@ -94,7 +94,7 @@ Run canonical pre-flight per `contracts/preflight.md`. Include the `X-Agentii-Tr
 2. `search_clinical_trials` / `get_clinical_trial` — pipeline and stage bands.
 3. `search_fda_approvals` / `get_fda_approval` / `get_upcoming_pdufa` / `get_pdufa_decision` / `search_catalyst_calendar` / `search_adcom_meetings` — FDA decisions, targets, catalyst and AdCom events.
 5. `search_earnings_calendar` / `list_upcoming_earnings` / `search_xbrl_facts` / `get_company_financials` — quarterly EPS/revenue actual vs consensus estimates (`search_earnings_calendar`); missing → `coverage_gap`.
-6. `get_price_history` — daily OHLCV (⑤); the only `market_data_stage: early` bio-pharm skill; missing → `coverage_gap` (FR-K05 demand row).
+6. `get_price_history` — daily OHLCV (⑤); the only `market_data_stage: early` bio-pharm skill; missing → `coverage_gap`.
 7. `search_commercial_track` · `search_companies` / `get_company_profile` · `search_knowledge_entries` — commercial observations, identity, methodology grounding.
 
 ## Methodology
@@ -133,7 +133,7 @@ See frontmatter allowed_tools.
 | `search_documents` empty for a quarter | That quarter is an uncovered period in the pending-verification list — never "no events" |
 | `clinical_trials_history` empty | Stage bands from the latest `search_clinical_trials` rows; label the coverage_gap |
 | `fda_approval_event` unavailable | Fail closed (required surface); do not invent approvals |
-| daily OHLCV / consensus estimates unavailable | `coverage_gap` on the ⑤ / ⑥ section (FR-K05 demand rows) |
+| daily OHLCV / consensus estimates unavailable | `coverage_gap` on the ⑤ / ⑥ section |
 | Company outside the coverage set | Explicit `coverage_gap` naming the scope |
 
 ## Output File
@@ -160,7 +160,7 @@ See `contracts/variant-perception.md` — the four-block contract: consensus bas
 | Missing window boundary | Pending verification — never backfill from the closing date |
 | Undisclosed amount | `null` — never zero |
 | OHLCV / earnings / highlight rule broken | Fail validation (`prepare.js`) |
-| Required surface unavailable | Fail closed (072 FR-005) |
+| Required surface unavailable | Fail closed |
 
 ## Memory Load
 

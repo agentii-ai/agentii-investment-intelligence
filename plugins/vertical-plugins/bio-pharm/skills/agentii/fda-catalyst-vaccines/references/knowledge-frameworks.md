@@ -60,7 +60,7 @@ Unadjusted peak x POS = modeled number; the ACIP gate is a POS input, not an aft
 
 Spec 055 med strategies and cases are linked here as they reach `approved` status; at runtime retrieve via `search_investment_cases` / `search_by_analogue` and cite with /v/ URLs.
 
-## Designation premium (FR-C08, 2026-12-27)
+## Designation premium (FR-C08)
 
 priority review, breakthrough therapy, orphan designation — a designation premium pattern (provisional — corpus-only pattern, no probability
 adjustment): state which designations the asset holds and how they change the review clock or the

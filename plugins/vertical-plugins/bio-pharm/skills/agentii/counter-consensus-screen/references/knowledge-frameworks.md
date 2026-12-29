@@ -48,7 +48,7 @@ baseline must be cited or declared unretrievable — never fabricated.
 - `[DEDUCTED]` — gap arithmetic, ranking.
 - `[VIEW]` — our expectation and the falsifier.
 
-## Institutional / insider signal block (FR-C08, FR-D14, 2026-12-27)
+## Institutional / insider signal block (FR-C08, FR-D14)
 
 13G/13F accumulation via `search_institutional_holdings` and insider selling / resignation via
 `search_insider_trades` — a stated signal block where available (provisional — corpus-only

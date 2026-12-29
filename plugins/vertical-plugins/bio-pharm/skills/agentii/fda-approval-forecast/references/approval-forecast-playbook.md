@@ -74,7 +74,7 @@ slope/intercept with bootstrap CIs; recognition probe; post-cutoff; prospective 
 lead). Validation stack: calibration-drift monitoring (CUSUM / change-point), conformal intervals,
 competing-risks time-dependent metrics (pending = censoring). AUC is auxiliary, not the target.
 
-## 9. `phase_to_approval` view (FR-G17, 2026-12-27)
+## 9. `phase_to_approval` view (FR-G17)
 
 The named composed answer for one asset × as-of — no new ledger, skill or tool:
 

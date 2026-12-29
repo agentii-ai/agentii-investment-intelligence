@@ -1,10 +1,9 @@
 # company-lifecycle-report — Company Lifecycle Standard (Biotech Stock Review 1.0)
 
-Working summary of the six-dimension Biotech Stock Review 1.0 standard (spec 055 FR-B09, 2026-12-28
-Round 5). All text is an original paraphrase; the canonical fixture is the frozen CRNX baseline
+Working summary of the six-dimension Biotech Stock Review 1.0 standard. All text is an original paraphrase; the canonical fixture is the frozen CRNX baseline
 (2,041 daily · 33 quarters · 452 events · 19 programs · 19 trials; `fixtures/company-lifecycle-six-dim/`).
 The four-category 澄屿生物 simulated case (187 events, 3 programs, window 2019-01-10 → 2026-09-25)
-remains the legacy validation regression fixture (SC-020).
+remains the legacy validation regression fixture.
 
 ## 1. Company boundary and window
 
@@ -99,10 +98,10 @@ vocabulary; OHLCV invariants; earnings date/quarter uniqueness + marks + session
 reaction + `sensitive`; `dates` markers; `highlights` reference an existing announcement; B `kind`
 defaulting; `netM` vs `periodAmount` exclusivity; window bounds.
 
-## 8. Review capabilities (2026-12-29 — 077 report additions)
+## 8. Review capabilities
 
-The upgraded 077 five-company report is the validation-MVP reference for these six-dimension
-`review.html` capabilities (adopted as FR-B09 requirements, 2026-12-29 Round 5):
+The five-company validation report is the reference for these six-dimension
+`review.html` capabilities:
 
 - **Quarterly earnings disclosure block** — per-quarter EPS / revenue actual vs consensus
   (`pipeline.earnings_calendar` via `search_earnings_calendar`; `eps` / `epsEst` / `rev` / `revEst`),
@@ -122,8 +121,8 @@ The upgraded 077 five-company report is the validation-MVP reference for these s
   tone-coloured key dates (IPO / Day 1 · NDA/BLA submission · first FDA approval · acquisition
   announced · last trade · merger close · delisting · observation cut-off).
 
-The updated 077 earnings table also carries three platform-only fields now adopted as optional
+The updated earnings table also carries three platform-only fields adopted as optional
 `earnings[]` item fields (`contracts/company-lifecycle-data-json.md`): `analystCount`
 (`number_analysts`), `earningsTime` (`earnings_time`), `calendarStatus` (`event_status`) —
 `search_earnings_calendar` serves `event_status` today; `number_analysts` / `earnings_time` remain
-a small FR-K05 enhancement request (owner 058; null until then).
+pending platform support (null until then).

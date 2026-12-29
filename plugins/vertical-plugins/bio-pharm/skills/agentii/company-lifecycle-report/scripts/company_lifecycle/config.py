@@ -3,7 +3,7 @@
 Everything here is derived from the 055 contracts
 (`contracts/company-event-codes.md`, `contracts/company-lifecycle-data-json.md`).
 The 077 view-model contract (`contracts/company-lifecycle-view-model.md`) and template copies
-are retired to legacy (Round 5, 2026-12-28).
+are retired to legacy.
 No numbers here are measured values — measured counts are computed at run time.
 
 The skill reads ALL data through agentii MCP tools (FR-D11): this module carries no
@@ -22,7 +22,7 @@ AS_OF = "2026-12-27"
 
 SKILL_DIR = Path(__file__).resolve().parents[2]
 ASSETS_DIR = SKILL_DIR / "assets"
-# Biotech Stock Review 1.0 generator assets (Round 5): review.html · prepare.js · generate.cjs ·
+# Biotech Stock Review 1.0 generator assets: review.html · prepare.js · generate.cjs ·
 # entry.html · 新公司空白数据.json. The 077 template copies live in legacy/055-company-lifecycle-077/.
 BIOTECH_STOCK_REVIEW_DIR = ASSETS_DIR / "biotech-stock-review"
 
