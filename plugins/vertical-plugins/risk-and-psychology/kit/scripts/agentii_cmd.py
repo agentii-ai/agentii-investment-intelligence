@@ -385,13 +385,30 @@ CORE_BUDGET_KEYS = ("max_concurrent_subagents", "max_tasks_per_day",
                     "max_active_theses")
 CORE_REGIMES = ("EXPANSION", "CONTRACTION", "STAGFLATION", "RECOVERY")
 
+# The pre-FR-E08(n) template (before T190, 2026-12-30) used short constraint ids
+# and a different budget key. A workspace ratified from THAT template still
+# carries them, so the core gate must accept both names for the same cap — a
+# template rename must not un-ratify a live constitution (found 2026-12-30: all
+# four live workspaces failed the gate right after the rename).
+CORE_CAP_ALIASES = {
+    "max_single_position_pct": "POS_SINGLE",
+    "max_binary_catalyst_pct": "POS_BINARY",
+    "max_stop_loss_pct": "STOP_THESIS",
+    "max_sector_concentration_pct": "CONC_SECTOR",
+    "max_macro_exposure_pct": "EXPO_MACRO",
+}
+CORE_BUDGET_ALIASES = {"max_active_theses": "max_theses_active"}
+
 
 def core_gate_problems(workspace: Path) -> list[tuple[str, str]]:
     """The core ratification gate (FR-E08(n), 2026-12-29 Round 11).
 
     Only the five risk caps, the three budgets and the regime declaration of
     `constitution.yaml` are gated. Anything unfilled / non-numeric returns a
-    problem — the gate is empty only when the core is real."""
+    problem — the gate is empty only when the core is real.
+
+    Each cap is looked up by its canonical id and, failing that, by the legacy
+    pre-T190 id (CORE_CAP_ALIASES); the budgets likewise (CORE_BUDGET_ALIASES)."""
     import yaml as _yaml
 
     yaml_file = workspace / "constitution.yaml"
@@ -409,6 +426,8 @@ def core_gate_problems(workspace: Path) -> list[tuple[str, str]]:
     for cid in CORE_CAP_IDS:
         c = cons.get(cid)
         if c is None:
+            c = cons.get(CORE_CAP_ALIASES.get(cid, ""))
+        if c is None:
             problems.append(("DEP_MISSING",
                              f"constitution.yaml: core risk cap '{cid}' missing"))
             continue
@@ -422,6 +441,8 @@ def core_gate_problems(workspace: Path) -> list[tuple[str, str]]:
     budgets = budgets if isinstance(budgets, dict) else {}
     for k in CORE_BUDGET_KEYS:
         v = budgets.get(k)
+        if not isinstance(v, (int, float)) and CORE_BUDGET_ALIASES.get(k) in budgets:
+            v = budgets.get(CORE_BUDGET_ALIASES[k])
         if not isinstance(v, (int, float)):
             problems.append(("ASSUMPTION_UNPINNED",
                              f"constitution.yaml: core budget '{k}' is unfilled ({v!r})"))
