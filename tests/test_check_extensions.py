@@ -58,12 +58,12 @@ def sandbox(tmp_path):
     # do with the extension under test. Measured: adding both takes `test_baseline_green` and the
     # conditional-state cases from red to green with no other change.
     for sub in ["scripts", "contracts", "plugins", "managed-agent-cookbooks",
-                ".claude-plugin", "data-tools", ".github", "tests"]:
+                ".claude-plugin", "data-tools", ".github", "tests", "commands"]:
         src = REPO_ROOT / sub
         if src.exists():
             shutil.copytree(src, dst / sub)
-    # registry + schema live at root
-    for f in ["skill-registry.yaml"]:
+    # registry + schema + README live at root (Check 56 reads the README counts)
+    for f in ["skill-registry.yaml", "README.md"]:
         if (REPO_ROOT / f).exists():
             shutil.copy2(REPO_ROOT / f, dst / f)
     return dst
@@ -169,7 +169,7 @@ def test_license_boundary_allows_permissive_import(sandbox):
 
 def _a_sandbox_skill(sandbox):
     return sorted((sandbox / "plugins").glob(
-        "vertical-plugins/*/skills/agentii/*/SKILL.md"))[0]
+        "vertical-plugins/*/skills/*/SKILL.md"))[0]
 
 
 def test_check54_a_skill_declaring_no_section_list_is_reported(sandbox):
@@ -250,7 +250,7 @@ def test_check53_does_not_fire_on_the_legitimate_placeholder_forms(sandbox):
     below is what stops it passing because nothing was there to flag.
     """
     shipped = [f for f in (sandbox / "plugins").glob(
-        "vertical-plugins/*/skills/agentii/*/SKILL.md") if not f.is_symlink()]
+        "vertical-plugins/*/skills/*/SKILL.md") if not f.is_symlink()]
     with_placeholders = [f for f in shipped
                          if "{ticker}" in f.read_text(encoding="utf-8", errors="ignore")]
     assert len(with_placeholders) > 20, (

@@ -26,7 +26,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FILES = glob.glob(str(ROOT / "plugins/vertical-plugins/**/skills/agentii/*/SKILL.md"), recursive=True)
+FILES = glob.glob(str(ROOT / "plugins/vertical-plugins/*/skills/*/SKILL.md"), recursive=True)
 
 CURL = ('!curl -s -o /dev/null -w "%{http_code}" --max-time 2 '
         'https://mcp.agentii.ai/mcp/health 2>/dev/null || echo "UNREACHABLE"')

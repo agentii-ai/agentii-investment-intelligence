@@ -125,7 +125,7 @@ def _triggers(name: str) -> list[str]:
 
 def ensure_vertical(vertical: str, description: str) -> Path:
     vdir = PLUGINS / vertical
-    (vdir / "skills" / "agentii").mkdir(parents=True, exist_ok=True)
+    (vdir / "skills").mkdir(parents=True, exist_ok=True)
     (vdir / "commands").mkdir(parents=True, exist_ok=True)
     # FR-E08(i): vertical plugins carry NO .mcp.json — the single MCP declaration
     # lives in the meta-plugin (plugins/agentii-plugin/.mcp.json). A vertical
@@ -143,7 +143,7 @@ def ensure_vertical(vertical: str, description: str) -> Path:
 def create_skill(vertical: str, name: str, description: str, protocol: list[str],
                  *, force: bool = False) -> Path:
     vdir = PLUGINS / vertical
-    sk_dir = vdir / "skills" / "agentii" / name
+    sk_dir = vdir / "skills" / name
     sk_md = sk_dir / "SKILL.md"
     if sk_md.exists() and not force:
         raise SystemExit(f"refusing to overwrite existing {sk_md} (use --force)")

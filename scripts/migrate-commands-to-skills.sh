@@ -3,7 +3,7 @@
 # Migration complete. All 32 command files deleted per FR-014k.
 # SKILL.md is the single entrance. This script is preserved for historical reference.
 exit 0
-# Feature: 023 — Namespace isolation via skills/agentii/ directory (FR-014a)
+# Feature: 023 — Namespace isolation via skills/<name>/ directory (FR-014a; flat per FR-E08(a))
 
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -58,7 +58,7 @@ TOTAL=0
 
 for vertical in "${VERTICALS[@]}"; do
   COMMANDS_DIR="$REPO_ROOT/plugins/vertical-plugins/$vertical/commands"
-  SKILLS_DIR="$REPO_ROOT/plugins/vertical-plugins/$vertical/skills/agentii"
+  SKILLS_DIR="$REPO_ROOT/plugins/vertical-plugins/$vertical/skills"
 
   [[ -d "$COMMANDS_DIR" ]] || continue
 
@@ -142,14 +142,14 @@ This skill follows the agentii retrieval protocol. Retrieval scope: **$retrieval
 | MCP server unreachable | Retry once; if persistent, halt with AGENTII_MCP_UNREACHABLE |
 SKILLEOF
 
-    echo "  ✅ skills/agentii/$name/SKILL.md (scope=$retrieval_scope, tools=$(echo "$allowed_tools" | tr ',' ' ' | wc -w | xargs), triggers=$(echo "$description" | tr ',' '\n' | wc -l | xargs))"
+    echo "  ✅ skills/$name/SKILL.md (scope=$retrieval_scope, tools=$(echo "$allowed_tools" | tr ',' ' ' | wc -w | xargs), triggers=$(echo "$description" | tr ',' '\n' | wc -l | xargs))"
     TOTAL=$((TOTAL + 1))
   done
 done
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "Migrated $TOTAL commands → skills/agentii/<name>/SKILL.md"
+echo "Migrated $TOTAL commands → skills/<name>/SKILL.md"
 echo "Each has: ≥10 trigger phrases, correct retrieval_scope,"
 echo "per-skill allowed_tools, and per-vertical temporal_scope."
 echo "Namespace: /agentii:<name> for manual use + model auto-activation"

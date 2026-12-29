@@ -1,1 +1,0 @@
-../../vertical-plugins/industry-analysis/commands/competitive-positioning.md

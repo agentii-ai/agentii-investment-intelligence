@@ -145,7 +145,7 @@ def _registered_subcommands() -> set[str]:
 
 
 def _skill_names() -> set[str]:
-    skills = KIT / "plugins" / "vertical-plugins" / "scenarios" / "skills" / "agentii"
+    skills = KIT / "plugins" / "vertical-plugins" / "scenarios" / "skills"
     return {d.name for d in skills.iterdir() if (d / "SKILL.md").is_file()} \
         if skills.is_dir() else set()
 
@@ -188,10 +188,10 @@ def _counts() -> int:
     tot = len(entries)
     tpl_dir = KIT / "plugins" / "vertical-plugins" / "scenarios" / "templates"
     tpl = [p for p in tpl_dir.iterdir() if p.is_file() and "template" in p.name] if tpl_dir.is_dir() else []
-    kitskills = KIT / "plugins" / "vertical-plugins" / "scenarios" / "skills" / "agentii"
+    kitskills = KIT / "plugins" / "vertical-plugins" / "scenarios" / "skills"
     kit = [d for d in kitskills.iterdir() if (d / "SKILL.md").is_file()] if kitskills.is_dir() else []
-    modefiles = list((KIT / "plugins").glob("vertical-plugins/*/skills/agentii/*/references/modes.md"))
-    skildirs = list((KIT / "plugins").glob("vertical-plugins/*/skills/agentii/*/"))
+    modefiles = list((KIT / "plugins").glob("vertical-plugins/*/skills/*/references/modes.md"))
+    skildirs = list((KIT / "plugins").glob("vertical-plugins/*/skills/*/"))
     default_only = sum(1 for e in entries if (e.get("modes") or []) == ["default"])
     total_modes = sum(len(e.get("modes") or []) for e in entries)
 

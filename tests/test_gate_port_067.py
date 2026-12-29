@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = ROOT / "plugins/vertical-plugins/equity-research-core/skills/agentii"
+SKILLS = ROOT / "plugins/vertical-plugins/equity-research-core/skills"
 
 NINE = [
     "business-model", "competitive", "earnings-sentiment", "growth-strategy",

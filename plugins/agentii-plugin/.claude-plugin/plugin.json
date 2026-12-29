@@ -1,7 +1,7 @@
 {
   "name": "agentii",
   "version": "3.3.0",
-  "description": "Institutional-grade equity research skills for AI agents. 80 skills across 14 verticals, exposed under a single /agentii:skill-name namespace and powered by agentii.ai's agent-use-ready SEC filing data plane.",
+  "description": "Institutional-grade equity research skills for AI agents. 85 skills across 14 verticals, exposed under a single /agentii:skill-name namespace and powered by agentii.ai's agent-use-ready SEC filing data plane.",
   "author": {
     "name": "agentii-ai",
     "url": "https://agentii.ai"

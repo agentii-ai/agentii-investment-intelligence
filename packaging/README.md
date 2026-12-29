@@ -29,7 +29,7 @@ bash packaging/export.sh
 bash packaging/export.sh --target codex,cowork,generic-cli
 
 # single skill
-bash packaging/export.sh --skill plugins/vertical-plugins/macro-strategy/skills/agentii/rate-cycle
+bash packaging/export.sh --skill plugins/vertical-plugins/macro-strategy/skills/rate-cycle
 ```
 
 ## Relationship to Skill Seekers

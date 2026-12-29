@@ -2,21 +2,29 @@
 
 Where an installed skill finds the kit's `scripts/`. Every spec 046 scenario skill
 (`challenge`, `clarify`, `constitution`, `converge`, `full-equity-research`,
-`implement`, `plan`, `specify`, `synthesize`, `tasks`) executes Python that lives in
-the **kit checkout**, and no install channel ships it:
+`implement`, `plan`, `report`, `specify`, `synthesize`, `tasks`) and every skill
+that runs the validation gate executes Python from the **kit** (scripts, contracts,
+templates, presets, report-types, `style.md`, `skill-registry.yaml`, `data-tools`).
 
-| channel | skills | `scripts/` |
+**Every install channel carries the kit** (FR-E08(c), 2026-12-29 Round 9 / U3):
+
+| channel | skills | kit |
 |---|---|---|
-| `~/.claude/skills/agentii/` (via `copy-skills-local.sh`) | 80 | **absent** |
-| `plugins/agentii-plugin/` (the published meta-plugin) | 80 | **absent** |
-| `packaging/targets/claude-code/<skill>/` | 80 | **absent** |
-| a git checkout of this repo | 80 | 52 `.py` |
+| `<target>/.claude/skills/<name>/` via `copy-skills-local.sh` | 85 (flat) | **present** — `<target>/.claude/agentii-kit/` (extracted with `git archive`) |
+| `plugins/agentii-plugin/` (the published meta-plugin) | 85 (flat) | **present** — `<plugin>/kit/` |
+| each vertical plugin (`plugins/vertical-plugins/<v>/`) | its vertical's skills (flat) | **present** — `<plugin>/kit/` |
+| a git checkout of this repo | 85 (flat) | the checkout itself (`scripts/`, 158 tracked files) |
 
-So until 2026-09-20 every one of these skills assumed `CWD` was the checkout root —
-`synthesize/SKILL.md` literally opened with `cd agentii-investment-intelligence` — and
-**no document said so**. `CLAUDE_PLUGIN_ROOT` appeared zero times in the kit. An
-installed skill run from a workspace directory simply failed to find its own tooling,
-and the failure looked like a missing file rather than a missing dependency.
+The kit subtree in the plugin channels is repo-relative: `<plugin>/kit/scripts/…`,
+`<plugin>/kit/contracts/…`, `<plugin>/kit/plugins/vertical-plugins/scenarios/…`.
+Kit scripts resolve `ROOT/<path>` from their own location (`ROOT = parents[1]` of
+`scripts/…`), so the mirror resolves the same way as a checkout.
+
+Until 2026-12-29 no install channel shipped `scripts/` at all, and every skill
+assumed `CWD` was the checkout (`synthesize/SKILL.md` literally opened with
+`cd agentii-investment-intelligence`). `CLAUDE_PLUGIN_ROOT` appeared zero times.
+An installed skill run from a workspace directory simply failed to find its own
+tooling, and the failure looked like a missing file rather than a missing dependency.
 
 ## The rule
 
@@ -30,11 +38,29 @@ Run this before the first `scripts/…` invocation in a skill. `KIT` is the answ
 ```bash
 # --- resolve the agentii kit root (contracts/kit-root.md) ---
 KIT=""
-for c in "${AGENTII_KIT_ROOT:-}" \
-         "$(cat "$HOME/.claude/skills/agentii/.kit-root" 2>/dev/null)" \
-         "${CLAUDE_PLUGIN_ROOT:-}"; do
-  [ -n "$c" ] && [ -f "$c/scripts/agentii_cmd.py" ] && { KIT="$c"; break; }
-done
+# 1. explicit override
+if [ -n "${AGENTII_KIT_ROOT:-}" ] && [ -f "$AGENTII_KIT_ROOT/scripts/agentii_cmd.py" ]; then KIT="$AGENTII_KIT_ROOT"; fi
+# 2. workspace-local kit (walk-up) — written by copy-skills-local.sh (FR-E08(c))
+if [ -z "$KIT" ]; then
+  d="$PWD"
+  while [ "$d" != "/" ]; do
+    [ -f "$d/.claude/agentii-kit/scripts/agentii_cmd.py" ] && { KIT="$d/.claude/agentii-kit"; break; }
+    d="$(dirname "$d")"
+  done
+fi
+# 3. plugin channel kit at CLAUDE_PLUGIN_ROOT
+if [ -z "$KIT" ] && [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ -f "$CLAUDE_PLUGIN_ROOT/kit/scripts/agentii_cmd.py" ]; then
+  KIT="$CLAUDE_PLUGIN_ROOT/kit"
+fi
+# 4. HOME pointer (written by copy-skills-local.sh) / checkout fallbacks
+if [ -z "$KIT" ]; then
+  for c in "$(cat "$HOME/.claude/skills/.kit-root" 2>/dev/null)" \
+           "$(cat "$HOME/.claude/skills/agentii/.kit-root" 2>/dev/null)" \
+           "$HOME/.claude/agentii-kit"; do
+    [ -n "$c" ] && [ -f "$c/scripts/agentii_cmd.py" ] && { KIT="$c"; break; }
+  done
+fi
+# 5. checkout walk-up (dogfooding inside the repo)
 if [ -z "$KIT" ]; then
   d="$PWD"
   while [ "$d" != "/" ]; do
@@ -42,22 +68,26 @@ if [ -z "$KIT" ]; then
     d="$(dirname "$d")"
   done
 fi
+[ -n "$KIT" ] || { echo "agentii kit not found — see contracts/kit-root.md" >&2; exit 1; }
 ```
 
 In precedence order:
 
-1. **`$AGENTII_KIT_ROOT`** — the explicit override. Set it when the checkout lives
-   somewhere unusual, or when several checkouts exist and you need a specific one.
-2. **`<skills-dst>/.kit-root`** — the pointer `copy-skills-local.sh` writes at install
-   time. One line, an absolute path to the checkout it was installed from.
-3. **`$CLAUDE_PLUGIN_ROOT`** — set by Claude Code when a skill runs from a plugin. It
-   does not contain `scripts/` today, so this branch normally fails the sentinel; it is
-   listed because it is the correct answer *if* the plugin ever ships them.
-4. **walk up from `$PWD`** — covers the dogfooding case, where an agent is working
-   inside the checkout itself.
+1. **`$AGENTII_KIT_ROOT`** — the explicit override. Set it when several kits exist and
+   you need a specific one.
+2. **workspace-local kit, walk-up** — `<dir>/.claude/agentii-kit/` written by
+   `copy-skills-local.sh`. A copied install resolves here **without a checkout**
+   (FR-E08(c), SC-033(iii)).
+3. **`$CLAUDE_PLUGIN_ROOT/kit`** — set by Claude Code when a skill runs from a plugin.
+   Every plugin channel carries the kit at `<plugin>/kit/` (FR-E08(c)).
+4. **HOME pointer / checkout fallbacks** — `.claude/skills/.kit-root` (the pointer
+   `copy-skills-local.sh` writes; the pre-2026-12-29 nested path
+   `.claude/skills/agentii/.kit-root` is still read), then `~/.claude/agentii-kit`.
+5. **checkout walk-up** — the dogfooding case, where an agent is working inside the
+   checkout itself.
 
 `scripts/agentii_cmd.py` is the sentinel: it is the kit's core command module, it is
-present in every checkout, and nothing else in the world has that path.
+present in every kit copy, and nothing else in the world has that path.
 
 ### Step 2 — assert the script you actually need
 
@@ -68,7 +98,7 @@ copy sat at 2.2.1 missing 9 scripts, including `render_report.py`.
 ```bash
 [ -f "$KIT/scripts/render_report.py" ] || {
   echo "render_report.py missing from $KIT." >&2
-  echo "That checkout is stale — $KIT/scripts/ should hold the current kit." >&2
+  echo "That kit copy is stale — $KIT/scripts/ should hold the current kit." >&2
   exit 1
 }
 ```
@@ -83,11 +113,10 @@ python3 "$KIT/scripts/render_report.py" render --thesis "$THESIS" --keep-pdf
 
 ```bash
 [ -n "$KIT" ] || {
-  echo "agentii kit not found. The kit's scripts do not ship with the skills." >&2
-  echo "Fix: clone the kit and record the pointer, then re-run:" >&2
-  echo "  git clone <kit-url> ~/agentii-investment-intelligence" >&2
-  echo "  bash ~/agentii-investment-intelligence/scripts/copy-skills-local.sh ~" >&2
-  echo "Or set AGENTII_KIT_ROOT to an existing checkout." >&2
+  echo "agentii kit not found — see contracts/kit-root.md" >&2
+  echo "Fix: re-run the installer from a checkout:" >&2
+  echo "  bash ~/agentii-investment-intelligence/scripts/copy-skills-local.sh ." >&2
+  echo "Or set AGENTII_KIT_ROOT to an existing kit directory." >&2
   exit 1
 }
 ```
@@ -101,21 +130,21 @@ reproduces that class exactly, one layer up. It must fail with the remedy in the
 
 ## Consequence, stated plainly
 
-**The checkout is a runtime dependency.** `copy-skills-local.sh` records where it is; it
-does not copy it. Deleting or moving the checkout breaks every scenario skill until the
-installer is re-run or `AGENTII_KIT_ROOT` is set.
-
-That is the accepted trade — the alternative was duplicating ~53 scripts per install,
-which drifts silently and cannot be fixed by editing the kit. What makes it safe is that
-every failure is loud and names the one-line remedy, never a wrong answer.
+The kit ships on every channel: the local copy extracts it to
+`<target>/.claude/agentii-kit/` with `git archive`; the plugin channels carry it at
+`<plugin>/kit/`. A copied install therefore needs **no checkout** — the checkout is a
+development convenience, not a runtime dependency. `AGENTII_KIT_ROOT` still wins when
+several kits exist (risk 33: a stale kit must be overridable, and the workspace-local
+kit is tried before the HOME pointer).
 
 ## Who writes the pointer
 
 `scripts/copy-skills-local.sh`, at install:
 
 ```bash
-printf '%s\n' "$REPO_ROOT" > "$SKILLS_DST/.kit-root"
+printf '%s\n' "$REPO_ROOT" > "$SKILLS_DST/.kit-root"   # $SKILLS_DST = <target>/.claude/skills
 ```
 
 It writes the **absolute** path of the checkout it ran from. Re-running the installer
-rewrites it, so an upgrade that moves the checkout updates the pointer.
+rewrites it, so an upgrade that moves the checkout updates the pointer. It is the
+fallback — the workspace-local kit (Step 1.2) is preferred.

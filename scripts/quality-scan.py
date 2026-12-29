@@ -126,7 +126,7 @@ def apply_fix(skill_dir: Path, report: dict) -> list[str]:
 
 
 def _skill_dirs(skills_root: Path) -> list[Path]:
-    return [p.parent for p in sorted(Path(skills_root).glob("vertical-plugins/*/skills/agentii/*/SKILL.md"))]
+    return [p.parent for p in sorted(Path(skills_root).glob("vertical-plugins/*/skills/*/SKILL.md"))]
 
 
 def persist_scores(reports: list[dict], registry_path: Path) -> None:

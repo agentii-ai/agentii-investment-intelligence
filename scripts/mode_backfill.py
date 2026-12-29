@@ -108,7 +108,7 @@ def set_essentials(skill_dir: Path, slugs: list[str]) -> None:
 def backfill_essentials() -> int:
     """The 9 mode-bearing skills get essentials_modes = their first ≤3 modes."""
     done = 0
-    for sk in sorted(PLUGINS.glob("*/skills/agentii/*/SKILL.md")):
+    for sk in sorted(PLUGINS.glob("*/skills/*/SKILL.md")):
         skill_dir = sk.parent
         modes = existing_modes(skill_dir)
         if not modes:
@@ -121,7 +121,7 @@ def backfill_essentials() -> int:
 def backfill_modes() -> int:
     """The 53 skills without references/modes.md get a derived scaffold."""
     done = 0
-    for sk in sorted(PLUGINS.glob("*/skills/agentii/*/SKILL.md")):
+    for sk in sorted(PLUGINS.glob("*/skills/*/SKILL.md")):
         skill_dir = sk.parent
         if existing_modes(skill_dir):
             continue

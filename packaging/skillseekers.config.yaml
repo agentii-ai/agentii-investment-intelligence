@@ -5,7 +5,7 @@
 version: 1.0.0
 source:
   format: spec-023-skill        # canonical SKILL.md + frontmatter + references/ + .mcp.json
-  root: plugins/vertical-plugins/*/skills/agentii/*
+  root: plugins/vertical-plugins/*/skills/*
 
 invariants:
   preserve_placeholders: true   # ~~macro_data / ~~market_data / ~~earnings_data verbatim (C1)

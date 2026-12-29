@@ -1,1 +1,0 @@
-../../vertical-plugins/options-derivatives/commands/income-strategies.md

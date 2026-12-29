@@ -1,0 +1,1208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentii.ai/contracts/073/deck-spec.schema.json",
+  "title": "Deck spec (v2.2)",
+  "description": "Native PPTX deck contract. Extends 072's slide-plan with model bindings, layouts, native charts/tables, source footers, per-slide traces in speaker notes, design-conformance metadata and, for pitch-deck, the normative twelve-archetype grammar with the v2.2 pitch page contracts with a duration-based slide budget and structural argument fields. One message per slide; every content slide carries an exhibit, a source and a trace for every figure.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec_version",
+    "deck_type",
+    "title",
+    "template",
+    "theme_mode",
+    "design_token_version",
+    "slide_size",
+    "slide_layouts",
+    "sections",
+    "slides",
+    "bindings",
+    "source_footers",
+    "speaker_notes"
+  ],
+  "properties": {
+    "spec_version": {
+      "type": "string",
+      "enum": [
+        "2.0",
+        "2.1",
+        "2.2"
+      ]
+    },
+    "deck_type": {
+      "type": "string",
+      "enum": [
+        "pitch-deck",
+        "earnings-preview",
+        "ic-board-deck",
+        "sector-overview",
+        "valuation-deck"
+      ]
+    },
+    "slide_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minutes",
+        "min_slides",
+        "max_slides"
+      ],
+      "properties": {
+        "minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "min_slides": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_slides": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "pitch_rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thesis_clarity": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "evidence_quality": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "catalyst_specificity": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "valuation_rigor": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "risk_handling": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "floor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "falsification": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Optional corpus dimension: counter-evidence addressed per pillar."
+        }
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "primary_ticker": {
+      "type": "string",
+      "pattern": "^[A-Z0-9.-]{1,10}$"
+    },
+    "as_of_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "author": {
+      "type": "string"
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        }
+      }
+    },
+    "theme_mode": {
+      "type": "string",
+      "enum": [
+        "default",
+        "firm-brand"
+      ]
+    },
+    "design_token_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "slide_size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width_in",
+        "height_in",
+        "width_pt",
+        "height_pt",
+        "scale"
+      ],
+      "properties": {
+        "width_in": {
+          "type": "number",
+          "const": 13.333
+        },
+        "height_in": {
+          "type": "number",
+          "const": 7.5
+        },
+        "width_pt": {
+          "type": "number",
+          "const": 960
+        },
+        "height_pt": {
+          "type": "number",
+          "const": 540
+        },
+        "scale": {
+          "type": "number",
+          "const": 1.333333
+        }
+      }
+    },
+    "slide_layouts": {
+      "type": "object",
+      "minProperties": 5,
+      "patternProperties": {
+        "^[a-z][a-z0-9-]+$": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "master"
+          ],
+          "properties": {
+            "master": {
+              "type": "string"
+            },
+            "placeholders": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "w": {
+                    "type": "number"
+                  },
+                  "h": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "name",
+                  "type"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "conclusion"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "conclusion": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 240
+          },
+          "pillar_ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slide_index",
+          "kind",
+          "layout_name",
+          "title",
+          "message"
+        ],
+        "properties": {
+          "slide_index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cover",
+              "executive_summary",
+              "divider",
+              "content",
+              "appendix",
+              "disclaimer"
+            ]
+          },
+          "archetype": {
+            "type": "string",
+            "enum": [
+              "title_thesis",
+              "company_snapshot",
+              "industry_context",
+              "business_overview",
+              "pillar",
+              "catalyst",
+              "valuation",
+              "financials",
+              "risk_rebuttal",
+              "returns_ask",
+              "comparison",
+              "other"
+            ]
+          },
+          "content_blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "bullets",
+                    "table",
+                    "chart",
+                    "diagram",
+                    "kpi_cards",
+                    "timeline"
+                  ]
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "observable_event": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "horizon": {
+                  "type": "string",
+                  "enum": [
+                    "near",
+                    "medium",
+                    "long"
+                  ]
+                },
+                "catalyst_type": {
+                  "type": "string",
+                  "enum": [
+                    "macro",
+                    "product",
+                    "capital_allocation",
+                    "earnings",
+                    "regulatory",
+                    "management_change",
+                    "m_and_a",
+                    "index_event",
+                    "other"
+                  ]
+                },
+                "severity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              }
+            }
+          },
+          "ask": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target_price",
+              "upside_pct",
+              "horizon",
+              "action"
+            ],
+            "properties": {
+              "target_price": {
+                "type": "number"
+              },
+              "upside_pct": {
+                "type": "number"
+              },
+              "horizon": {
+                "type": "string",
+                "enum": [
+                  "near",
+                  "medium",
+                  "long"
+                ]
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "buy",
+                  "sell",
+                  "short",
+                  "pair",
+                  "watch"
+                ]
+              }
+            }
+          },
+          "layout_name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "message": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 240
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "section": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exhibit_ref": {
+            "type": "string"
+          },
+          "exemption": {
+            "type": "string",
+            "enum": [
+              "cover",
+              "executive_summary",
+              "divider",
+              "appendix",
+              "disclaimer"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": []
+          },
+          "binding_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "chart_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "table_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "source_footer": {
+            "type": "string"
+          },
+          "speaker_notes": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "nav_band",
+                "title",
+                "takeaway",
+                "exhibit",
+                "source_footer",
+                "page_number"
+              ]
+            }
+          },
+          "trace_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": [],
+            "description": "One model cell/named range or citation per figure; rendered in native speaker notes, never on the slide canvas."
+          },
+          "consensus_contrast": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The consensus view the thesis contradicts (corpus title_thesis contract)."
+          },
+          "valuation_method": {
+            "type": "string",
+            "enum": [
+              "multiple",
+              "sotp",
+              "bridge",
+              "dcf",
+              "other"
+            ],
+            "description": "Declared primary valuation method (corpus is multiples-first)."
+          },
+          "assumptions": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Assumption footnote for the valuation page."
+          },
+          "footnotes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Numbered footnotes rendered above the source line."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "content"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "section",
+                "exhibit_ref",
+                "binding_refs",
+                "source_footer",
+                "trace_refs"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "divider"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "section"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "cover",
+                    "executive_summary",
+                    "appendix",
+                    "disclaimer"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "exemption"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slide_index",
+          "object_id",
+          "target"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slide_index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "object_id": {
+            "type": "string"
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "named_range",
+                  "cell",
+                  "citation"
+                ]
+              },
+              "workbook_path": {
+                "type": "string"
+              },
+              "sheet": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              },
+              "citation_url": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "named_range"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "workbook_path",
+                    "name"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "cell"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "workbook_path",
+                    "sheet",
+                    "ref"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "citation"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "citation_url"
+                  ]
+                }
+              }
+            ]
+          },
+          "expected_value": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ]
+          },
+          "format": {
+            "type": "string"
+          },
+          "last_synced_model_hash": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "charts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "chart_type",
+          "data_ref",
+          "title",
+          "native"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "chart_type": {
+            "type": "string",
+            "enum": [
+              "bar",
+              "stacked-bar",
+              "line",
+              "area",
+              "scatter",
+              "pie",
+              "doughnut",
+              "waterfall"
+            ]
+          },
+          "data_ref": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "x_axis_label": {
+            "type": "string"
+          },
+          "y_axis_label": {
+            "type": "string"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "ref": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "ref"
+              ]
+            }
+          },
+          "color_palette": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          },
+          "position": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number"
+              },
+              "h": {
+                "type": "number"
+              }
+            }
+          },
+          "native": {
+            "type": "boolean"
+          },
+          "image_exception": {
+            "type": "string"
+          },
+          "image_path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workspace-relative image asset for a declared image exception."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "image_exception": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "image_exception"
+              ]
+            },
+            "then": {
+              "required": [
+                "native",
+                "image_path"
+              ],
+              "properties": {
+                "native": {
+                  "const": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "image_exception": {
+                  "type": "string"
+                }
+              },
+              "not": {
+                "required": [
+                  "image_exception"
+                ]
+              }
+            },
+            "then": {
+              "properties": {
+                "native": {
+                  "const": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "columns",
+          "rows"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "highlight_rows": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "totals_row_index": {
+            "type": "integer"
+          },
+          "number_formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "row_number_formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional per-row format overrides; a finance table often mixes currency rows and percent rows."
+          },
+          "position": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number"
+              },
+              "h": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "source_footers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slide_index",
+          "citation"
+        ],
+        "properties": {
+          "slide_index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "citation": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "speaker_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slide_index",
+          "text"
+        ],
+        "properties": {
+          "slide_index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "trace_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": [],
+            "description": "Required for content slides; the notes carry the model/citation trace behind each figure."
+          }
+        }
+      }
+    },
+    "design_conformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token_version",
+        "scale",
+        "zones",
+        "result"
+      ],
+      "properties": {
+        "token_version": {
+          "type": "string"
+        },
+        "scale": {
+          "type": "number",
+          "const": 1.333333
+        },
+        "zones": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "nav_band",
+              "title",
+              "takeaway",
+              "exhibit",
+              "source_footer",
+              "page_number",
+              "cover_identity",
+              "pillar_tiles",
+              "divider",
+              "appendix",
+              "disclaimer"
+            ]
+          }
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "not_run"
+          ]
+        }
+      }
+    },
+    "companion_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "required_sections"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "required_sections": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "as_of_cutoff": {
+      "type": "string",
+      "format": "date",
+      "description": "Inherited from the source model for a historical deck."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "deck_type": {
+            "const": "pitch-deck"
+          },
+          "spec_version": {
+            "enum": [
+              "2.1",
+              "2.2"
+            ]
+          }
+        },
+        "required": [
+          "deck_type",
+          "spec_version"
+        ]
+      },
+      "then": {
+        "required": [
+          "slide_budget"
+        ],
+        "properties": {
+          "slides": {
+            "items": {
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "kind": {
+                        "const": "content"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "archetype"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "cover",
+                          "divider",
+                          "appendix",
+                          "disclaimer"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "archetype": false
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "archetype": {
+                        "const": "returns_ask"
+                      }
+                    },
+                    "required": [
+                      "archetype"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "ask"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "archetype": {
+                        "const": "catalyst"
+                      }
+                    },
+                    "required": [
+                      "archetype"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "content_blocks"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "kind": {
+                        "const": "executive_summary"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  },
+                  "then": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

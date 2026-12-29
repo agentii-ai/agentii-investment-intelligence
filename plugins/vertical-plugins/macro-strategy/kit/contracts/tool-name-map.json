@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "version": "2.0.7",
+  "description": "Canonical tool-name mapping for the agentii-investment-intelligence package. Maps legacy prompt tool names and upstream FSI MCP connector references to spec-019 endpoint names. Also documents citation rewrite rules (FR-050) and preflight health-check templates.",
+  "system_v2_7": {
+    "_comment": "Maps tool names used in references/prompts/system_v2_7.py (the well-tested agentic long-range financial analysis prompt set) to spec-019 endpoint names that agentii-ai/apps/api/ exposes.",
+    "fetch_financial_statement": "search_xbrl_facts",
+    "fetch_stock_info": "get_company_profile",
+    "fetch_filtered_document_names": "list_sources",
+    "fetch_document_outline": "read_source_outline",
+    "fetch_document_chunk_content": "read_source_pages",
+    "search_keyword_in_filtered_documents": "search_keyword_in_source",
+    "fetch_company_profile": "get_company_profile",
+    "search_documents_by_keyword": "search_documents",
+    "unified_search": "search_unified",
+    "get_financial_highlights": "get_company_financials",
+    "get_filing_metadata": "get_sec_filing",
+    "search_filings": "search_sec_filings",
+    "get_xbrl_concept_value": "search_xbrl_facts",
+    "list_available_xbrl_concepts": "list_xbrl_concepts",
+    "get_rendered_statement": "get_statement",
+    "get_earnings_calendar": "search_earnings_calendar",
+    "get_upcoming_earnings": "list_upcoming_earnings",
+    "get_fiscal_calendar": "get_company_fiscal_calendar",
+    "get_earnings_event": "get_earnings_calendar_event",
+    "list_data_coverage": "list_coverage",
+    "get_coverage_for_ticker": "get_ticker_coverage",
+    "list_knowledge_domains": "list_domains",
+    "knowledge_staff_task": "search_cross_period"
+  },
+  "upstream_fsi": {
+    "_comment": "Maps upstream Daloopa/FactSet/S&P Global/Bloomberg/LSEG MCP connector tool references (used in anthropics/financial-services) to agentii equivalents backed by spec-019.",
+    "daloopa_search_company": "search_companies",
+    "daloopa_get_financials": "get_company_financials",
+    "daloopa_get_line_items": "search_xbrl_facts",
+    "daloopa_get_metadata": "get_sec_filing",
+    "factset_get_fundamentals": "get_company_financials",
+    "factset_get_estimates": "search_earnings_calendar",
+    "factset_get_peers": "search_companies",
+    "spglobal_company_tearsheet": "get_company_profile",
+    "spglobal_earnings_preview": "list_upcoming_earnings",
+    "bloomberg_historical_price": "__UNSUPPORTED_V1__",
+    "lseg_yield_curve": "__UNSUPPORTED_V1__",
+    "office.create_workbook": "xlsx.build",
+    "office.create_presentation": "pptx.build",
+    "office.recalc": "xlsx.recalc",
+    "office.audit_workbook": "xlsx.audit",
+    "office.read_cell": "xlsx.evaluate",
+    "office.refresh_presentation": "pptx.refresh"
+  },
+  "citation_rewrite_rules": {
+    "_comment": "Regex-based rewrites to convert upstream citation formats to the FR-050 v1.0 frozen format: [📄 <ticker> <form> p.<page>](agentii://source/<uuid>?accession=<accession>&page=<page>). The canonical format is validated by scripts/validate-citations.py.",
+    "canonical_regex": "\\[\\ud83d\\udcc4 [^\\]]+ p\\.\\d+\\]\\(agentii://source/[a-f0-9-]+\\?accession=[\\d-]+&page=\\d+\\)",
+    "rules": [
+      {
+        "name": "daloopa_source_n",
+        "pattern": "\\[Daloopa Source \\d+\\]",
+        "replacement": "__REQUIRES_CONTEXT__",
+        "note": "Daloopa citation format has no direct agentii equivalent without filing context. Port script must reconstruct the citation by joining the upstream source row to an agentii source UUID."
+      },
+      {
+        "name": "factset_bare",
+        "pattern": "\\[FactSet\\]",
+        "replacement": "__REQUIRES_CONTEXT__",
+        "note": "FactSet references lack enough metadata to construct an FR-050 citation. Port must fail loud."
+      },
+      {
+        "name": "legacy_tuple_row",
+        "pattern": "\\[\\ud83d\\udcc4\\]\\([\\w-]+-row\\)",
+        "replacement": "__REQUIRES_CONTEXT__",
+        "note": "Legacy tuple-row syntax is deprecated; must be expanded to full FR-050 form."
+      }
+    ]
+  },
+  "preflight_templates": {
+    "_comment": "Reusable MCP health-check snippets for ## Preflight sections in SKILL.md. Both must complete in <2s.",
+    "data_plane": "curl -s -o /dev/null -w \"%{http_code}\" --max-time 2 https://mcp.agentii.ai/mcp/health 2>/dev/null || echo \"UNREACHABLE\"",
+    "office_plane": "curl -s -o /dev/null -w \"%{http_code}\" --max-time 2 https://mcp.agentii.ai/office/mcp/health 2>/dev/null || echo \"UNREACHABLE\""
+  },
+  "mcp_tool_descriptions": {
+    "_comment": "Protocol-sequence position guidance for the critical-path three-layer tools per spec 023 FR-059a. Consumed by spec 019 MCP tools/list generation (FR-119). Descriptions use explicit 'AFTER X, BEFORE Y' language so agents discover the correct call sequence via tools/list without reading external documentation. The two-tier outline is exposed as TWO separate tools (read_source_outline + read_source_deep_outline) per spec 019 FR-119 — NOT as an include_deep_labels parameter.",
+    "search_documents": "Layer 1 document discovery. Use FIRST before any page-level operation to identify candidate filings by ticker, form_type, date range. Covers SEC filings (10-K/10-Q/8-K/6-K/20-F) and earnings call transcripts (form_type=earnings_call_transcript, citation prefix ect<N>). Returns page-based silver records with pre-computed labels.",
+    "search_sec_filings": "Layer 1 filing metadata index for standardized SEC forms (10-K, 10-Q, 20-F, S-1, DEF 14A). Use to discover which filings exist for a ticker and fiscal period before content retrieval.",
+    "read_source_outline": "Layer 2 page map (lightweight). Use AFTER document discovery (search_documents/search_sec_filings) and BEFORE read_source_pages. Returns ALL pages' description + keywords WITHOUT loading page_content — scan hundreds of pages' metadata to pinpoint the 3-5 relevant pages. For deeper labels (table_titles, views, drivers, metrics), escalate to the separate read_source_deep_outline tool.",
+    "read_source_deep_outline": "Layer 2.5a page map (deep). Use AFTER read_source_outline ONLY when lightweight description + keywords cannot disambiguate similar-looking pages. Returns the same base map plus table_titles, drivers, metrics, views from LLM labels. Heavier context (~15K tokens for 200 pages, ~3x lightweight) — use sparingly (~5% of filings). Eligible only for retrieval_scope: unstructured_document_search skills.",
+    "search_keyword_in_source": "Layer 2.5b optional keyword filter. Use AFTER read_source_outline and BEFORE read_source_pages to keyword-filter pages within a known document. Best for narrowing large documents (>50 pages) where the outline returns >10 candidate pages.",
+    "read_source_pages": "Layer 3 deep read. Use AFTER read_source_outline (and optionally read_source_deep_outline / search_keyword_in_source) to load full page_content with [[Table{idx}]] markers for ONLY the pages identified in prior layers. Each page carries a citation_id (UUID+page_index) for FR-050 citation traceability.",
+    "resolve_period": "Temporal resolver (spec 068). Turns a clock-qualified phrase (FY2026 Q3, Q4 FY2026, CY2025 Q3, this/last/next quarter) into the issuer's declared fiscal and calendar readings with a UUIDv5 period_id and typed errors. Use BEFORE search_cross_period or search_xbrl_facts when the query names a period; a bare quarter is ambiguous and must be qualified.",
+    "search_cross_period": "Resolves each period through resolve_period first, then runs the three-layer protocol across the resolved periods. A period that cannot be resolved is absent/error and issues no discovery query — it never widens to all dates. Status distinguishes ok, empty, absent and error; meta carries documents_discovered, date_range, date_range_source=authority, truncated, discovery_limit and discovered_by_class.",
+    "batch_search": "Multi-query consolidation primitive (spec 019 US7 / FR-051a). Use when issuing 3+ independent queries of the SAME tool type (e.g., search_xbrl_facts across 5 tickers, or search_documents across 5 form types). Batch up to 8 sub-queries per call; each successful sub-query is metered 1 credit. For multi-PERIOD parallel search use search_cross_period instead."
+  },
+  "search_institutional_holdings": "search_institutional_holdings",
+  "search_insider_trades": "search_insider_trades"
+}

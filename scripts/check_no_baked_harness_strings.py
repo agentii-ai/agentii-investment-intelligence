@@ -88,6 +88,10 @@ def check_a(verbs: set[str]) -> tuple[list[str], int]:
         if any(seg in rel for seg in ("/.venv/", "/.git/", "node_modules/",
                                       "/packaging/targets/")):
             continue
+        # Plugin-root kit mirrors (FR-E08(c)) are verbatim copies of the canonical
+        # kit (scripts/, contracts/, …) — the originals are already scanned.
+        if "/kit/" in rel:
+            continue
         scanned += 1
         for i, line in enumerate(p.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
             if _URL.search(line):

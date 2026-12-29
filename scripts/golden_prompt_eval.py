@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT_DIR = ROOT / "tests" / "golden_prompts_055"
-SKILL_DIR = ROOT / "plugins" / "vertical-plugins" / "bio-pharm" / "skills" / "agentii"
+SKILL_DIR = ROOT / "plugins" / "vertical-plugins" / "bio-pharm" / "skills"
 
 _SKILL_HINTS = {
     "market-share-tracking": ["launch_board", "loe_erosion"],

@@ -23,6 +23,9 @@ jobs:
       - name: check.py (manifest lint + skill structure)
         run: python3 scripts/check.py
 
+      - name: assemble-agentii-namespace.sh --check (FR-E08(e): flat skills, wrappers, plugin kits)
+        run: bash scripts/assemble-agentii-namespace.sh --check
+
       - name: validate-citations.py (FR-050)
         run: python3 scripts/validate-citations.py
 

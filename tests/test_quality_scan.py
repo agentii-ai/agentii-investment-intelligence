@@ -27,7 +27,7 @@ def _load():
 
 def _skill(tmp_path, *, name="demo", with_kf=True, refs=3, methodology=True,
            output_structure=True, error_handling=True):
-    d = tmp_path / "plugins" / "vertical-plugins" / "equity-research-core" / "skills" / "agentii" / name
+    d = tmp_path / "plugins" / "vertical-plugins" / "equity-research-core" / "skills" / name
     (d / "references").mkdir(parents=True)
     body = ["---", f"name: {name}", "multi_ticker_semantics: single_target", "---", ""]
     if methodology:

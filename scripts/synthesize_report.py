@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """synthesize_report.py — thesis HTML synthesis (spec 046 Q49/Q50), v0.3.0.
 
-The report CONTENT is authored by an LLM (skills/agentii/synthesize/SKILL.md);
+The report CONTENT is authored by an LLM (skills/synthesize/SKILL.md);
 this module is the deterministic scaffolding around that authorship:
 
   pack      — bundle every source markdown file verbatim into report-input.md
@@ -1440,7 +1440,7 @@ def assemble(thesis: Path, out_path: Path | None = None, *,
             "pack → author → assemble:\n"
             "  1. python3 scripts/synthesize_report.py pack --thesis <thesis-dir>\n"
             "  2. author report/content.html from report-input.md "
-            "(contract in skills/agentii/synthesize/SKILL.md)\n"
+            "(contract in skills/synthesize/SKILL.md)\n"
             "  3. python3 scripts/synthesize_report.py assemble --thesis <thesis-dir>")
     # T131 (Q94): the outline gate runs FIRST, before the content is even read.
     # Order matters: Q94 says the outline is finalised BEFORE any page is

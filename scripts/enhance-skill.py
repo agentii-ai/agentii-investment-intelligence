@@ -181,10 +181,10 @@ def insert_citations(kf_path: Path, table: str, rows: list[dict], skill_name: st
 # --------------------------------------------------------------------------- runner
 def _skill_dir(skills_root: Path, skill_entry: dict, skill_name: str) -> Optional[Path]:
     vert = skill_entry.get("vertical", "*")
-    cand = skills_root / "vertical-plugins" / vert / "skills" / "agentii" / skill_name
+    cand = skills_root / "vertical-plugins" / vert / "skills" / skill_name
     if cand.exists():
         return cand
-    hits = list(skills_root.glob(f"vertical-plugins/*/skills/agentii/{skill_name}"))
+    hits = list(skills_root.glob(f"vertical-plugins/*/skills/{skill_name}"))
     return hits[0] if hits else None
 
 

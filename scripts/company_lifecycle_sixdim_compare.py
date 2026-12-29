@@ -37,7 +37,7 @@ DEFAULT_BASELINE = ROOT.parent / "specs" / "055-med-pharm-vertical" / "fixtures"
 BASELINE_FILE = "CRNX_六维复盘数据.json"
 TICKER = "CRNX"
 MATCH_RULE = "group + code + actual (fallback announcement)"
-ASSETS = (ROOT / "plugins" / "vertical-plugins" / "bio-pharm" / "skills" / "agentii"
+ASSETS = (ROOT / "plugins" / "vertical-plugins" / "bio-pharm" / "skills"
           / "company-lifecycle-report" / "assets" / "biotech-stock-review")
 
 sys.path.insert(0, str(ROOT / "scripts"))

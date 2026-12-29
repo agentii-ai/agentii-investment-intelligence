@@ -1,0 +1,55 @@
+id: approval_forecast
+version: 1.0.0
+display_name: FDA approval forecast
+badge: APPROVAL FORECAST
+cadence: event-driven
+purpose: >
+  Judge one regulatory decision — an application or a pre-application asset — with a
+  calibrated approval probability, the six-factor basis, the precedent set and a
+  falsifier.
+audience: [portfolio_manager, research_analyst, investment_committee]
+source: owner-standard
+provenance_notes: >
+  Skeleton and chapter order from the fda-approval-forecast skill contract (spec 055
+  FR-G01-G16, FR-J01, 2026-12-27); the claim-heading rule and golden-ratio cover
+  are owner-standard.
+
+chapter_skeleton:
+  - {id: decision_scope, required: true}
+  - {id: probability_derivation, required: true}
+  - {id: precedent_set, required: true}
+  - {id: falsifier_and_change, required: true}
+  - {id: risks_and_coverage_gaps, required: true}
+  - {id: disclaimer, required: true, template_owned: true}
+
+methods:
+  - hybrid approval forecast (LLM factor extraction + deterministic statistical conversion)
+  - anchor-based probability (approval stratum or AdCom conditional)
+  - six-factor basis (efficacy, safety, label scope, trial design, precedent, AdCom risk)
+  - precedent-set check (>=5 verified outcomes to anchor)
+  - falsifier discipline
+
+required_data_surfaces:
+  - id: approval_forecast_ledger
+    description: The pack cites an approval-forecast judgment with its probability and as-of date
+    check: {kind: pack_citation, pattern: "PDUFA|approval|probability"}
+  - id: src_documents
+    description: The pack carries at least one filing/transcript citation
+    check: {kind: pack_citation, pattern: "agentii\\.ai/v/"}
+  - id: approval_base_rate
+    description: The pack cites a base-rate stratum or precedent set
+    check: {kind: pack_citation, pattern: "base rate|stratum|precedent"}
+
+exhibit_floor: 3
+page_budget: {min: 8, max: 20}
+
+deck_variant:
+  slide_budget: {min: 8, max: 16}
+  grammar: mckinsey
+  required_sections: [cover, executive_summary, section_dividers, content, appendix, disclaimer]
+
+fail_closed:
+  - no approval-forecast ledger judgment cited
+  - no source document citation in the pack
+
+authoring_checklist: references/approval-forecast-playbook.md

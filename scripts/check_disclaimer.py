@@ -109,9 +109,9 @@ def _element_body(html: str) -> str | None:
 # that inlines the text has forked it whether or not the wording matches today.
 _CONTRACTS = {
     "pitch-deck": ROOT / "plugins" / "vertical-plugins" / "models-and-pitches"
-                  / "skills" / "agentii" / "pitch-deck" / "SKILL.md",
+                  / "skills" / "pitch-deck" / "SKILL.md",
     "earnings-preview": ROOT / "plugins" / "vertical-plugins" / "models-and-pitches"
-                        / "skills" / "agentii" / "earnings-preview" / "SKILL.md",
+                        / "skills" / "earnings-preview" / "SKILL.md",
 }
 
 # Lines that make a claim the disclaimer says, i.e. authored text rather than a

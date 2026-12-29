@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-BIO_PHARM = ROOT / "plugins" / "vertical-plugins" / "bio-pharm" / "skills" / "agentii"
+BIO_PHARM = ROOT / "plugins" / "vertical-plugins" / "bio-pharm" / "skills"
 
 FORBIDDEN_MARKERS = [
     "Morgan Stanley",               # copyright boundary (spec FR-A02, SC-007)

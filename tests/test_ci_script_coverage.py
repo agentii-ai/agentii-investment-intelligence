@@ -8,7 +8,7 @@ one shell script were run by CI and referenced by no test. Running them:
     `check.py`'s Check 10 EXEMPTS them from by role filter; and 14 the bio-pharm skills
     whose value is `basket_v1_1`, "forbidden at v1.0 (FR-054b)";
   * `validate-prose-safety.py` **FAILS with 1** — a shell-variable form in
-    `technical-analysis/skills/agentii/trade-execution/SKILL.md`;
+    `technical-analysis/skills/trade-execution/SKILL.md`;
   * `validate-telemetry-redaction.py` **passes having scanned 0 files** — "OK — 0 emission
     file(s) scanned". A check that examines nothing reports exactly what a satisfied check
     reports, which is the defect this specification exists to name.
@@ -156,7 +156,7 @@ def test_validate_multi_ticker_syntax_passes():
 
 @pytest.mark.xfail(strict=True, reason=(
     "LIVE CI FAILURE: one prose-safety violation — a shell-variable form `$X` in "
-    "plugins/vertical-plugins/technical-analysis/skills/agentii/trade-execution/SKILL.md. "
+    "plugins/vertical-plugins/technical-analysis/skills/trade-execution/SKILL.md. "
     "Remove this marker when the line is fixed."))
 def test_validate_prose_safety_passes():
     res = _run("validate-prose-safety.py")

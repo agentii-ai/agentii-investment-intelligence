@@ -1,1 +1,0 @@
-../../vertical-plugins/scenarios/commands/full-equity-research.md

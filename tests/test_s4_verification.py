@@ -121,7 +121,7 @@ def test_early_thesis_bars_schema_requirement_is_declared():
     # Q42: the requirement lives in the plan command + entities template — both
     # must declare it so implement can refuse early theses without a bars schema.
     plan_skill = (ROOT / "plugins" / "vertical-plugins" / "scenarios" / "skills" /
-                  "agentii" / "plan" / "SKILL.md").read_text()
+                  "plan" / "SKILL.md").read_text()
     entities_tmpl = (ROOT / "plugins" / "vertical-plugins" / "scenarios" /
                      "templates" / "entities-template.md").read_text()
     assert "bars schema" in plan_skill

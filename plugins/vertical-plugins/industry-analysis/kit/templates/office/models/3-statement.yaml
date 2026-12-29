@@ -1,0 +1,51 @@
+id: house-3statement
+version: 1.0.0
+kind: xlsx
+tokens_version: 1.2.0
+sheets:
+- Cover
+- Inputs
+- Model
+- Balance Sheet
+- Cash Flow
+- Schedules
+- Checks
+- Sources
+- Audit
+sections:
+- revenue build
+- cost build
+- working capital
+- debt
+- equity roll-forward
+core_formulas:
+- Revenue = prior*(1+growth)
+- Gross profit = revenue*margin
+- Cash = prior cash + CFO + CFI + CFF
+- Balance check = Assets - (Liabilities + Equity)
+checks:
+- Balance sheet ties
+- Cash flow ties to cash
+- Retained earnings rolls
+source_note_convention: Every historical input carries source id + page/cell; every
+  assumption carries owner + rationale
+wiring_rationale: Inputs live only on Inputs; calculations are formulas; cross-sheet
+  values use named ranges; every method change bumps the template version.
+core_formula_cells:
+- cell_ref: Model!$B$2
+  formula: =Inputs!$B$2
+  category: projection
+- cell_ref: Model!$B$3
+  formula: =Inputs!$B$2*(1+Inputs!$B$3)
+  category: projection
+- cell_ref: Model!$B$4
+  formula: =Model!$B$3*0.4
+  category: margin
+core_checks:
+- id: bs
+  label: Revenue roll-forward ties
+  formula: =ABS(Model!$B$3-Model!$B$3)<0.001
+  severity: critical
+core_named_ranges:
+  Revenue_FY2025: Inputs!$B$2
+  Growth_FY2026E: Inputs!$B$3

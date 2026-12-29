@@ -3,7 +3,7 @@
 <p align="center">
   <strong>The financial data layer for AI agents.</strong><br>
   Open-source alternative to FactSet / Daloopa / S&P Global for AI agents.<br>
-  1,146+ US equities with full SEC filing history. 81 skills across 14 verticals. 30 MCP tools.<br>
+  1,146+ US equities with full SEC filing history. 85 skills across 14 verticals. 30 MCP tools.<br>
   One API key. Zero infrastructure. Single entrance: <code>/agentii:skill-name</code>.
 </p>
 
@@ -58,7 +58,7 @@ bash scripts/copy-skills-local.sh ~   # ~ = the target; skills land in ~/.claude
 > `<repo>/.claude/` instead of `~/.claude/`. Pass `~` unless you specifically want a
 > project-local install.
 
-Restart Claude Code — skills register under a **single unified namespace, `/agentii:skill-name`** (skills land in `~/.claude/skills/agentii/`, commands in `~/.claude/commands/agentii/`). This is the **recommended install method on Claude Code** — one namespace, no per-vertical prefixes, and it works reliably on all Claude Code versions.
+Restart Claude Code — skills register under a **single unified namespace, `/agentii:skill-name`**: the 85 skills land **flat** in `~/.claude/skills/<name>/SKILL.md` (FR-E08(a) — Claude Code 2.1.x discovers only the flat layout), the 85 generated wrappers in `~/.claude/commands/agentii/`, and the kit in `~/.claude/agentii-kit/` (extracted with `git archive`, so `$KIT` resolves without a checkout). This is the **recommended install method on Claude Code** — one namespace, no per-vertical prefixes.
 
 The installer is idempotent and **prunes**: re-running it removes any installed skill that no longer exists upstream (a renamed or split skill, for example), and prints each one by name. Pass `--dry-run` to preview without writing.
 
@@ -95,8 +95,8 @@ Expected: structured, citation-backed report with real SEC filing data and click
 
 | Component | Description |
 |-----------|-------------|
-| **Skills** | **81** Claude-type skills across **14 verticals** — trigger-phrase auto-activation + `/agentii:skill-name` single entrance |
-| **Meta-Plugin** | `plugins/agentii-plugin/` — unified install symlinks **70** skills under `/agentii:*` (10 `scenarios` kit skills are installed separately; see [Repository Structure](#repository-structure)) |
+| **Skills** | **85** Claude-type skills across **14 verticals** — trigger-phrase auto-activation + `/agentii:skill-name` single entrance |
+| **Meta-Plugin** | `plugins/agentii-plugin/` — unified install assembles **85** skills under `/agentii:*` |
 | **Agent Plugin** | `agentii-equity-agent` — managed agent with the `system_v2_7`-ported system prompt, three-layer retrieval protocol, and citation discipline |
 | **MCP Tools** | **30** tools at `mcp.agentii.ai/mcp` — SEC filings, XBRL financials, entity search, earnings calendar, two-tier page outline, real-time quotes, institutional ownership, insider activity |
 | **Governance** (spec 046) | `constitution.md` per workspace, thesis vs single-skill modes, mechanical gates, and a landing index that derives the spec's own status — see [Governance & Research Modes](#governance--research-modes) |
@@ -114,13 +114,13 @@ Expected: structured, citation-backed report with real SEC filing data and click
 
 ## Skills
 
-**81 skills across 14 verticals.** Each is a `skills/agentii/<name>/SKILL.md` file with YAML frontmatter and markdown methodology — the single canonical artifact across all hosts. Thin `commands/*.md` wrappers ship for explicit `/agentii:skill-name` slash-command invocation.
+**85 skills across 14 verticals.** Each is a flat `skills/<name>/SKILL.md` file with YAML frontmatter and markdown methodology — the single canonical artifact across all hosts. The 85 `/agentii:<name>` wrappers are generated from `skill-registry.yaml` into `commands/agentii/` (copied to `.claude/commands/agentii/` by `copy-skills-local.sh`; the plugins themselves ship no `commands/` — FR-E08(b)). Every plugin channel also carries the kit at `<plugin>/kit/`.
 
 | Vertical | Skills | What it covers |
 |----------|:---:|----------------|
 | **equity-research-core** | 9 | Company-level dimensions — quarterly results, business model, competition, growth strategy, secular trends, turnaround, risk, earnings sentiment, valuation methods |
 | **models-and-pitches** | 9 | DCF, trading comps, 3-statement, LBO, SOTP, workbook audit, XBRL→Excel, pitch-deck, earnings-preview |
-| **bio-pharm** | 15 | FDA catalysts, clinical-trial status, pipelines, med-sector analysis (spec 052) |
+| **bio-pharm** | 19 | FDA catalysts, clinical-trial status, pipelines, med-sector analysis (spec 052/055) |
 | **scenarios** | 11 | The spec-046/072 research kit — constitution, specify, plan, tasks, clarify, implement, converge, challenge, synthesize (deprecated alias), report, full-equity-research |
 | **quantitative-analysis** | 5 | Ratio analysis, PEG valuation, reverse DCF, DDM, residual income |
 | **idea-generation** | 5 | Qualitative/quantitative screening, consensus-disconnect analysis, catalyst mapping, trade templates |
@@ -149,7 +149,7 @@ Expected: structured, citation-backed report with real SEC filing data and click
 
 All valuation skills support `--mode=scenario` for Bear/Base/Bull probability-weighted analysis.
 
-> **Browse all 81**: the full registry with descriptions, modes and tool allow-lists is [`skill-registry.yaml`](./skill-registry.yaml). Methodology depth lives in per-skill `references/` directories (progressive disclosure) — the SKILL.md body stays lean (~700–900 words) and detail loads on demand. [Full methodology →](./contracts/skill-methodology-template.md)
+> **Browse all 85**: the full registry with descriptions, modes and tool allow-lists is [`skill-registry.yaml`](./skill-registry.yaml). Methodology depth lives in per-skill `references/` directories (progressive disclosure) — the SKILL.md body stays lean (~700–900 words) and detail loads on demand. [Full methodology →](./contracts/skill-methodology-template.md)
 
 ---
 
@@ -263,7 +263,7 @@ Every skill follows a mandatory data-source ordering (FR-075):
 
 1. **XBRL facts FIRST** (grounding truth) — `search_xbrl_facts` with `view=detailed` for segment/product/channel breakdowns
 2. **SEC filings SECOND** — 10-K (annual), 10-Q (quarterly), 20-F/6-K (foreign) via the three-layer retrieval protocol
-3. **Web search LAST RESORT** — only when both XBRL and SEC filings are insufficient; flagged `web_search_used: true` in frontmatter; non-authoritative
+3. **Web search** — allowed only when the user explicitly requests it; flagged `web_search_used: true` in frontmatter; never authoritative and never satisfies an agentii data or citation gate. When the MCP probe is `UNREACHABLE`, stop and report — never substitute WebSearch/WebFetch or model memory (FR-E08(d))
 
 ---
 
@@ -352,14 +352,14 @@ The skills are portable markdown following the open Agent Skills standard. What 
 
 ```bash
 # Recommended: install the full agentii namespace
-cp -r plugins/agentii-plugin/skills/agentii ~/.claude/skills/agentii/    # Claude Code
-cp -r plugins/agentii-plugin/skills/agentii ~/.config/opencode/skills/   # OpenCode
-cp -r plugins/agentii-plugin/skills/agentii ~/.codex/skills/             # Codex
-cp -r plugins/agentii-plugin/skills/agentii ~/.config/goose/skills/      # Goose
-openclaw add ./plugins/agentii-plugin                                      # OpenClaw
+cp -R plugins/agentii-plugin/skills/. ~/.claude/skills/             # Claude Code (flat: <name>/SKILL.md)
+cp -R plugins/agentii-plugin/skills/. ~/.config/opencode/skills/    # OpenCode
+cp -R plugins/agentii-plugin/skills/. ~/.codex/skills/              # Codex
+cp -R plugins/agentii-plugin/skills/. ~/.config/goose/skills/       # Goose
+openclaw add ./plugins/agentii-plugin                               # OpenClaw
 
 # Or: single vertical for lightweight installs
-cp -r plugins/vertical-plugins/equity-research-core/skills/agentii ~/.config/opencode/skills/
+cp -R plugins/vertical-plugins/equity-research-core/skills/. ~/.config/opencode/skills/
 ```
 
 > **Two MCP transports.** The quick-start above uses the **hosted HTTP server** at `https://mcp.agentii.ai/mcp`. The files under `adapters/` configure the **stdio** package (`npx -y @agentii/investment-intelligence`) instead. Pick one deliberately — they are not the same process, and mixing them produces a confusing "tools not found".
@@ -375,8 +375,8 @@ See [`adapters/`](./adapters/) for per-host configuration files, and [`docs/inst
 - **Override via style.md** — per-workspace `style.md` overrides defaults for lookback quarters, reporting currency, peer universe, and output verbosity
 - **Set your own limits** — `/agentii:constitution` writes the position caps, concentration limits and regime drift triggers a workspace is governed by
 - **Chain skills** — `dcf → pitch-deck` for end-to-end model-to-deck workflows; `xlsx-financials → audit-xls` for quality assurance
-- **Edit skills** in `plugins/vertical-plugins/<vertical>/skills/agentii/<name>/SKILL.md` — the single canonical source
-- **Sync changes**: `python3 scripts/sync-agent-skills.py` then `bash scripts/assemble-agentii-namespace.sh`
+- **Edit skills** in `plugins/vertical-plugins/<vertical>/skills/<name>/SKILL.md` — the single canonical source
+- **Sync changes**: `python3 scripts/gen-agentii-commands.py` (when the registry changes), `python3 scripts/sync-agent-skills.py`, then `bash scripts/assemble-agentii-namespace.sh` (meta-plugin + plugin-root kits; `--check` verifies)
 - **Run CI checks**: `python3 scripts/check.py` before pushing — validates manifests, frontmatter, CI gates, and cross-file consistency
 
 ---
@@ -409,12 +409,12 @@ See [`adapters/`](./adapters/) for per-host configuration files, and [`docs/inst
 ```
 agentii-investment-intelligence/
 ├── plugins/
-│   ├── agentii-plugin/                  # Meta-plugin: /agentii:* surface (70 symlinked skills)
-│   ├── vertical-plugins/                # 14 verticals, 81 skills
+│   ├── agentii-plugin/                  # Meta-plugin: /agentii:* surface (85 skills)
+│   ├── vertical-plugins/                # 14 verticals, 85 skills
 │   │   ├── equity-research-core/        # 9   company dimensions
 │   │   ├── models-and-pitches/          # 9   models + decks
-│   │   ├── bio-pharm/                   # 15  FDA catalysts, trials
-│   │   ├── scenarios/                   # 10  spec-046 research kit
+│   │   ├── bio-pharm/                   # 19  FDA catalysts, trials
+│   │   ├── scenarios/                   # 11  spec-046 research kit
 │   │   ├── quantitative-analysis/       # 5
 │   │   ├── idea-generation/             # 5
 │   │   ├── options-derivatives/         # 5
@@ -427,6 +427,7 @@ agentii-investment-intelligence/
 │   │   └── trading-as-business/         # 1
 │   └── agent-plugins/
 │       └── agentii-equity-agent/        # Managed agent bundle
+├── commands/agentii/                    # 85 generated /agentii:<name> wrappers (FR-E08(b))
 ├── contracts/                           # 34 shared contracts (single source of truth)
 ├── data-tools/                          # Instant macro/market/earnings data (spec 039)
 ├── scripts/                             # CI gates, sync, validation, assembly, report pipeline
@@ -435,7 +436,7 @@ agentii-investment-intelligence/
 ├── adapters/                            # Per-host MCP config (5 hosts)
 ├── workflows/                           # Enrichment presets (spec 039)
 ├── style.md                             # Package-shipped formatting standard
-├── skill-registry.yaml                  # 81 skills — the registry
+├── skill-registry.yaml                  # 85 skills — the registry
 ├── QUICKSTART.md                        # Step-by-step walkthrough
 ├── README.md, LICENSE, NOTICE, CHANGELOG.md
 └── SKILL.md                             # Root package manifest
@@ -448,8 +449,8 @@ agentii-investment-intelligence/
 Everything is markdown, YAML, and Python. Fork, edit, PR.
 
 - **Read [QUICKSTART.md](./QUICKSTART.md) first** for a working install, and browse [`docs/`](./docs/) for the architecture notes.
-- **Edit skills** in `plugins/vertical-plugins/<vertical>/skills/agentii/<name>/SKILL.md` — the single canonical source
-- **Sync changes**: `python3 scripts/sync-agent-skills.py` then `bash scripts/assemble-agentii-namespace.sh`
+- **Edit skills** in `plugins/vertical-plugins/<vertical>/skills/<name>/SKILL.md` — the single canonical source
+- **Sync changes**: `python3 scripts/gen-agentii-commands.py` (when the registry changes), `python3 scripts/sync-agent-skills.py`, then `bash scripts/assemble-agentii-namespace.sh`
 - **Run `python3 scripts/check.py`** before pushing — validates all manifests, frontmatter, CI gates, and cross-file consistency
 - Skills follow the open Agent Skills standard, supported by Claude Code, OpenCode, Codex, OpenClaw, Goose, and Claude Cowork
 

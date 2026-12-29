@@ -266,6 +266,6 @@ Short query param aliases (`t=`, `c=`, `p=`) are also accepted: `agentii.ai/view
 `scripts/check.py` Check 22 validates that every committed `SKILL.md` contains all 5 required subsections under `## Methodology` in order. Violations fail the build.
 
 Additional production-grounded checks :
-- Check 28 : no `skills/*/SKILL.md` outside `skills/agentii/` namespace.
+- Check 28 : no `skills/*/SKILL.md` outside the flat `skills/<name>/SKILL.md` layout (FR-E08(a)).
 - Check 29 (, optional): every skill `## Output Structure` section MUST mention the `{ticker}/{YYYY-MM-DD_HHMM}_{skill_name}_{affix}.md` template path.
 - Check 30 (, optional): no bare-integer `page_no` references in `## Methodology` examples — only `{ticker} {citation_id} page<N>` format.

@@ -11,7 +11,7 @@ the same skills on other hosts.
 bash packaging/export.sh --target codex,cowork,generic-cli
 
 # one skill
-bash packaging/export.sh --skill plugins/vertical-plugins/macro-strategy/skills/agentii/rate-cycle
+bash packaging/export.sh --skill plugins/vertical-plugins/macro-strategy/skills/rate-cycle
 ```
 
 `packaging/targets/` is build output (gitignored) — regenerate any time; re-runs are diff-clean.

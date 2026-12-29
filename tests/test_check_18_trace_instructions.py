@@ -31,7 +31,7 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SKILL = Path("plugins/vertical-plugins/models-and-pitches/skills/agentii/dcf/SKILL.md")
+SKILL = Path("plugins/vertical-plugins/models-and-pitches/skills/dcf/SKILL.md")
 AGENT_PROMPT = Path("plugins/agent-plugins/agentii-equity-agent/agents/agentii-equity-agent.md")
 TEMPLATE = Path("contracts/skill-methodology-template.md")
 COOKBOOK = Path("managed-agent-cookbooks/agentii-equity-agent/subagents/system-prompts/retrieval.md")
@@ -56,11 +56,11 @@ def sandbox(tmp_path) -> Path:
     """A copy of the package sufficient to run `check.py` — same list as `test_check_extensions.py`."""
     dst = tmp_path / "pkg"
     for sub in ["scripts", "contracts", "plugins", "managed-agent-cookbooks",
-                ".claude-plugin", "data-tools", "tests", ".github"]:
+                ".claude-plugin", "data-tools", "tests", ".github", "commands"]:
         src = REPO_ROOT / sub
         if src.exists():
             shutil.copytree(src, dst / sub)
-    for f in ["skill-registry.yaml"]:
+    for f in ["skill-registry.yaml", "README.md"]:
         if (REPO_ROOT / f).exists():
             shutil.copy2(REPO_ROOT / f, dst / f)
     return dst

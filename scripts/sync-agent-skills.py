@@ -21,8 +21,8 @@ AGENTS = ROOT / "plugins" / "agent-plugins"
 VERTICALS = ROOT / "plugins" / "vertical-plugins"
 
 src_by_name: dict[str, Path] = {}
-# Support both old (skills/<name>/) and new (skills/agentii/<name>/) directory formats
-for sk in list(VERTICALS.glob("*/skills/agentii/*")) + list(VERTICALS.glob("*/skills/*")):
+# Flat layout (FR-E08(a)): plugins/vertical-plugins/*/skills/<name>/
+for sk in list(VERTICALS.glob("*/skills/*")):
     # Skip the 'agentii' parent directory itself (it's not a skill)
     if sk.name == 'agentii':
         continue
@@ -31,7 +31,7 @@ for sk in list(VERTICALS.glob("*/skills/agentii/*")) + list(VERTICALS.glob("*/sk
 
 synced = 0
 missing: list[str] = []
-for bundled in sorted(AGENTS.glob("*/skills/agentii/*")):
+for bundled in sorted(AGENTS.glob("*/skills/*")):
     if not bundled.is_dir() or bundled.name == "agentii":
         continue
     src = src_by_name.get(bundled.name)

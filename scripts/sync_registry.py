@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bootstrap / refresh skill-registry.yaml from on-disk skills (spec 039 A1, FR-008/FR-009).
 
-Walks plugins/vertical-plugins/*/skills/agentii/*/SKILL.md, parses frontmatter
+Walks plugins/vertical-plugins/*/skills/*/SKILL.md (flat layout, FR-E08(a)), parses frontmatter
 (same convention as check.py), and emits one registry entry per skill. Existing
 quality scores + enrichment history are PRESERVED across re-syncs (only structural
 fields are refreshed from disk).
@@ -176,9 +176,9 @@ def _count_spec037_refs(skill_dir: Path) -> int:
 
 def build_entries() -> list[dict]:
     entries = []
-    for sk in sorted(PLUGINS.glob("vertical-plugins/*/skills/agentii/*/SKILL.md")):
+    for sk in sorted(PLUGINS.glob("vertical-plugins/*/skills/*/SKILL.md")):
         skill_dir = sk.parent
-        # path: plugins/vertical-plugins/<vertical>/skills/agentii/<name>/SKILL.md
+        # path: plugins/vertical-plugins/<vertical>/skills/<name>/SKILL.md
         vertical = sk.relative_to(PLUGINS / "vertical-plugins").parts[0]
         meta = _parse_frontmatter(sk.read_text(encoding="utf-8"))
         name = meta.get("name", skill_dir.name)

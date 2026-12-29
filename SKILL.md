@@ -2,7 +2,7 @@
 name: agentii-investment-intelligence
 version: 3.3.0
 description: >-
-  Institutional-grade equity research skills for AI agents. 80 Claude-type skills
+  Institutional-grade equity research skills for AI agents. 85 Claude-type skills
   across 14 verticals (equity-research-core, models-and-pitches, bio-pharm,
   scenarios, quantitative-analysis, idea-generation, options-derivatives,
   business-intelligence, industry-analysis, macro-strategy, portfolio-strategy,

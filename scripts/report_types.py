@@ -93,9 +93,9 @@ def _validate_type(doc: dict, path: Path) -> None:
     # kit root. A missing file is a hard error: a type whose playbook is absent
     # is not a type.
     candidates = [
-        path.parent.parent / "skills" / "agentii" / "report" / checklist,
+        path.parent.parent / "skills" / "report" / checklist,
         ROOT / "plugins" / "vertical-plugins" / "scenarios" / "skills"
-        / "agentii" / "report" / checklist,
+        / "report" / checklist,
         ROOT / checklist,
     ]
     if not any(c.is_file() for c in candidates):

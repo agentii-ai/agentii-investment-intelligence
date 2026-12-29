@@ -1,0 +1,3533 @@
+version: 1.0.0
+generated_by: scripts/sync-registry.sh
+skills:
+- skill_name: catalyst-scan
+  vertical: bio-pharm
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: watchlist
+    market_data_stage: none
+  - slug: universe-scan
+    market_data_stage: none
+  - slug: leg-scan
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: clinical-trial-status-tracker
+  vertical: bio-pharm
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: watchlist
+    market_data_stage: none
+  - slug: single-ticker
+    market_data_stage: none
+  - slug: signal-scan
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: company-lifecycle-report
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: full-lifecycle
+    market_data_stage: early
+  - slug: observation-date
+    market_data_stage: early
+  - slug: ct-only
+    market_data_stage: early
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: early
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: counter-consensus-screen
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: universe
+    market_data_stage: none
+  - slug: watchlist
+    market_data_stage: none
+  - slug: single-name
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: earnings-preview-med
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: production-grounding
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: drug
+    market_data_stage: none
+  - slug: biologic
+    market_data_stage: none
+  - slug: device
+    market_data_stage: none
+  - slug: vaccine
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: fda-approval-forecast
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: decision
+    market_data_stage: none
+  - slug: pre-application
+    market_data_stage: none
+  - slug: score
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: fda-catalyst-devices
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: watchlist
+    market_data_stage: none
+  - slug: single-target
+    market_data_stage: none
+  - slug: event-type
+    market_data_stage: none
+  - slug: risk-scan
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: fda-catalyst-medicines
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: watchlist
+    market_data_stage: none
+  - slug: single-target
+    market_data_stage: none
+  - slug: event-type
+    market_data_stage: none
+  - slug: exclusivity-scan
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: fda-catalyst-vaccines
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: watchlist
+    market_data_stage: none
+  - slug: single-target
+    market_data_stage: none
+  - slug: acip-gate
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: market-share-tracking
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: production-grounding
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: drug-biologic
+    market_data_stage: none
+  - slug: device
+    market_data_stage: none
+  - slug: vaccine
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: med-event-takeaways
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: production-grounding
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: drug-biologic
+    market_data_stage: none
+  - slug: device
+    market_data_stage: none
+  - slug: vaccine
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: med-market-sizing
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: production-grounding
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: drug-biologic
+    market_data_stage: none
+  - slug: device
+    market_data_stage: none
+  - slug: vaccine
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: peer-bench-med
+  vertical: bio-pharm
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: production-grounding
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: drug
+    market_data_stage: none
+  - slug: biologic
+    market_data_stage: none
+  - slug: device
+    market_data_stage: none
+  - slug: vaccine
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: pipeline-devices
+  vertical: bio-pharm
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: phase-scan
+    market_data_stage: none
+  - slug: design-cycle
+    market_data_stage: none
+  - slug: post-market
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: pipeline-medicines
+  vertical: bio-pharm
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: phase-scan
+    market_data_stage: none
+  - slug: pos-model
+    market_data_stage: none
+  - slug: competitor-map
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: pipeline-vaccines
+  vertical: bio-pharm
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: phase-scan
+    market_data_stage: none
+  - slug: cohort-bridge
+    market_data_stage: none
+  - slug: competitor-map
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: recent-quarter-med
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: production-grounding
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: drug
+    market_data_stage: none
+  - slug: biologic
+    market_data_stage: none
+  - slug: device
+    market_data_stage: none
+  - slug: vaccine
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: sector-overview-med
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: production-grounding
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: drug
+    market_data_stage: none
+  - slug: biologic
+    market_data_stage: none
+  - slug: device
+    market_data_stage: none
+  - slug: vaccine
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: trial-readout-analysis
+  vertical: bio-pharm
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus:
+    - medicines biotech
+    - medical devices
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: production-grounding
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: drug
+    market_data_stage: none
+  - slug: biologic
+    market_data_stage: none
+  - slug: device
+    market_data_stage: none
+  - slug: vaccine
+    market_data_stage: none
+  essentials_modes: []
+  sectors:
+  - med.medicines_biotech
+  - med.medical_devices
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: operational-kpi
+  vertical: business-intelligence
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  - slug: retrieval-strategy
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: revenue-decomp
+  vertical: business-intelligence
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  - slug: retrieval-strategy
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: unit-economics
+  vertical: business-intelligence
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  - slug: retrieval-strategy
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: what-if
+  vertical: business-intelligence
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  - slug: retrieval-strategy
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: business-model
+  vertical: equity-research-core
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: business-model-classification
+    market_data_stage: none
+  - slug: distribution-channel-analysis
+    market_data_stage: none
+  - slug: revenue-composition-and-concentration
+    market_data_stage: none
+  - slug: market-sizing-and-relative-growth
+    market_data_stage: none
+  - slug: management-and-leadership
+    market_data_stage: none
+  essentials_modes:
+  - business-model-classification
+  - distribution-channel-analysis
+  - revenue-composition-and-concentration
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: competitive
+  vertical: equity-research-core
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: direct-competitor-identification-and-analysis
+    market_data_stage: none
+  - slug: market-share-dynamics-analysis
+    market_data_stage: none
+  - slug: market-share-evolution-and-competitive-benchmarking
+    market_data_stage: none
+  - slug: forward-looking-market-share-outlook-and-strategic-assessment
+    market_data_stage: none
+  - slug: market-concentration-and-competitive-positioning-analysis
+    market_data_stage: none
+  - slug: market-share-growth-drivers-and-retention-risk-analysis
+    market_data_stage: none
+  - slug: market-share-capture-efficiency-and-execution-analysis
+    market_data_stage: none
+  - slug: indirect-competition-and-substitution-threat-analysis
+    market_data_stage: none
+  essentials_modes:
+  - direct-competitor-identification-and-analysis
+  - market-share-dynamics-analysis
+  - market-share-evolution-and-competitive-benchmarking
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: earnings-sentiment
+  vertical: equity-research-core
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: analyst-sentiment-assessment-current-quarter
+    market_data_stage: none
+  - slug: fy0-analyst-estimates-extraction
+    market_data_stage: none
+  - slug: current-quarter-fiscal-year-analyst-estimates
+    market_data_stage: none
+  - slug: management-guidance-extraction
+    market_data_stage: none
+  - slug: current-quarter-estimates-vs-guidance
+    market_data_stage: none
+  - slug: full-year-estimates-vs-guidance
+    market_data_stage: none
+  essentials_modes:
+  - analyst-sentiment-assessment-current-quarter
+  - fy0-analyst-estimates-extraction
+  - current-quarter-fiscal-year-analyst-estimates
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: growth-strategy
+  vertical: equity-research-core
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: growth-strategy-assessment
+    market_data_stage: none
+  - slug: organic-growth-drivers-analysis
+    market_data_stage: none
+  - slug: organic-growth-driver-execution-assessment
+    market_data_stage: none
+  - slug: inorganic-growth-drivers-analysis
+    market_data_stage: none
+  - slug: inorganic-growth-driver-execution-assessment
+    market_data_stage: none
+  essentials_modes:
+  - growth-strategy-assessment
+  - organic-growth-drivers-analysis
+  - organic-growth-driver-execution-assessment
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: recent-quarter
+  vertical: equity-research-core
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: consolidated-p-and-l
+    market_data_stage: none
+  - slug: margin-analysis
+    market_data_stage: none
+  - slug: earnings-vs-consensus
+    market_data_stage: none
+  - slug: sequential-growth
+    market_data_stage: none
+  - slug: forward-outlook
+    market_data_stage: none
+  essentials_modes:
+  - consolidated-p-and-l
+  - margin-analysis
+  - earnings-vs-consensus
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: risk
+  vertical: equity-research-core
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: general-risk-factors-identification-assessment
+    market_data_stage: none
+  - slug: technology-disruption-risk-analysis
+    market_data_stage: none
+  - slug: regulatory-compliance-risk-assessment
+    market_data_stage: none
+  - slug: external-shock-macro-risk-evaluation
+    market_data_stage: none
+  essentials_modes:
+  - general-risk-factors-identification-assessment
+  - technology-disruption-risk-analysis
+  - regulatory-compliance-risk-assessment
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: secular-trends
+  vertical: equity-research-core
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: evaluate-company-s-exposure-to-major-secular-technology-trends
+    market_data_stage: none
+  - slug: deep-dive-ai-trend-assessment-for-companies-with-identified-ai-exposure
+    market_data_stage: none
+  - slug: deep-dive-data-value-trend-assessment-for-companies-with-identified-data-exposure
+    market_data_stage: none
+  - slug: deep-dive-ev-trend-assessment-for-companies-with-identified-ev-exposure
+    market_data_stage: none
+  - slug: deep-dive-analysis-for-quantum-computing-renewable-energy-and-other-emerging-tech-trends
+    market_data_stage: none
+  - slug: evaluate-company-s-strategic-position-within-identified-technology-trends
+    market_data_stage: none
+  - slug: evaluate-company-s-capacity-and-readiness-to-invest-in-technology-transformation
+    market_data_stage: none
+  - slug: assess-the-significance-of-technology-trends-in-current-investment-debate-and-market-perception
+    market_data_stage: none
+  essentials_modes:
+  - evaluate-company-s-exposure-to-major-secular-technology-trends
+  - deep-dive-ai-trend-assessment-for-companies-with-identified-ai-exposure
+  - deep-dive-data-value-trend-assessment-for-companies-with-identified-data-exposure
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: turnaround
+  vertical: equity-research-core
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: performance-stagnation-detection-and-classification
+    market_data_stage: none
+  - slug: growth-catalyst-identification-and-assessment
+    market_data_stage: none
+  - slug: growth-catalyst-execution-monitoring-and-progress-assessment
+    market_data_stage: none
+  - slug: leadership-change-impact-analysis
+    market_data_stage: none
+  - slug: strategic-leadership-impact-assessment-and-financial-projection
+    market_data_stage: none
+  - slug: strategic-initiative-execution-status-and-effectiveness-assessment
+    market_data_stage: none
+  - slug: operational-execution-progress-and-effectiveness-assessment
+    market_data_stage: none
+  - slug: new-product-performance-evaluation-and-turnaround-contribution-assessment
+    market_data_stage: none
+  - slug: financial-turnaround-metrics-and-performance-validation
+    market_data_stage: none
+  essentials_modes:
+  - performance-stagnation-detection-and-classification
+  - growth-catalyst-identification-and-assessment
+  - growth-catalyst-execution-monitoring-and-progress-assessment
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: valuation-methods
+  vertical: equity-research-core
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: analyst-valuation-methods-comparison
+    market_data_stage: none
+  - slug: comprehensive-valuation-summary-analysis
+    market_data_stage: none
+  - slug: valuation-assumptions-extraction
+    market_data_stage: none
+  essentials_modes:
+  - analyst-valuation-methods-comparison
+  - comprehensive-valuation-summary-analysis
+  - valuation-assumptions-extraction
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: macro-idea-generation
+  vertical: idea-generation
+  layer_tags:
+  - L1
+  - L2
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    - event-driven
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: qualitative-filtering
+  vertical: idea-generation
+  layer_tags:
+  - L2
+  - L3
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    - event-driven
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: quantitative-screening
+  vertical: idea-generation
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    - event-driven
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: trade-idea-generation
+  vertical: idea-generation
+  layer_tags:
+  - L2
+  - L3
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    - event-driven
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: trade-template
+  vertical: idea-generation
+  layer_tags:
+  - L2
+  - L3
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    - event-driven
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: competitive-positioning
+  vertical: industry-analysis
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  - slug: retrieval-strategy
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: peer-bench
+  vertical: industry-analysis
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  - slug: retrieval-strategy
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: sector-overview
+  vertical: industry-analysis
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  - slug: retrieval-strategy
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: supply-chain
+  vertical: industry-analysis
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  - slug: retrieval-strategy
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: currency-analysis
+  vertical: macro-strategy
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - macro
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 30
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: leading-indicators
+  vertical: macro-strategy
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - macro
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 30
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: macro-regime
+  vertical: macro-strategy
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - macro
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: early
+  - slug: preflight
+    market_data_stage: early
+  - slug: data-source-priority-mandatory-o
+    market_data_stage: early
+  - slug: methodology
+    market_data_stage: early
+  - slug: retrieval-scope
+    market_data_stage: early
+  essentials_modes: []
+  sectors: []
+  freshness_window: 30
+  market_data_stage: early
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: rate-cycle
+  vertical: macro-strategy
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - macro
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 30
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: 3-statement
+  vertical: models-and-pitches
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: audit-xls
+  vertical: models-and-pitches
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: simple_lookup
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  - slug: retrieval-strategy
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: comps
+  vertical: models-and-pitches
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes:
+  - retrieval-scope
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: dcf
+  vertical: models-and-pitches
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: earnings-preview
+  vertical: models-and-pitches
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: lbo
+  vertical: models-and-pitches
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: preflight
+    market_data_stage: none
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: pitch-deck
+  vertical: models-and-pitches
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  - slug: retrieval-strategy
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: sotp-valuation
+  vertical: models-and-pitches
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: unstructured_document_search
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: preflight
+    market_data_stage: late
+  - slug: triggers
+    market_data_stage: late
+  - slug: defaults
+    market_data_stage: late
+  - slug: methodology
+    market_data_stage: late
+  - slug: retrieval-scope
+    market_data_stage: late
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: late
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: xlsx-financials
+  vertical: models-and-pitches
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: triggers
+    market_data_stage: none
+  - slug: defaults
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  - slug: retrieval-strategy
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: income-strategies
+  vertical: options-derivatives
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - hybrid
+    instrument_scope:
+    - equity
+    - option
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: early
+  - slug: preflight
+    market_data_stage: early
+  - slug: methodology
+    market_data_stage: early
+  - slug: retrieval-scope
+    market_data_stage: early
+  - slug: retrieval-strategy
+    market_data_stage: early
+  essentials_modes: []
+  sectors: []
+  freshness_window: 1
+  market_data_stage: early
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: options-foundations
+  vertical: options-derivatives
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - hybrid
+    instrument_scope:
+    - equity
+    - option
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: early
+  - slug: preflight
+    market_data_stage: early
+  - slug: methodology
+    market_data_stage: early
+  - slug: retrieval-scope
+    market_data_stage: early
+  - slug: retrieval-strategy
+    market_data_stage: early
+  essentials_modes: []
+  sectors: []
+  freshness_window: 1
+  market_data_stage: early
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: price-action-options
+  vertical: options-derivatives
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - hybrid
+    instrument_scope:
+    - equity
+    - option
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: early
+  - slug: preflight
+    market_data_stage: early
+  - slug: data-source-priority
+    market_data_stage: early
+  - slug: methodology
+    market_data_stage: early
+  - slug: retrieval-scope
+    market_data_stage: early
+  essentials_modes: []
+  sectors: []
+  freshness_window: 1
+  market_data_stage: early
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: technical-execution
+  vertical: options-derivatives
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - hybrid
+    instrument_scope:
+    - equity
+    - option
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: early
+  - slug: preflight
+    market_data_stage: early
+  - slug: methodology
+    market_data_stage: early
+  - slug: retrieval-scope
+    market_data_stage: early
+  - slug: retrieval-strategy
+    market_data_stage: early
+  essentials_modes: []
+  sectors: []
+  freshness_window: 1
+  market_data_stage: early
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: volatility-trading
+  vertical: options-derivatives
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - hybrid
+    instrument_scope:
+    - equity
+    - option
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: early
+  - slug: preflight
+    market_data_stage: early
+  - slug: methodology
+    market_data_stage: early
+  - slug: retrieval-scope
+    market_data_stage: early
+  - slug: retrieval-strategy
+    market_data_stage: early
+  essentials_modes: []
+  sectors: []
+  freshness_window: 1
+  market_data_stage: early
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: long-short-construction
+  vertical: portfolio-strategy
+  layer_tags:
+  - L3
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    - option
+    - etf
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 30
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: long-short-equity
+  vertical: portfolio-strategy
+  layer_tags:
+  - L3
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    - option
+    - etf
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: late
+  - slug: preflight
+    market_data_stage: late
+  - slug: data-source-priority
+    market_data_stage: late
+  - slug: methodology
+    market_data_stage: late
+  - slug: retrieval-scope
+    market_data_stage: late
+  essentials_modes: []
+  sectors: []
+  freshness_window: 30
+  market_data_stage: late
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: portfolio-hedging
+  vertical: portfolio-strategy
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    - option
+    - etf
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: late
+  - slug: preflight
+    market_data_stage: late
+  - slug: methodology
+    market_data_stage: late
+  - slug: retrieval-scope
+    market_data_stage: late
+  - slug: retrieval-strategy
+    market_data_stage: late
+  essentials_modes: []
+  sectors: []
+  freshness_window: 30
+  market_data_stage: late
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: position-sizing
+  vertical: portfolio-strategy
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    - option
+    - etf
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: late
+  - slug: preflight
+    market_data_stage: late
+  - slug: methodology
+    market_data_stage: late
+  - slug: retrieval-scope
+    market_data_stage: late
+  - slug: retrieval-strategy
+    market_data_stage: late
+  essentials_modes: []
+  sectors: []
+  freshness_window: 30
+  market_data_stage: late
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: ddm-valuation
+  vertical: quantitative-analysis
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: preflight
+    market_data_stage: late
+  - slug: triggers
+    market_data_stage: late
+  - slug: defaults
+    market_data_stage: late
+  - slug: methodology
+    market_data_stage: late
+  - slug: retrieval-scope
+    market_data_stage: late
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: late
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: peg-valuation
+  vertical: quantitative-analysis
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: preflight
+    market_data_stage: late
+  - slug: triggers
+    market_data_stage: late
+  - slug: defaults
+    market_data_stage: late
+  - slug: methodology
+    market_data_stage: late
+  - slug: retrieval-scope
+    market_data_stage: late
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: late
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: ratio-analysis
+  vertical: quantitative-analysis
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: preflight
+    market_data_stage: late
+  - slug: triggers
+    market_data_stage: late
+  - slug: defaults
+    market_data_stage: late
+  - slug: methodology
+    market_data_stage: late
+  - slug: retrieval-scope
+    market_data_stage: late
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: late
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: residual-income
+  vertical: quantitative-analysis
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: preflight
+    market_data_stage: late
+  - slug: triggers
+    market_data_stage: late
+  - slug: defaults
+    market_data_stage: late
+  - slug: methodology
+    market_data_stage: late
+  - slug: retrieval-scope
+    market_data_stage: late
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: late
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: reverse-dcf
+  vertical: quantitative-analysis
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: preflight
+    market_data_stage: late
+  - slug: triggers
+    market_data_stage: late
+  - slug: defaults
+    market_data_stage: late
+  - slug: methodology
+    market_data_stage: late
+  - slug: retrieval-scope
+    market_data_stage: late
+  essentials_modes:
+  - methodology
+  sectors: []
+  freshness_window: 7
+  market_data_stage: late
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: risk-and-psychology
+  vertical: risk-and-psychology
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 30
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: challenge
+  vertical: scenarios
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: null
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: kit
+  aliases: []
+  modes:
+  - slug: method-bodies-four-angles
+    market_data_stage: none
+  - slug: economics-q40-q68
+    market_data_stage: none
+  - slug: invocation
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: clarify
+  vertical: scenarios
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: null
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: kit
+  aliases: []
+  modes:
+  - slug: two-phases
+    market_data_stage: none
+  - slug: analyze-deterministic
+    market_data_stage: none
+  - slug: encode-after-human-answers
+    market_data_stage: none
+  - slug: rules
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: constitution
+  vertical: scenarios
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: null
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: kit
+  aliases: []
+  modes:
+  - slug: bootstrap-empty-workspace-q83
+    market_data_stage: none
+  - slug: bump-rules-q33-written-not-advis
+    market_data_stage: none
+  - slug: re-examination-dispatch-q33
+    market_data_stage: none
+  - slug: invocation
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: converge
+  vertical: scenarios
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: kit
+  aliases: []
+  modes:
+  - slug: when-run
+    market_data_stage: none
+  - slug: what-it-does
+    market_data_stage: none
+  - slug: gap-types
+    market_data_stage: none
+  - slug: invocation
+    market_data_stage: none
+  - slug: hard-rules-q26
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: full-equity-research
+  vertical: scenarios
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: null
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: orchestrator
+  aliases: []
+  modes:
+  - slug: analysis
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: implement
+  vertical: scenarios
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: null
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: kit
+  aliases: []
+  modes:
+  - slug: before-dispatch
+    market_data_stage: none
+  - slug: during-dispatch
+    market_data_stage: none
+  - slug: invocation
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: plan
+  vertical: scenarios
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: null
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: kit
+  aliases: []
+  modes:
+  - slug: ordering-rule-q35-q36
+    market_data_stage: none
+  - slug: side-artifacts
+    market_data_stage: none
+  - slug: deviation-register-q35
+    market_data_stage: none
+  - slug: invocation
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: report
+  vertical: scenarios
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: kit
+  aliases:
+  - synthesize
+  modes:
+  - slug: pack
+    market_data_stage: none
+  - slug: outline
+    market_data_stage: none
+  - slug: body
+    market_data_stage: none
+  - slug: front-matter
+    market_data_stage: none
+  - slug: assemble
+    market_data_stage: none
+  - slug: render
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: specify
+  vertical: scenarios
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: null
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: kit
+  aliases: []
+  modes:
+  - slug: hard-rules
+    market_data_stage: none
+  - slug: what-it-produces
+    market_data_stage: none
+  - slug: invocation
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: synthesize
+  vertical: scenarios
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: kit
+  aliases: []
+  modes:
+  - slug: pack
+    market_data_stage: none
+  - slug: author
+    market_data_stage: none
+  - slug: assemble
+    market_data_stage: none
+  - slug: render
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: tasks
+  vertical: scenarios
+  layer_tags:
+  - L2
+  category_tags: []
+  retrieval_scope: null
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: kit
+  aliases: []
+  modes:
+  - slug: task-identity-q79
+    market_data_stage: none
+  - slug: format-plan-contract
+    market_data_stage: none
+  - slug: invocation
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 7
+  market_data_stage: none
+  quality_score: null
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: chart-patterns
+  vertical: technical-analysis
+  layer_tags:
+  - L4
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - hybrid
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: early
+  - slug: preflight
+    market_data_stage: early
+  - slug: data-source-priority
+    market_data_stage: early
+  - slug: methodology
+    market_data_stage: early
+  - slug: retrieval-scope
+    market_data_stage: early
+  essentials_modes: []
+  sectors: []
+  freshness_window: 1
+  market_data_stage: early
+  quality_score: 8.0
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: options-execution
+  vertical: technical-analysis
+  layer_tags:
+  - L4
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - hybrid
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: early
+  - slug: preflight
+    market_data_stage: early
+  - slug: data-source-priority
+    market_data_stage: early
+  - slug: methodology
+    market_data_stage: early
+  - slug: retrieval-scope
+    market_data_stage: early
+  essentials_modes: []
+  sectors: []
+  freshness_window: 1
+  market_data_stage: early
+  quality_score: 8.0
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: price-action
+  vertical: technical-analysis
+  layer_tags:
+  - L4
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - hybrid
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: early
+  - slug: preflight
+    market_data_stage: early
+  - slug: data-source-priority
+    market_data_stage: early
+  - slug: methodology
+    market_data_stage: early
+  - slug: retrieval-scope
+    market_data_stage: early
+  essentials_modes: []
+  sectors: []
+  freshness_window: 1
+  market_data_stage: early
+  quality_score: 8.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: trade-execution
+  vertical: technical-analysis
+  layer_tags:
+  - L4
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - hybrid
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: true
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: early
+  - slug: preflight
+    market_data_stage: early
+  - slug: data-source-priority
+    market_data_stage: early
+  - slug: methodology
+    market_data_stage: early
+  - slug: retrieval-scope
+    market_data_stage: early
+  essentials_modes: []
+  sectors: []
+  freshness_window: 1
+  market_data_stage: early
+  quality_score: 8.0
+  quality_score_prev: null
+  last_enriched: null
+  enrichment_workflows_applied: []
+- skill_name: trading-as-business
+  vertical: trading-as-business
+  layer_tags:
+  - L1
+  category_tags: []
+  retrieval_scope: structured_only
+  enrichment_axes:
+    sectors_focus: []
+    domains:
+    - fundamental
+    instrument_scope:
+    - equity
+    analogue_tags:
+      market_regime: []
+      event_type: []
+      company_situation: []
+  has_knowledge_frameworks: false
+  spec_037_references: 0
+  requires: null
+  role: analysis
+  aliases: []
+  modes:
+  - slug: defaults
+    market_data_stage: none
+  - slug: preflight
+    market_data_stage: none
+  - slug: data-source-priority
+    market_data_stage: none
+  - slug: methodology
+    market_data_stage: none
+  - slug: retrieval-scope
+    market_data_stage: none
+  essentials_modes: []
+  sectors: []
+  freshness_window: 30
+  market_data_stage: none
+  quality_score: 6.0
+  quality_score_prev: 6.0
+  last_enriched: null
+  enrichment_workflows_applied: []

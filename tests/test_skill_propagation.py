@@ -29,8 +29,8 @@ import hashlib
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
-VERTICAL = KIT / "plugins" / "vertical-plugins" / "equity-research-core" / "skills" / "agentii"
-BUNDLE = KIT / "plugins" / "agent-plugins" / "agentii-equity-agent" / "skills" / "agentii"
+VERTICAL = KIT / "plugins" / "vertical-plugins" / "equity-research-core" / "skills"
+BUNDLE = KIT / "plugins" / "agent-plugins" / "agentii-equity-agent" / "skills"
 PORT_SCRIPT = KIT / "scripts" / "port-dimension-prompts.py"
 NINE = ["business-model", "competitive", "earnings-sentiment", "growth-strategy",
         "recent-quarter", "risk", "secular-trends", "turnaround", "valuation-methods"]
@@ -49,7 +49,11 @@ def test_no_shipped_file_carries_the_retired_port_sentinel():
     offenders = []
     for f in sorted((KIT / "plugins").rglob("*.md")):
         if f.is_symlink():
-            continue                       # the meta-plugin's 80 symlinks point at these
+            continue
+        # Plugin-root kit mirrors (FR-E08(c)) are verbatim copies of canonical kit
+        # files (contracts/ names the retired producer in prose) — not shipped skills.
+        if "/kit/" in str(f.relative_to(KIT)):
+            continue
         if "port-dimension-prompts" in f.read_text(encoding="utf-8", errors="ignore"):
             offenders.append(str(f.relative_to(KIT)))
     assert not offenders, (

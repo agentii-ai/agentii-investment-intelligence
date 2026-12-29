@@ -257,7 +257,7 @@ REF_FILES = {
 
 def process(path: Path) -> list[str]:
     name = path.parent.name
-    vertical = path.parents[3].name  # .../<vertical>/skills/agentii/<name>/SKILL.md
+    vertical = path.parents[2].name  # .../<vertical>/skills/<name>/SKILL.md
     text = path.read_text()
     fm, body = split_fm(text)
     if fm is None:
@@ -398,7 +398,7 @@ def process(path: Path) -> list[str]:
 
 def main():
     total = 0
-    for path in sorted(VERTICALS.glob("*/skills/agentii/*/SKILL.md")):
+    for path in sorted(VERTICALS.glob("*/skills/*/SKILL.md")):
         for line in process(path):
             print(line)
             total += 1

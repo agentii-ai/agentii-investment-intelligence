@@ -66,7 +66,7 @@ bash /path/to/agentii-investment-intelligence/scripts/copy-skills-local.sh
 # Restart Claude Code
 ```
 
-This copies `skills/agentii/` into `.claude/skills/agentii/`, which Claude Code reads directly (bypassing the plugin system). The directory structure creates the `/agentii:<name>` namespace automatically.
+This copies the 85 skills flat into `.claude/skills/<name>/SKILL.md` (Claude Code 2.1.x discovers only the flat layout — FR-E08(a)), the generated `/agentii:<name>` wrappers into `.claude/commands/agentii/`, and the kit into `.claude/agentii-kit/`.
 
 ## Removing
 

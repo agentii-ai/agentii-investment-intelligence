@@ -6,14 +6,14 @@
   "metadata": {
     "description": "Agent-use-ready US equity investment-intelligence skills and plugins for Claude Code, OpenCode, Codex, OpenClaw, Goose, and Claude Cowork. Backed by agentii.ai's data API (SEC filings, XBRL facts, earnings calendar) with three-layer retrieval protocol, code-mode office output (openpyxl/python-pptx + LibreOffice), and workspace memory architecture (v3.3.0).",
     "version": "3.3.0",
-    "total_skills": 80,
+    "total_skills": 85,
     "schema_version": "1.0"
   },
   "plugins": [
     {
       "name": "agentii",
       "source": "./plugins/agentii-plugin",
-      "description": "Unified meta-plugin — the full agentii skill namespace (14 verticals, 80 skills) under a single /agentii:skill-name namespace. The recommended single install. Skills with same-name vertical variants (e.g., bio-pharm's med-adapted earnings-preview) ship via their own vertical plugins."
+      "description": "Unified meta-plugin \u2014 the full agentii skill namespace (14 verticals, 85 skills) under a single /agentii:skill-name namespace. The recommended single install. Skills with same-name vertical variants (e.g., bio-pharm's med-adapted earnings-preview) ship via their own vertical plugins."
     },
     {
       "name": "equity-research-core",
@@ -33,7 +33,7 @@
     {
       "name": "models-and-pitches",
       "source": "./plugins/vertical-plugins/models-and-pitches",
-      "description": "9 financial-modeling + presentation skills: DCF, comps, 3-statement, LBO, SOTP-valuation, audit-xls, xlsx-financials, earnings-preview, and pitch-deck. All Excel-producing skills follow the FR-044 4-step office protocol (spec → build → recalc → audit)."
+      "description": "9 financial-modeling + presentation skills: DCF, comps, 3-statement, LBO, SOTP-valuation, audit-xls, xlsx-financials, earnings-preview, and pitch-deck. All Excel-producing skills follow the FR-044 4-step office protocol (spec \u2192 build \u2192 recalc \u2192 audit)."
     },
     {
       "name": "quantitative-analysis",

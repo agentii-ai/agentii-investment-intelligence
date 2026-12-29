@@ -15,7 +15,7 @@ Usage: python3 scripts/dev/ctx_opt_us3_scope.py
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "plugins/vertical-plugins/models-and-pitches/skills/agentii"
+BASE = ROOT / "plugins/vertical-plugins/models-and-pitches/skills"
 SKILLS = ["dcf", "comps", "3-statement", "lbo"]
 
 # document tools referenced by all four bodies (verified via grep)

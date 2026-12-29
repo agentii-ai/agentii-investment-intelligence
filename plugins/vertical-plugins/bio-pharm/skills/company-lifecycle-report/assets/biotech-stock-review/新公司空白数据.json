@@ -1,0 +1,45 @@
+{
+  "version": "Biotech Stock Review 1.0",
+  "ticker": "",
+  "company": "",
+  "exchange": "",
+  "cik": "",
+  "listingType": "",
+  "window": {
+    "ipo": "",
+    "maAnnouncement": "",
+    "lastTrade": "",
+    "close": "",
+    "delist": "",
+    "delistBasis": "",
+    "asOf": "",
+    "source": ""
+  },
+  "programs": [],
+  "trials": [],
+  "events": [],
+  "daily": {
+    "symbol": "",
+    "zone": "America/New_York",
+    "currency": "USD",
+    "unit": "shares",
+    "source": "",
+    "note": "",
+    "fields": [
+      "date",
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume"
+    ],
+    "series": [],
+    "references": []
+  },
+  "earnings": [],
+  "earningsNotices": [],
+  "estimatePolicy": "",
+  "highlights": [],
+  "memo": "",
+  "fundingNote": ""
+}

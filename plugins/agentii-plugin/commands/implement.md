@@ -1,1 +1,0 @@
-../../vertical-plugins/scenarios/commands/implement.md

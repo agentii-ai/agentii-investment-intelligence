@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Migrate slash commands from commands/*.md legacy format to
-skills/agentii/<name>/SKILL.md (Claude Code 2.1.3+ unified Skills format).
+skills/<name>/SKILL.md (Claude Code 2.1.3+ unified Skills format; flat per FR-E08(a)).
 
-Feature: 023 — Namespace isolation via skills/agentii/ directory (FR-014a)
+Feature: 023 — Namespace isolation via skills/<name>/ directory (FR-014a)
 Fix I2+I3: Per-skill trigger phrases, correct retrieval_scope, proper allowed_tools.
 """
 
@@ -244,7 +244,7 @@ VERTICALS = ["equity-research-core", "business-intelligence", "industry-analysis
 total = 0
 for vertical in VERTICALS:
     commands_dir = os.path.join(VERTICALS_DIR, vertical, "commands")
-    skills_dir = os.path.join(VERTICALS_DIR, vertical, "skills", "agentii")
+    skills_dir = os.path.join(VERTICALS_DIR, vertical, "skills")
     if not os.path.isdir(commands_dir):
         continue
     for fname in sorted(os.listdir(commands_dir)):
@@ -317,11 +317,11 @@ This skill follows the agentii retrieval protocol. Retrieval scope: **{retrieval
 | API key invalid | Direct user to agentii.ai/api-keys |
 | MCP server unreachable | Retry once; if persistent, halt with AGENTII_MCP_UNREACHABLE |
 """)
-        print(f"  ✅ skills/agentii/{name}/SKILL.md (scope={retrieval_scope}, tools={len(tools)}, triggers={len(triggers)})")
+        print(f"  ✅ skills/{name}/SKILL.md (scope={retrieval_scope}, tools={len(tools)}, triggers={len(triggers)})")
         total += 1
 
 print(f"\n{'='*60}")
-print(f"Migrated {total} commands → skills/agentii/<name>/SKILL.md")
+print(f"Migrated {total} commands → skills/<name>/SKILL.md")
 print(f"Each has: ≥10 trigger phrases, correct retrieval_scope,")
 print(f"per-skill allowed_tools, and per-vertical temporal_scope.")
 print(f"Namespace: /agentii:<name> for manual use + model auto-activation")

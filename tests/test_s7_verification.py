@@ -275,7 +275,7 @@ def test_all_four_presets_resolve_over_core(tmp_path):
 
 
 def test_scenario_orchestrator_validates(tmp_path):
-    scenes = ROOT / "plugins" / "vertical-plugins" / "scenarios" / "skills" / "agentii"
+    scenes = ROOT / "plugins" / "vertical-plugins" / "scenarios" / "skills"
     import yaml as _yaml
 
     reg = _yaml.safe_load((ROOT / "skill-registry.yaml").read_text(encoding="utf-8"))

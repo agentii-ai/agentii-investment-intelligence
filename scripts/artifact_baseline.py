@@ -136,10 +136,10 @@ def rollup(rows: list[dict], skills_root: Path = gate.ALL_SKILLS_ROOT) -> dict:
 
     # "produced nothing" = a skill in the registry with no artifact at all in this corpus.
     produced = {r["skill"] for r in rows if r["skill"]}
-    all_skills = {p.parent.name for p in skills_root.glob("*/skills/agentii/*/SKILL.md")}
+    all_skills = {p.parent.name for p in skills_root.glob("*/skills/*/SKILL.md")}
     declares_nothing = []
     for s in sorted(produced):
-        hits = list(skills_root.glob(f"*/skills/agentii/{s}/SKILL.md"))
+        hits = list(skills_root.glob(f"*/skills/{s}/SKILL.md"))
         if hits and not gate.criteria_for(hits[0].parent)["elements"]:
             declares_nothing.append(s)
 

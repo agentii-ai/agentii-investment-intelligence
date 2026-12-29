@@ -7,8 +7,10 @@ across the 31 skills.
 
 ## Step 0 — MCP health probe
 
-Run the health probe before any retrieval. If it returns `UNREACHABLE`, halt with
-the Error Handling "MCP unreachable" policy:
+Run the health probe before any retrieval. If it returns `UNREACHABLE`, stop and
+report: wait once, then stop — never loop; never substitute WebSearch/WebFetch or
+model memory for agentii data; `coverage_gap` is only for a missing source while
+MCP is up (FR-E08(d), `contracts/error-handling-template.md`).
 
 ```
 !curl -s -o /dev/null -w "%{http_code}" --max-time 2 https://mcp.agentii.ai/mcp/health 2>/dev/null || echo "UNREACHABLE"

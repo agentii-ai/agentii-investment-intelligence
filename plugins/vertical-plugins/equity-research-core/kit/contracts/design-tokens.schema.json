@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentii.ai/contracts/073/design-tokens.schema.json",
+  "title": "Design token set (v1.2.0)",
+  "description": "The single shared design source for 072's HTML deck and 073's PPTX. Every deck type/colour/spacing role used by deck-report.html is a token; the pptx mapping is the deterministic 4/3 conversion to the standard 13.333 x 7.5 in canvas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "font", "color", "spacing", "type_scale", "deck", "pptx"],
+  "properties": {
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "font": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["body", "mono", "base_pt", "major", "minor"],
+      "properties": {
+        "body": {"type": "string"},
+        "mono": {"type": "string"},
+        "base_pt": {"type": "number", "exclusiveMinimum": 0},
+        "major": {"type": "string"},
+        "minor": {"type": "string"}
+      }
+    },
+    "color": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "accent", "primary_foreground", "accent_foreground", "rule", "muted", "muted_on_dark", "paper", "paper_tint", "body_text", "table_rule"],
+      "patternProperties": {"^[a-z_]+$": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}}
+    },
+    "spacing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["page_pad_top_mm", "page_pad_side_mm", "column_gutter_mm", "section_gap_mm"],
+      "properties": {
+        "page_pad_top_mm": {"type": "number", "minimum": 0},
+        "page_pad_side_mm": {"type": "number", "minimum": 0},
+        "column_gutter_mm": {"type": "number", "minimum": 0},
+        "section_gap_mm": {"type": "number", "minimum": 0}
+      }
+    },
+    "type_scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cover_title_pt", "cover_lede_pt", "h1_pt", "h2_pt", "h3_pt", "body_pt", "table_pt", "caption_pt", "label_pt"],
+      "patternProperties": {"_pt$": {"type": "number", "exclusiveMinimum": 0}}
+    },
+    "deck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slide_width_pt", "slide_height_pt", "title_pt", "body_pt", "label_pt", "margin_pt", "roles", "spacing"],
+      "properties": {
+        "slide_width_pt": {"type": "number", "const": 720},
+        "slide_height_pt": {"type": "number", "const": 405},
+        "title_pt": {"type": "number", "const": 22},
+        "body_pt": {"type": "number", "const": 11},
+        "label_pt": {"type": "number", "const": 7.5},
+        "margin_pt": {"type": "number", "const": 28},
+        "roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nav_label_pt", "cover_title_pt", "cover_subtitle_pt", "cover_kicker_pt", "cover_badge_pt", "cover_wordmark_pt", "cover_company_pt", "cover_tickers_pt", "cover_dateline_pt", "cover_compliance_pt", "cover_contact_pt", "exec_governing_pt", "pillar_body_pt", "pillar_title_pt", "pillar_ref_pt", "divider_number_pt", "divider_title_pt", "table_body_pt", "table_header_pt", "caption_pt", "footer_pt", "appendix_h2_pt", "appendix_body_pt", "disclaimer_body_pt", "disclaimer_h2_pt", "takeaway_pt"],
+          "patternProperties": {"_pt$": {"type": "number", "exclusiveMinimum": 0}}
+        },
+        "spacing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["slide_pad_top_pt", "slide_pad_side_pt", "slide_pad_bottom_pt", "nav_gap_pt", "nav_rule_gap_pt", "title_gap_pt", "takeaway_gap_pt", "figure_gap_pt", "footer_gap_pt", "cover_pad_top_pt", "cover_pad_side_pt"],
+          "patternProperties": {"_pt$": {"type": "number", "minimum": 0}}
+        }
+      }
+    },
+    "pptx": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scale", "slide_width_in", "slide_height_in", "width_pt", "height_pt", "emu_per_pt", "theme_color_slots", "font_substitutions", "chart_palette"],
+      "properties": {
+        "scale": {"type": "number", "const": 1.333333},
+        "slide_width_in": {"type": "number", "const": 13.333},
+        "slide_height_in": {"type": "number", "const": 7.5},
+        "width_pt": {"type": "number", "const": 960},
+        "height_pt": {"type": "number", "const": 540},
+        "emu_per_pt": {"type": "integer", "const": 12700},
+        "theme_color_slots": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["accent1", "accent2", "dk1", "dk2", "lt1", "lt2", "hyperlink", "followed_hyperlink"],
+          "properties": {
+            "accent1": {"type": "string"},
+            "accent2": {"type": "string"},
+            "dk1": {"type": "string"},
+            "dk2": {"type": "string"},
+            "lt1": {"type": "string"},
+            "lt2": {"type": "string"},
+            "hyperlink": {"type": "string"},
+            "followed_hyperlink": {"type": "string"}
+          }
+        },
+        "font_substitutions": {"type": "object", "additionalProperties": {"type": "string"}},
+        "chart_palette": {"type": "array", "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}, "minItems": 3}
+      }
+    }
+  }
+}

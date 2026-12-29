@@ -49,26 +49,26 @@ def test_the_baseline_imports_the_gates_criteria_rather_than_re_deriving_them():
 
 def _fixtures(root: Path) -> Path:
     """A miniature skills tree in the shape the glob expects:
-    `<vertical>/skills/agentii/<name>/SKILL.md`."""
+    `<vertical>/skills/<name>/SKILL.md`."""
     skills = root / "skills"
-    (skills / "v" / "skills" / "agentii" / "declares").mkdir(parents=True)
-    (skills / "v" / "skills" / "agentii" / "declares" / "SKILL.md").write_text(
+    (skills / "v" / "skills" / "declares").mkdir(parents=True)
+    (skills / "v" / "skills" / "declares" / "SKILL.md").write_text(
         "## Output Structure\n\n1. **Executive Summary** — (≤50 words)\n2. **Analysis** — x\n"
         "3. **Coverage Gaps & Citations** — y\n")
-    (skills / "v" / "skills" / "agentii" / "declares" / "references").mkdir()
-    (skills / "v" / "skills" / "agentii" / "declares" / "references" / "modes.md").write_text(
+    (skills / "v" / "skills" / "declares" / "references").mkdir()
+    (skills / "v" / "skills" / "declares" / "references" / "modes.md").write_text(
         "### Mode: declared-mode\n\nbody\n")
 
-    (skills / "v" / "skills" / "agentii" / "silent").mkdir(parents=True)
-    (skills / "v" / "skills" / "agentii" / "silent" / "SKILL.md").write_text(
+    (skills / "v" / "skills" / "silent").mkdir(parents=True)
+    (skills / "v" / "skills" / "silent" / "SKILL.md").write_text(
         "# silent\n\nNo Output Structure section at all.\n")
-    (skills / "v" / "skills" / "agentii" / "silent" / "references").mkdir()
+    (skills / "v" / "skills" / "silent" / "references").mkdir()
 
-    (skills / "v" / "skills" / "agentii" / "absent").mkdir(parents=True)
-    (skills / "v" / "skills" / "agentii" / "absent" / "SKILL.md").write_text(
+    (skills / "v" / "skills" / "absent").mkdir(parents=True)
+    (skills / "v" / "skills" / "absent" / "SKILL.md").write_text(
         "## Output Structure\n\n1. **Executive Summary** — (≤50 words)\n2. **Analysis** — x\n"
         "3. **Coverage Gaps & Citations** — y\n")
-    (skills / "v" / "skills" / "agentii" / "absent" / "references").mkdir()
+    (skills / "v" / "skills" / "absent" / "references").mkdir()
     return skills
 
 

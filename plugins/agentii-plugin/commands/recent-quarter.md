@@ -1,1 +1,0 @@
-../../vertical-plugins/equity-research-core/commands/recent-quarter.md

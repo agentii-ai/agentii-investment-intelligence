@@ -79,7 +79,7 @@ def export_skill(sk_dir: Path, out_root: Path, targets: Optional[list[str]] = No
 
 def export_all(targets: Optional[list[str]] = None, out_root: Optional[Path] = None) -> int:
     out_root = out_root or (REPO_ROOT / "packaging" / "targets")
-    skills = sorted((REPO_ROOT / "plugins" / "vertical-plugins").glob("*/skills/agentii/*/SKILL.md"))
+    skills = sorted((REPO_ROOT / "plugins" / "vertical-plugins").glob("*/skills/*/SKILL.md"))
     n = 0
     for sk in skills:
         export_skill(sk.parent, out_root, targets)

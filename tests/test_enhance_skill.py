@@ -81,7 +81,7 @@ def test_applies_to_layer_and_score():
 
 def _mini_skill(tmp_path):
     """Create a minimal on-disk skill + registry for CLI tests."""
-    sk_dir = tmp_path / "plugins" / "vertical-plugins" / "equity-research-core" / "skills" / "agentii" / "business-model"
+    sk_dir = tmp_path / "plugins" / "vertical-plugins" / "equity-research-core" / "skills" / "business-model"
     (sk_dir / "references").mkdir(parents=True)
     (sk_dir / "SKILL.md").write_text("---\nname: business-model\n---\n## Methodology\n")
     reg = tmp_path / "skill-registry.yaml"
@@ -180,7 +180,7 @@ def test_from_registry_batch_selects_low_scores(tmp_path):
     # two skills: one below threshold, one above
     sk_root = tmp_path / "plugins"
     for name, score in [("business-model", 3), ("valuation-methods", 9)]:
-        d = sk_root / "vertical-plugins" / "equity-research-core" / "skills" / "agentii" / name
+        d = sk_root / "vertical-plugins" / "equity-research-core" / "skills" / name
         (d / "references").mkdir(parents=True)
         (d / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
     reg = tmp_path / "skill-registry.yaml"
@@ -243,7 +243,7 @@ def test_rollback_on_score_regression(tmp_path):
     """T047: a quality_audit-bearing chain that regresses the score must revert (R2)."""
     mod = _load()
     # Build a skill already at a good score (5 refs w/ valid citations, full sections).
-    d = tmp_path / "plugins" / "vertical-plugins" / "equity-research-core" / "skills" / "agentii" / "business-model"
+    d = tmp_path / "plugins" / "vertical-plugins" / "equity-research-core" / "skills" / "business-model"
     (d / "references").mkdir(parents=True)
     (d / "SKILL.md").write_text(
         "---\nname: business-model\n---\n## Methodology\n### a\n### b\n### c\n### d\n### e\n"

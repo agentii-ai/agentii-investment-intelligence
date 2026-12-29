@@ -1,1 +1,0 @@
-../../vertical-plugins/quantitative-analysis/commands/ratio-analysis.md

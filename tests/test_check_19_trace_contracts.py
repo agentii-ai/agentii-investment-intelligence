@@ -52,11 +52,11 @@ def sandbox(tmp_path) -> Path:
     # has nothing to do with the contracts (measured here, and the same cause was fixed in
     # `test_check_extensions.py`'s fixture the same day).
     for sub in ["scripts", "contracts", "plugins", "managed-agent-cookbooks",
-                ".claude-plugin", "data-tools", "tests", ".github"]:
+                ".claude-plugin", "data-tools", "tests", ".github", "commands"]:
         src = REPO_ROOT / sub
         if src.exists():
             shutil.copytree(src, dst / sub)
-    for f in ["skill-registry.yaml"]:
+    for f in ["skill-registry.yaml", "README.md"]:
         if (REPO_ROOT / f).exists():
             shutil.copy2(REPO_ROOT / f, dst / f)
     return dst

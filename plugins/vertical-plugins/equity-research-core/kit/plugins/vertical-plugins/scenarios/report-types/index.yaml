@@ -1,0 +1,9 @@
+registry_version: 1.2.0
+types:
+  - thematic
+  - tracker
+  - takeaways
+  - market_share
+  - company_lifecycle
+  - approval_forecast
+  - counter_consensus

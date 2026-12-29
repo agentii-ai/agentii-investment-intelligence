@@ -1,57 +1,92 @@
 #!/usr/bin/env bash
-# assemble-agentii-namespace.sh — Collate vertical skills into unified agentii meta-plugin
-# Phase 23 — FR-014d, FR-014h
-# Compatible with bash 3.2+ (macOS default)
+# assemble-agentii-namespace.sh — collate vertical skills into the agentii meta-plugin.
+# Phase 23 — FR-014d, FR-014h; spec 055 FR-E08(a)/(b)/(c)/(e)/(f) (2026-12-29 Rounds 8–10).
+# Compatible with bash 3.2+ (macOS default).
 #
-# Steps:
-#   1. Enumerate all vertical skills/agentii/<name>/SKILL.md across 5 verticals
-#   2. Validate each has ## Output File, ## Output Structure, ## Error Handling
-#   3. Check for name collisions across verticals (fail CI if found)
-#   4. Symlink each skills/agentii/<name>/ into plugins/agentii-plugin/skills/agentii/
-#   5. Verify flat namespace integrity
+# The single build command for the skills package:
+#   1. Enumerate the FLAT skills/<name>/SKILL.md across every vertical (FR-E08(a))
+#   2. Validate each analysis skill's sections; fail on a name collision
+#   3. Copy every skill as REAL FILES into plugins/agentii-plugin/skills/<name>/
+#      (never a relative symlink — a copied plugin cache dangles, FR-E08(f))
+#   4. Sync the plugin-root kit (FR-E08(c)): <plugin>/kit/ carries the repo-relative
+#      kit subset (scripts, contracts, templates, data-tools, style.md,
+#      skill-registry.yaml, plugins/vertical-plugins/scenarios/{templates,presets,
+#      report-types}) so the `$CLAUDE_PLUGIN_ROOT/kit` candidate resolves without
+#      a checkout
+#   5. Verify — meta skills == disk skills; zero symlinks under plugins/; no plugin
+#      ships commands/ (FR-E08(b): the local-copy channel is the single /agentii:*
+#      surface); `gen-agentii-commands.py --check` is clean
+#
+# Usage: bash scripts/assemble-agentii-namespace.sh [--check]
+#   --check  verify only — write nothing; exit 1 on any drift (CI; FR-E08(e))
 
 set -eu
 
+CHECK=0
+for arg in "$@"; do
+  case "$arg" in
+    --check) CHECK=1 ;;
+    -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
+    *) echo "unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
+
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-META_SKILLS_DIR="${REPO_ROOT}/plugins/agentii-plugin/skills/agentii"
+META_PLUGIN="${REPO_ROOT}/plugins/agentii-plugin"
+META_SKILLS_DIR="${META_PLUGIN}/skills"
+
 # ALL 14 verticals — and note the count, because this list has been wrong twice.
 #
 # spec 039 US6 (T077) fixed a hardcoded list of 5: 3 pre-existing verticals
 # (macro-strategy, options-derivatives, portfolio-strategy) had never been assembled.
 # The fix enumerated 13 and its own comment said "all 12" — while the disk held 14.
 # **`scenarios` was absent**, so the 10 spec-046 kit skills never reached the
-# meta-plugin: `agentii-plugin/skills/agentii/` carried 70 symlinks against 80 skills.
+# meta-plugin: `agentii-plugin/skills/` carried 70 entries against 80 skills.
 #
 # The omission was invisible for the same reason the orphan directories were: every
 # count in this repository was self-consistent about 70, and nothing compared the
-# list against the disk. `check.py` Check 50 now fails on a namespace directory with
-# no SKILL.md; this list is checked by the count in the summary line below.
+# list against the disk. Check 50 now fails on a namespace directory with no
+# SKILL.md; this list is checked by the disk-vertical comparison below.
 VERTICALS="equity-research-core business-intelligence industry-analysis models-and-pitches quantitative-analysis macro-strategy options-derivatives portfolio-strategy idea-generation risk-and-psychology trading-as-business technical-analysis bio-pharm scenarios"
 # Naming convention (spec 052): same-name sector adaptations use {base}-{sector}
 # suffixes (e.g., earnings-preview-med), so the meta namespace stays collision-free.
+
+# The kit subset that ships at each plugin root (FR-E08(c)). Repo-relative paths are
+# preserved inside <plugin>/kit/ because kit scripts resolve `ROOT/<path>` from their
+# own location (ROOT = parents[1] of scripts/…).
+KIT_PATHS="scripts contracts templates data-tools style.md skill-registry.yaml plugins/vertical-plugins/scenarios/templates plugins/vertical-plugins/scenarios/presets plugins/vertical-plugins/scenarios/report-types"
+KIT_REL="kit"
+
 TMPFILE="$(mktemp)"
-TMP_CMDS="$(mktemp)"
-trap "rm -f $TMPFILE $TMP_CMDS" EXIT
+trap 'rm -f "$TMPFILE"' EXIT
+
+drift=0
 
 echo "=== agentii namespace assembly ==="
 
-# Step 1: Enumerate all vertical skills into a flat list
+# ── Step 1: enumerate the flat skills ────────────────────────────────────────
 echo "--- Enumerating skills ---"
 count=0
 vert_count=0
 for vertical in $VERTICALS; do
-  vertical_skills_dir="${REPO_ROOT}/plugins/vertical-plugins/${vertical}/skills/agentii"
+  vertical_skills_dir="${REPO_ROOT}/plugins/vertical-plugins/${vertical}/skills"
   if [ ! -d "$vertical_skills_dir" ]; then
-    echo "WARNING: ${vertical}/skills/agentii/ not found, skipping."
+    echo "WARNING: ${vertical}/skills/ not found, skipping."
     continue
   fi
   vert_count=$((vert_count + 1))
   for skill_dir in "$vertical_skills_dir"/*/; do
     [ -d "$skill_dir" ] || continue
     skill_name="$(basename "$skill_dir")"
+    if [ "$skill_name" = "agentii" ]; then
+      echo "ERROR: ${vertical}/skills/agentii/ exists — nested skill namespaces are"
+      echo "       forbidden; Claude Code 2.1.x discovers only flat skills/<name>/ (FR-E08(a))."
+      exit 1
+    fi
     skill_file="${skill_dir}SKILL.md"
     if [ ! -f "$skill_file" ]; then
-      continue
+      echo "ERROR: ${skill_dir} has no SKILL.md — orphan dir in the skill namespace."
+      exit 1
     fi
     # Check for collisions (strict — {base}-{sector} naming keeps it collision-free)
     existing="$(grep "^${skill_name} " "$TMPFILE" 2>/dev/null || true)"
@@ -66,8 +101,12 @@ for vertical in $VERTICALS; do
 done
 
 echo "Found $count skills across $vert_count verticals."
+if [ "$count" -lt 55 ]; then
+  echo "ERROR: only $count skills found (expected >= 55) — layout changed? (FR-E08(a))"
+  exit 1
+fi
 
-# Step 2: Validate each skill
+# ── Step 2: validate each skill ──────────────────────────────────────────────
 echo "--- Validating skills ---"
 # Role-aware, and this is the reason `scenarios` was absent from VERTICALS.
 #
@@ -88,7 +127,7 @@ echo "--- Validating skills ---"
 errors=0
 meta_skipped=0
 while IFS=' ' read -r skill_name vertical; do
-  skill_file="${REPO_ROOT}/plugins/vertical-plugins/${vertical}/skills/agentii/${skill_name}/SKILL.md"
+  skill_file="${REPO_ROOT}/plugins/vertical-plugins/${vertical}/skills/${skill_name}/SKILL.md"
 
   # Q25 role dispatch: kit / orchestrator bodies are meta-commands, not analyses.
   role="$(sed -n '1,/^---$/p' "$skill_file" 2>/dev/null | awk 'NR>1 && /^---$/{exit} /^role:/{sub(/^role:[[:space:]]*/,""); print; exit}')"
@@ -127,98 +166,135 @@ if [ "$errors" -gt 0 ]; then
 fi
 echo "All $count skills validated."
 
-# Step 4: Symlink into meta-plugin
+# ── Step 3: assemble the meta-plugin — REAL copies, flat layout ──────────────
 echo "--- Assembling meta-plugin ---"
-rm -rf "$META_SKILLS_DIR"
-mkdir -p "$META_SKILLS_DIR"
+if [ "$CHECK" = 0 ]; then
+  rm -rf "$META_SKILLS_DIR"
+  mkdir -p "$META_SKILLS_DIR"
+  while IFS=' ' read -r skill_name vertical; do
+    cp -R "${REPO_ROOT}/plugins/vertical-plugins/${vertical}/skills/${skill_name}" \
+          "${META_SKILLS_DIR}/${skill_name}"
+  done < "$TMPFILE"
+  echo "Copied $count skills into $META_SKILLS_DIR (real files — no symlinks, FR-E08(f))."
+fi
 
-while IFS=' ' read -r skill_name vertical; do
-  dst="${META_SKILLS_DIR}/${skill_name}"
-  # Relative symlink so the namespace dir stays portable when copied/published
-  # (absolute targets break on other machines). dst lives at
-  # plugins/agentii-plugin/skills/agentii/<name> → ../../../ reaches plugins/.
-  rel="../../../vertical-plugins/${vertical}/skills/agentii/${skill_name}"
-  ln -sf "$rel" "$dst"
-done < "$TMPFILE"
-echo "Symlinked $count skills into $META_SKILLS_DIR."
-
-# Step 4b: Commands into the meta-plugin — the half that was never assembled.
-#
-# Until 2026-09-20 this script symlinked 80 skills and carried ZERO commands, so
-# `plugins/agentii-plugin/` had no `commands/` directory at all. A clean
-# `claude plugin install agentii` therefore yielded the entire skill namespace and not
-# one slash command: `/agentii:specify` and `/agentii:synthesize` resolved only for a
-# user who had ALSO run `copy-skills-local.sh`, which stages them at
-# `.claude/commands/agentii/` by an entirely different route. Two install channels, one
-# of which silently shipped half the product.
-#
-# The omission was invisible for the same reason the missing vertical was: nothing
-# compared the assembled plugin against the disk. Step 5 below performs exactly that
-# comparison for skills; this extends it to commands.
-META_COMMANDS_DIR="${REPO_ROOT}/plugins/agentii-plugin/commands"
-rm -rf "$META_COMMANDS_DIR"
-mkdir -p "$META_COMMANDS_DIR"
-
-cmd_count=0
-for c in "${REPO_ROOT}"/plugins/vertical-plugins/*/commands/*.md; do
-  [ -f "$c" ] || continue
-  cname="$(basename "$c")"
-  cvert="$(echo "$c" | sed -e "s|^${REPO_ROOT}/plugins/vertical-plugins/||" -e 's|/commands/.*||')"
-  # The destination is FLAT, so two verticals declaring the same basename would be a
-  # silent overwrite — whichever is walked last wins, and nothing would report it.
-  # Check 50 guards the skill half of this hazard; the same hazard lives here.
-  if grep -qxF "$cname" "$TMP_CMDS"; then
-    echo "ERROR: duplicate command name '$cname' — the meta-plugin commands/ dir is"
-    echo "       flat, so one would silently overwrite the other. Rename one."
-    exit 1
+# ── Step 4: plugin-root kit (FR-E08(c)) ──────────────────────────────────────
+echo "--- Syncing plugin-root kit ---"
+plugin_roots=""
+for v in $VERTICALS; do
+  if [ -f "${REPO_ROOT}/plugins/vertical-plugins/${v}/.claude-plugin/plugin.json" ]; then
+    plugin_roots="$plugin_roots ${REPO_ROOT}/plugins/vertical-plugins/${v}"
   fi
-  echo "$cname" >> "$TMP_CMDS"
-  # Relative symlink, for the same portability reason as the skills above. dst lives at
-  # plugins/agentii-plugin/commands/<name> → ../../ reaches plugins/.
-  ln -sf "../../vertical-plugins/${cvert}/commands/${cname}" "$META_COMMANDS_DIR/$cname"
-  cmd_count=$((cmd_count + 1))
 done
-echo "Symlinked $cmd_count commands into $META_COMMANDS_DIR."
+plugin_roots="$plugin_roots ${META_PLUGIN}"
 
-# Step 5: Verify flat namespace — against the DISK, not against ourselves.
-#
-# The previous version printed `Meta-plugin skills: $meta_count` and stopped. That
-# number is computed FROM the thing being verified, so it is true by construction and
-# cannot detect the failure that actually occurred: `scenarios` was missing from
-# VERTICALS, so 10 skills were never symlinked, and the line still printed a
-# self-consistent 70. A count that agrees with itself is not a check.
-#
-# The comparison that can fail is list-versus-disk: every vertical on disk must be in
-# VERTICALS, and the namespace must hold one link per SKILL.md in those verticals.
-echo "--- Verifying namespace ---"
-disk_verticals="$(cd "$REPO_ROOT/plugins/vertical-plugins" && ls -1d */ 2>/dev/null | sed 's|/$||' | sort)"
+kit_copied=0
+for P in $plugin_roots; do
+  if [ "$CHECK" = 0 ]; then
+    rm -rf "${P}/${KIT_REL}"
+    mkdir -p "${P}/${KIT_REL}"
+    for kp in $KIT_PATHS; do
+      mkdir -p "${P}/${KIT_REL}/$(dirname "$kp")"
+      cp -R "${REPO_ROOT}/${kp}" "${P}/${KIT_REL}/${kp}"
+    done
+    find "${P}/${KIT_REL}" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
+    find "${P}/${KIT_REL}" -name '.DS_Store' -delete 2>/dev/null || true
+    kit_copied=$((kit_copied + 1))
+  fi
+done
+if [ "$CHECK" = 0 ]; then
+  echo "Synced kit/ into $kit_copied plugin roots."
+fi
+
+# ── Step 5: verify (runs in BOTH modes; --check writes nothing) ──────────────
+echo "--- Verifying ---"
+disk_verticals="$(cd "${REPO_ROOT}/plugins/vertical-plugins" && for d in */; do [ -f "${d}.claude-plugin/plugin.json" ] && echo "${d%/}"; done | sort)"
 missing_verticals=""
 for v in $disk_verticals; do
   case " $VERTICALS " in *" $v "*) ;; *) missing_verticals="$missing_verticals $v" ;; esac
 done
-disk_skills="$(find "$REPO_ROOT/plugins/vertical-plugins" -path '*/skills/agentii/*/SKILL.md' | wc -l | tr -d ' ')"
-meta_count="$(ls -1 "$META_SKILLS_DIR" 2>/dev/null | wc -l | tr -d ' ')"
-disk_cmds="$(find "$REPO_ROOT/plugins/vertical-plugins" -path '*/commands/*.md' | wc -l | tr -d ' ')"
-meta_cmd_count="$(ls -1 "$META_COMMANDS_DIR" 2>/dev/null | wc -l | tr -d ' ')"
-echo "Meta-plugin skills:   $meta_count (disk holds $disk_skills)"
-echo "Meta-plugin commands: $meta_cmd_count (disk holds $disk_cmds)"
-
-if [[ -n "$missing_verticals" ]]; then
+if [ -n "$missing_verticals" ]; then
   echo "FAIL — vertical(s) on disk but not in VERTICALS:$missing_verticals"
   echo "       their skills are absent from the meta-plugin."
+  drift=1
+fi
+
+# Meta skills == disk skills, byte for byte.
+if [ ! -d "$META_SKILLS_DIR" ]; then
+  echo "FAIL — ${META_SKILLS_DIR} missing."
+  drift=1
+else
+  meta_count="$(ls -1 "$META_SKILLS_DIR" 2>/dev/null | wc -l | tr -d ' ')"
+  extra="$(ls -1 "$META_SKILLS_DIR" 2>/dev/null | while read -r n; do grep -q "^${n} " "$TMPFILE" || echo "$n"; done)"
+  if [ -n "$extra" ]; then
+    echo "FAIL — meta-plugin holds extra entries not on disk: $extra"
+    drift=1
+  fi
+  stale=""
+  while IFS=' ' read -r skill_name vertical; do
+    dst="${META_SKILLS_DIR}/${skill_name}"
+    src="${REPO_ROOT}/plugins/vertical-plugins/${vertical}/skills/${skill_name}"
+    if [ ! -d "$dst" ]; then
+      stale="$stale ${skill_name}(missing)"
+    elif ! diff -r -q -x '__pycache__' -x '.DS_Store' "$src" "$dst" >/dev/null 2>&1; then
+      stale="$stale ${skill_name}(differs)"
+    fi
+  done < "$TMPFILE"
+  if [ -n "$stale" ]; then
+    echo "FAIL — meta-plugin skills out of date:$stale"
+    echo "       run: bash scripts/assemble-agentii-namespace.sh"
+    drift=1
+  fi
+  echo "Meta-plugin skills:   $meta_count (disk holds $count)"
+fi
+
+# No cross-plugin relative symlinks in published plugins (FR-E08(f)).
+symlinks="$(find "${REPO_ROOT}/plugins" -type l 2>/dev/null | head -20)"
+if [ -n "$symlinks" ]; then
+  echo "FAIL — symlink(s) under plugins/ — published plugins use real files (FR-E08(f)):"
+  echo "$symlinks" | sed 's/^/       /'
+  drift=1
+fi
+
+# No plugin ships commands/ — the local-copy channel is the single /agentii:* surface.
+for P in $plugin_roots; do
+  if [ -d "${P}/commands" ]; then
+    echo "FAIL — ${P}/commands exists — meta-plugin and vertical plugins ship no commands/ (FR-E08(b)/(viii))"
+    drift=1
+  fi
+done
+
+# Plugin-root kit present + in sync (FR-E08(c)).
+for P in $plugin_roots; do
+  if [ ! -f "${P}/${KIT_REL}/scripts/agentii_cmd.py" ]; then
+    echo "FAIL — ${P}/${KIT_REL}/scripts/agentii_cmd.py missing (FR-E08(c) plugin-root kit)"
+    drift=1
+    continue
+  fi
+  for kp in $KIT_PATHS; do
+    if [ -d "${REPO_ROOT}/${kp}" ]; then
+      diff -r -q -x '__pycache__' -x '.DS_Store' "${REPO_ROOT}/${kp}" "${P}/${KIT_REL}/${kp}" >/dev/null 2>&1 || {
+        echo "FAIL — ${P}/${KIT_REL}/${kp} differs from ${kp} — run assemble-agentii-namespace.sh"
+        drift=1
+      }
+    elif [ -f "${REPO_ROOT}/${kp}" ]; then
+      cmp -s "${REPO_ROOT}/${kp}" "${P}/${KIT_REL}/${kp}" || {
+        echo "FAIL — ${P}/${KIT_REL}/${kp} differs from ${kp} — run assemble-agentii-namespace.sh"
+        drift=1
+      }
+    fi
+  done
+done
+
+# Command wrappers: 85 registry skills (+ alias) generated from skill-registry.yaml.
+if [ -f "${REPO_ROOT}/scripts/gen-agentii-commands.py" ]; then
+  if ! python3 "${REPO_ROOT}/scripts/gen-agentii-commands.py" --check; then
+    drift=1
+  fi
+fi
+
+if [ "$drift" != 0 ]; then
+  echo "Assembly check FAILED — see above (run without --check to rebuild)."
   exit 1
 fi
-if [[ "$meta_count" != "$disk_skills" ]]; then
-  echo "FAIL — meta-plugin holds $meta_count skills, disk holds $disk_skills."
-  echo "       A name collision or a missing vertical produces this. Re-run after fixing."
-  exit 1
-fi
-# The command half of the same comparison. Without it the plugin can ship a complete
-# skill namespace and no slash commands — which is precisely what it did, for as long as
-# it did, while every number in this script agreed with itself.
-if [[ "$meta_cmd_count" != "$disk_cmds" ]]; then
-  echo "FAIL — meta-plugin holds $meta_cmd_count commands, disk holds $disk_cmds."
-  echo "       A duplicate basename or a missing vertical produces this. Re-run after fixing."
-  exit 1
-fi
-echo "Assembly complete — every vertical and command on disk is assembled."
+echo "Assembly complete — every vertical, wrapper and plugin-root kit is assembled and in sync."

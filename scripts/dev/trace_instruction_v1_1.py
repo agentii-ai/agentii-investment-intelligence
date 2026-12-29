@@ -25,7 +25,7 @@ Idempotent: a file already carrying `TRACE_PTR` and no superseded sentence is le
 
 After `--apply`, propagate (the repository's own rules, `README.md` § Making It Yours):
 
-    python3 scripts/sync-agent-skills.py          # → plugins/agent-plugins/*/skills/agentii/*
+    python3 scripts/sync-agent-skills.py          # → plugins/agent-plugins/*/skills/*
     bash scripts/assemble-agentii-namespace.sh    # symlinks; no text change, run for completeness
     python3 packaging/export.py                   # → packaging/targets/ (T114 byte-compares)
 
@@ -39,7 +39,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FILES = sorted(glob.glob(str(ROOT / "plugins/vertical-plugins/**/skills/agentii/*/SKILL.md"), recursive=True))
+FILES = sorted(glob.glob(str(ROOT / "plugins/vertical-plugins/*/skills/*/SKILL.md"), recursive=True))
 
 TRACE_PTR = "Include the `X-Agentii-Trace` header on every tool call per `contracts/x-agentii-trace-header.md` — carry the `_run_id` from your first tool result and name yourself (and your parent, if you were spawned)."
 

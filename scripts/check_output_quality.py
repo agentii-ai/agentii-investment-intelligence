@@ -60,7 +60,7 @@ except ImportError:  # pragma: no cover
     sys.exit(2)
 
 ROOT = Path(__file__).resolve().parents[1]
-ERC = ROOT / "plugins" / "vertical-plugins" / "equity-research-core" / "skills" / "agentii"
+ERC = ROOT / "plugins" / "vertical-plugins" / "equity-research-core" / "skills"
 # FR-002 applies to EVERY skill, not only the equity-research-core nine: measured 2026-09-21,
 # scoping the search to ERC left 135 of 221 corpus artifacts unmatched — because
 # `revenue-decomp` and `sotp-valuation` are models-and-pitches skills. An artifact that
@@ -323,7 +323,7 @@ def skill_for(artifact: Path, skills_root: Path = ALL_SKILLS_ROOT) -> Path | Non
     if pin:
         candidates.append(pin)
     for cand in candidates:
-        for hit in sorted(skills_root.glob(f"*/skills/agentii/{cand}/SKILL.md")):
+        for hit in sorted(skills_root.glob(f"*/skills/{cand}/SKILL.md")):
             return hit.parent
     return None
 

@@ -80,13 +80,17 @@ def test_reference_pitch_012_passes_with_the_current_kernel(tmp_path):
 
 
 def test_pitch_command_names_the_native_pptx_output():
-    text = (KIT / "plugins" / "vertical-plugins" / "models-and-pitches" / "commands"
-            / "pitch-deck.md").read_text(encoding="utf-8")
-    assert "Primary output" in text
+    """FR-078 — the pitch deliverable is the native .pptx primary and the .md a
+    degraded fallback. Since FR-E08(b) (2026-12-29) the 85 `/agentii:<name>` wrappers
+    are generated flat skill pointers (the hand-written plugin commands are gone), so
+    the wording lives in the skill's `## Output File` — the wrapper names the skill."""
+    text = (KIT / "plugins" / "vertical-plugins" / "models-and-pitches" / "skills"
+            / "pitch-deck" / "SKILL.md").read_text(encoding="utf-8")
+    assert "Primary deliverable" in text
     pptx_index = text.find("_pitch-deck_{affix}.pptx")
     md_index = text.find("_pitch-deck_{affix}.md")
     assert 0 <= pptx_index < md_index
-    assert "degraded fallback" in text
+    assert "Degraded fallback" in text
 
 
 def test_every_declared_deck_kind_has_a_skeleton_and_budget():

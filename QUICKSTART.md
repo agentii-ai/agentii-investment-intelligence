@@ -3,7 +3,7 @@
 <p align="center">
   <strong>5 minutes to your first institutional-grade equity research report.</strong><br>
   No Rust toolchain. No Python virtualenv. No backend install.<br>
-  One API key. One MCP server. 81 skills. All six CLI agents.
+  One API key. One MCP server. 85 skills. All six CLI agents.
 </p>
 
 ---
@@ -68,16 +68,16 @@ Writes to `~/.claude.json`. Restart Claude Code.
 
 ## 4. Install Skills (Primary: Local Copy)
 
-All 81 skills register under a **single flat namespace, `/agentii:skill-name`**. There is no `/equity-research-core:*` or `/models-and-pitches:*` surface — every skill is reached the same way regardless of which vertical authored it.
+All 85 skills register under a **single flat namespace, `/agentii:skill-name`**. There is no `/equity-research-core:*` or `/models-and-pitches:*` surface — every skill is reached the same way regardless of which vertical authored it.
 
 ```bash
 # From the agentii-investment-intelligence directory:
 bash scripts/copy-skills-local.sh
 ```
 
-This copies the `SKILL.md` files and their command wrappers into `.claude/skills/agentii/` and `.claude/commands/agentii/`. Restart Claude Code.
+This copies the 85 skills **flat** into `.claude/skills/<name>/SKILL.md`, the 85 generated `/agentii:<name>` wrappers into `.claude/commands/agentii/`, and the kit into `.claude/agentii-kit/` (`git archive` — `$KIT` resolves without a checkout). Restart Claude Code.
 
-> **Why local copy instead of plugin install?** Claude Code v2.1.143 has a [known bug](https://github.com/anthropics/claude-code/issues/15178) where `claude plugin install` does not inject skills into the runtime. The local copy bypasses the plugin system entirely and works reliably on all Claude Code versions. When the bug is fixed, you can switch to `claude plugin install agentii@agentii-investment-intelligence` for the unified meta-plugin.
+> **Why local copy instead of plugin install?** Claude Code v2.1.143 has a [known bug](https://github.com/anthropics/claude-code/issues/15178) where `claude plugin install` does not inject skills into the runtime. The local copy bypasses the plugin system entirely. When the bug is fixed, you can switch to `claude plugin install agentii@agentii-investment-intelligence` for the unified meta-plugin (its skills are flat and the plugin carries the kit at `kit/`).
 
 <details>
 <summary><strong>Alternative: per-vertical plugin installs (not recommended)</strong></summary>
@@ -294,7 +294,7 @@ All valuation skills support `--mode=scenario` for Bear/Base/Bull probability-we
 
 - **Read the full [README](./README.md)** — architecture, workspace memory, citation format, pricing, coverage
 - **Review the [office contract](./contracts/office-tooling.md)** — code-mode Excel/PowerPoint/Word conventions
-- **Skim the skill catalog** — every `plugins/vertical-plugins/<vertical>/skills/agentii/<name>/SKILL.md` is a self-contained methodology
+- **Skim the skill catalog** — every `plugins/vertical-plugins/<vertical>/skills/<name>/SKILL.md` is a self-contained methodology
 - **Set up a workspace `style.md`** — override default lookback quarters, reporting currency, peer universe, and output verbosity per project
 - **Chain skills**: `dcf → pitch-deck` for end-to-end model-to-deck workflows; `xlsx-financials → audit-xls` for quality assurance
 - **Read the [CHANGELOG](./CHANGELOG.md)** for what changed in v3.3.0
@@ -303,7 +303,7 @@ All valuation skills support `--mode=scenario` for Bear/Base/Bull probability-we
 ---
 
 <p align="center">
-  <strong>One API key. One MCP server. 81 skills. Zero infrastructure.</strong><br>
+  <strong>One API key. One MCP server. 85 skills. Zero infrastructure.</strong><br>
   <a href="https://agentii.ai">agentii.ai</a>
 </p>
 

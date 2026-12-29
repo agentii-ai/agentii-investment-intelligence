@@ -111,7 +111,7 @@ def scan_steering_examples(path: Path) -> list[str]:
 def main() -> int:
     errs: list[str] = []
     warns: list[str] = []
-    skills = sorted(ROOT.glob("plugins/vertical-plugins/*/skills/agentii/*/SKILL.md"))
+    skills = sorted(ROOT.glob("plugins/vertical-plugins/*/skills/*/SKILL.md"))
     for sk in skills:
         e, w = scan_skill(sk)
         errs.extend(e)

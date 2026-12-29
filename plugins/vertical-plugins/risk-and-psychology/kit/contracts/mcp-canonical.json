@@ -1,0 +1,13 @@
+{
+  "_comment": "Single source of truth for the canonical 'agentii' data-plane MCP server declaration. FR-E08(i) (2026-12-29 Round 10 / U9): the single declaration lives in plugins/agentii-plugin/.mcp.json \u2014 vertical plugins carry NO .mcp.json and the 'agentii-office' server is removed. scripts/check.py Check 13 enforces the meta-plugin byte-equality and the absence of vertical .mcp.json files.",
+  "_auth_note": "The MCP server at mcp.agentii.ai accepts both X-API-Key and Authorization: Bearer headers. Following the Claude-for-Financial-Services connector pattern (FactSet/Bloomberg/Daloopa), auth is an environment-variable interpolation \u2014 NOT a literal key in this file. Set AGENTII_API_KEY in your shell (or .env / Claude Code settings.json) before starting your agent; host CLIs expand ${AGENTII_API_KEY} at startup. The MCP proxy translates any accepted auth header to X-API-Key for the downstream REST API. For one-time global setup (tools load from any directory), use: claude mcp add-json --scope user agentii '{\"type\":\"http\",\"url\":\"https://mcp.agentii.ai/mcp\",\"headers\":{\"Authorization\":\"Bearer ${AGENTII_API_KEY}\"}}'",
+  "_onboarding": "See docs/install/global-mcp-setup.md for the recommended global MCP config path. See scripts/copy-skills-local.sh for the Claude Code v2.1.143 plugin bug workaround (GitHub issue #15178).",
+  "_trace_note": "Agent Call Tracing: Every MCP tool call MUST carry the X-Agentii-Trace HTTP header with run_id, agent, and (when the caller was spawned) parent. The run id is minted ONCE at initialize and appears as _run_id in every tools/call result: the CALLER carries it forward, the server does not re-attach it, and a call arriving without one is recorded untraced rather than given a fresh id. depth and user_id are never sent \u2014 the platform derives the depth from the run's own recorded calls and reads the account from the API key. See contracts/x-agentii-trace-header.md and contracts/x-agentii-trace-delivery.md for the full contract.",
+  "agentii": {
+    "type": "http",
+    "url": "https://mcp.agentii.ai/mcp",
+    "headers": {
+      "Authorization": "Bearer ${AGENTII_API_KEY}"
+    }
+  }
+}

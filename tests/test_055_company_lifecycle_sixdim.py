@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT.parent / "specs" / "055-med-pharm-vertical"
 FIXTURE = SPEC / "fixtures" / "company-lifecycle-six-dim"
 REFERENCE = SPEC / "fixtures" / "Biotech Stock Review 1.0"
-SKILL = (ROOT / "plugins" / "vertical-plugins" / "bio-pharm" / "skills" / "agentii"
+SKILL = (ROOT / "plugins" / "vertical-plugins" / "bio-pharm" / "skills"
          / "company-lifecycle-report")
 ASSETS = SKILL / "assets" / "biotech-stock-review"
 

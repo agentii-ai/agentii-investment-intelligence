@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT.parent / "specs" / "055-med-pharm-vertical"
 FIXTURE = SPEC / "fixtures" / "golden-5ticker"
-SKILL = (ROOT / "plugins" / "vertical-plugins" / "bio-pharm" / "skills" / "agentii"
+SKILL = (ROOT / "plugins" / "vertical-plugins" / "bio-pharm" / "skills"
          / "company-lifecycle-report")
 
 sys.path.insert(0, str(ROOT / "scripts"))

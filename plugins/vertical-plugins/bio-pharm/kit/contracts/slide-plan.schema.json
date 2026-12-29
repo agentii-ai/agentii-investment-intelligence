@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentii.ai/contracts/072/slide-plan.schema.json",
+  "title": "Deck slide plan",
+  "description": "deck/slide-plan.yaml. One message per slide, a MECE sequence, section conclusions, and an exhibit/evidence reference for every content slide. Authoring is refused without a valid plan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deck_type", "sections", "slides"],
+  "properties": {
+    "deck_type": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "conclusion"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "conclusion": {"type": "string", "minLength": 10, "maxLength": 240},
+          "pillar_ref": {"type": "string"}
+        }
+      }
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["number", "kind", "message"],
+        "properties": {
+          "number": {"type": "integer", "minimum": 1},
+          "kind": {
+            "type": "string",
+            "enum": ["cover", "executive_summary", "divider", "content", "appendix", "disclaimer"]
+          },
+          "message": {"type": "string", "minLength": 3, "maxLength": 240},
+          "section": {"type": ["string", "null"]},
+          "exhibit_ref": {"type": "string"},
+          "exemption": {
+            "type": "string",
+            "enum": ["cover", "executive_summary", "divider", "appendix", "disclaimer"]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "default": []
+          }
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"kind": {"const": "content"}}, "required": ["kind"]},
+            "then": {"required": ["section", "exhibit_ref"]}
+          },
+          {
+            "if": {"properties": {"kind": {"const": "divider"}}, "required": ["kind"]},
+            "then": {"required": ["section"]}
+          },
+          {
+            "if": {"properties": {"kind": {"enum": ["cover", "executive_summary", "appendix", "disclaimer"]}}, "required": ["kind"]},
+            "then": {"required": ["exemption"]}
+          }
+        ]
+      }
+    }
+  }
+}

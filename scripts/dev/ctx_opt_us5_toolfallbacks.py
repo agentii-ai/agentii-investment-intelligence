@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FILES = glob.glob(str(ROOT / "plugins/vertical-plugins/**/skills/agentii/*/SKILL.md"), recursive=True)
+FILES = glob.glob(str(ROOT / "plugins/vertical-plugins/*/skills/*/SKILL.md"), recursive=True)
 THRESHOLD_WORDS = 900
 POINTER = "## Tool Fallbacks\n\nPer-tool failure modes and fallback actions are tabulated in `references/tool-fallbacks.md`.\n"
 

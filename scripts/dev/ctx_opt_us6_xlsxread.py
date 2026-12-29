@@ -10,7 +10,7 @@ Usage: python3 scripts/dev/ctx_opt_us6_xlsxread.py
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "plugins/vertical-plugins/models-and-pitches/skills/agentii"
+BASE = ROOT / "plugins/vertical-plugins/models-and-pitches/skills"
 SKILLS = ["dcf", "comps", "3-statement", "audit-xls"]
 TOOL = "xlsx-read"
 

@@ -128,7 +128,7 @@ def test_every_type_carries_source_and_checklist():
         assert type_def["source"] in ("corpus-derived", "owner-standard")
         checklist = Path(type_def["authoring_checklist"])
         assert (ROOT / "plugins" / "vertical-plugins" / "scenarios" / "skills"
-                / "agentii" / "report" / checklist).is_file() or \
+                / "report" / checklist).is_file() or \
                (ROOT / "plugins" / "vertical-plugins" / "scenarios" / "report-types"
                 / checklist).is_file()
 

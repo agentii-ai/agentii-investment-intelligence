@@ -25,7 +25,7 @@ except ImportError:
     sys.exit(2)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = REPO_ROOT / "plugins" / "vertical-plugins" / "scenarios" / "skills" / "agentii"
+SCENARIOS = REPO_ROOT / "plugins" / "vertical-plugins" / "scenarios" / "skills"
 
 
 def _parse_frontmatter(text: str) -> dict:

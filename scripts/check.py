@@ -310,9 +310,9 @@ for yml in sorted(MANAGED.rglob("*.yaml")):
 _mark('5. agent-plugin bundled skills match vertical source')
 import filecmp
 
-# Keyed by skill name under the agentii namespace (skills/agentii/<name>/).
-src_by_name = {p.name: p for p in PLUGINS.glob("vertical-plugins/*/skills/agentii/*") if p.is_dir()}
-for bundled in sorted(PLUGINS.glob("agent-plugins/*/skills/agentii/*")):
+# Keyed by skill name under the flat skills/<name>/ layout (FR-E08(a)).
+src_by_name = {p.name: p for p in PLUGINS.glob("vertical-plugins/*/skills/*") if p.is_dir()}
+for bundled in sorted(PLUGINS.glob("agent-plugins/*/skills/*")):
     checked += 1  # 5. bundled skills
     if not bundled.is_dir():
         continue
@@ -329,8 +329,8 @@ for bundled in sorted(PLUGINS.glob("agent-plugins/*/skills/agentii/*")):
 # temporal rule and on the resolve_period grant while every other gate stayed green — the same
 # "two copies, one check" defect Check 5 exists for, one tree over. Byte parity is the standard the other
 # two trees already meet; a content comparison (shallow=False) is used so an mtime cannot excuse a diff.
-_mark('5b. marketplace-beachhead skills mirror the vertical source', conditional='marketplace-beachhead/plugins/equity-research-core/skills/agentii')
-MIRROR_SKILLS = ROOT / 'marketplace-beachhead' / 'plugins' / 'equity-research-core' / 'skills' / 'agentii'
+_mark('5b. marketplace-beachhead skills mirror the vertical source', conditional='marketplace-beachhead/plugins/equity-research-core/skills')
+MIRROR_SKILLS = ROOT / 'marketplace-beachhead' / 'plugins' / 'equity-research-core' / 'skills'
 if MIRROR_SKILLS.is_dir():
     for mirror in sorted(MIRROR_SKILLS.glob('*')):
         if not mirror.is_dir():
@@ -360,10 +360,10 @@ else:
 # is a declaration nobody executes; a mode with no plan is a mode the server cannot answer.
 
 _mark('5c. evidence plans declare their needs')
-ERN = PLUGINS / 'vertical-plugins' / 'equity-research-core' / 'skills' / 'agentii'
+ERN = PLUGINS / 'vertical-plugins' / 'equity-research-core' / 'skills'
 _plan_files = sorted(ERN.glob('*/evidence-plan.yaml'))
 if not _plan_files:
-    err("evidence-plan: no plan files found under equity-research-core/skills/agentii — "
+    err("evidence-plan: no plan files found under equity-research-core/skills — "
         "the check examined nothing")
 for _pf in _plan_files:
     checked += 1  # 5c. evidence plans
@@ -443,7 +443,7 @@ _mark('6. agent.md skill references')
 for md in sorted(PLUGINS.glob("agent-plugins/*/agents/*.md")):
     checked += 1  # 6. agent.md skill references
     slug = md.parents[1].name
-    sk_dir = PLUGINS / "agent-plugins" / slug / "skills" / "agentii"
+    sk_dir = PLUGINS / "agent-plugins" / slug / "skills"
     bundle = {p.name for p in sk_dir.iterdir() if p.is_dir()} if sk_dir.is_dir() else set()
     for ref in set(re.findall(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`", md.read_text())):
         if ref in src_by_name and ref not in bundle:
@@ -486,12 +486,12 @@ for d in sorted(MANAGED.iterdir()):
 # --- 9-12. SKILL.md structural checks ---------------------------------------
 
 _mark('9-12. SKILL.md structural checks')
-# Skills live under the unified `skills/agentii/<name>/` namespace (Phase 23,
-# FR-014c/e). Globs MUST target that depth — `skills/*/SKILL.md` matches the
-# namespace dir, not the skills, and silently validates zero files.
-SKILL_FILES = sorted(PLUGINS.glob("vertical-plugins/*/skills/agentii/*/SKILL.md")) + \
-              sorted(PLUGINS.glob("agent-plugins/*/skills/agentii/*/SKILL.md")) + \
-              sorted(PLUGINS.glob("agentii-plugin/skills/agentii/*/SKILL.md"))
+# Skills live flat at `skills/<name>/SKILL.md` (FR-E08(a), 2026-12-29 Round 8 / U1):
+# Claude Code 2.1.x discovers only that layout — a nested `skills/agentii/<name>/`
+# is not registered at all. Globs MUST target this depth.
+SKILL_FILES = sorted(PLUGINS.glob("vertical-plugins/*/skills/*/SKILL.md")) + \
+              sorted(PLUGINS.glob("agent-plugins/*/skills/*/SKILL.md")) + \
+              sorted(PLUGINS.glob("agentii-plugin/skills/*/SKILL.md"))
 
 
 # spec 046 Q25 (consequence #4): kit/orchestrator bodies are workspace meta-commands
@@ -521,7 +521,7 @@ if len(SKILL_FILES) < MIN_EXPECTED_SKILLS:
     err(
         f"check-config: SKILL_FILES glob matched {len(SKILL_FILES)} files "
         f"(expected >= {MIN_EXPECTED_SKILLS}) — skill-level checks would be a "
-        f"no-op. Verify the skills/agentii/<name>/SKILL.md namespace layout."
+        f"no-op. Verify the skills/<name>/SKILL.md flat layout (FR-E08(a))."
     )
 
 for sk in SKILL_FILES:
@@ -887,7 +887,7 @@ for sk in SKILL_FILES:
 _mark('Check 21: allowed_tools frontmatter field (FR-060)')
 # Set of models-and-pitches skill names (office-plane tools allowed only here).
 # Sourced from the vertical so it works for the flattened agentii-plugin copies.
-_MODELS_AGENTII = PLUGINS / "vertical-plugins" / "models-and-pitches" / "skills" / "agentii"
+_MODELS_AGENTII = PLUGINS / "vertical-plugins" / "models-and-pitches" / "skills"
 MODELS_SKILL_NAMES = {
     p.name for p in _MODELS_AGENTII.iterdir()
     if p.is_dir() and (p / "SKILL.md").is_file()
@@ -1070,7 +1070,7 @@ _RETRIEVAL_CAPABILITIES = {
     'period resolution': ('resolve_period',),
 }
 _EQ_SKILLS = sorted(
-    (PLUGINS / 'vertical-plugins/equity-research-core/skills/agentii').glob('*/SKILL.md')
+    (PLUGINS / 'vertical-plugins/equity-research-core/skills').glob('*/SKILL.md')
 )
 
 
@@ -1180,7 +1180,7 @@ for sk in SKILL_FILES:
 # --- Check 24: models-and-pitches references/ directory (FR-068) -------------
 
 _mark('Check 24: models-and-pitches references/ directory (FR-068)')
-MODELS_DIR = PLUGINS / "vertical-plugins" / "models-and-pitches" / "skills" / "agentii"
+MODELS_DIR = PLUGINS / "vertical-plugins" / "models-and-pitches" / "skills"
 REQUIRED_REFS = {"formula-sheet.md", "validation-checklist.md", "institutional-defaults.md"}
 for sk_dir in sorted(MODELS_DIR.iterdir()) if MODELS_DIR.is_dir() else []:
     checked += 1  # Check 24a
@@ -1238,21 +1238,28 @@ for sk_md in sorted(MODELS_DIR.glob("*/SKILL.md")) if MODELS_DIR.is_dir() else [
         elif len(items) > 5:
             err(f"skill-gates: {rel(sk_md)}: Validation Gates has {len(items)} items (max 5 per FR-067)")
 
-# --- Check 27: Namespace gate — no SKILL.md outside skills/agentii/ (FR-014e, Phase 23) ---
-
-_mark('Check 27: Namespace gate — no SKILL.md outside skills/agentii/ (FR-014e, Phase 23)')
-# Recursively enumerates every SKILL.md under any skills/ dir; fails if the file
-# is not located under a skills/agentii/ namespace segment. Recursive glob is
-# required so a stray skills/<name>/SKILL.md (old layout) is actually detected.
+# --- Check 27: Flat layout gate — every SKILL.md at skills/<name>/SKILL.md (FR-E08(a)) ---
+#
+# Claude Code 2.1.x discovers ONLY the flat `skills/<name>/SKILL.md` layout (U1,
+# measured 2026-12-29); a nested `skills/agentii/<name>/SKILL.md` is registered
+# nowhere — official install yielded zero skills. Check 27 used to require the
+# nested namespace (FR-014e, Phase 23); FR-E08(a) inverts the rule: the flat path
+# is the requirement and any nesting is the failure. The recursive glob stays so
+# a stray nested SKILL.md is actually detected.
+_mark('Check 27: Flat layout gate — every SKILL.md at skills/<name>/SKILL.md (FR-E08(a))')
 ALL_SKILL_MD_FILES = sorted(PLUGINS.glob("vertical-plugins/*/skills/**/SKILL.md")) + \
                      sorted(PLUGINS.glob("agent-plugins/*/skills/**/SKILL.md")) + \
                      sorted(PLUGINS.glob("agentii-plugin/skills/**/SKILL.md"))
 for sk in ALL_SKILL_MD_FILES:
     checked += 1
-    if "/skills/agentii/" not in sk.as_posix():
+    _rel_parts = sk.relative_to(PLUGINS).parts
+    _i = _rel_parts.index("skills")
+    _tail = _rel_parts[_i + 1:]
+    if len(_tail) != 2:
         err(
-            f"skill-namespace: {rel(sk)}: SKILL.md outside skills/agentii/ namespace "
-            f"— FR-014c/FR-014e namespace gate"
+            f"skill-namespace: {rel(sk)}: SKILL.md must sit at skills/<name>/SKILL.md — "
+            f"nested skills/agentii/<name>/SKILL.md is not discovered by Claude Code "
+            f"2.1.x (FR-E08(a), U1)"
         )
 
 # --- Check 50: Namespace gate, the other half — no directory WITHOUT a SKILL.md
@@ -1279,24 +1286,29 @@ for sk in ALL_SKILL_MD_FILES:
 # "this skill is installed but missing".
 _mark('Check 50: Namespace gate — no directory without a SKILL.md (spec 046)')
 
-# (root, what a legitimate child of it is)
-_NS_ROOTS = [
-    (PLUGINS / "vertical-plugins", "skills/agentii"),      # children = skill dirs
-    (PLUGINS / "vertical-plugins", "skills"),              # only legitimate child = agentii/
-    (PLUGINS / "agent-plugins", "skills/agentii"),
-]
+# Flat layout (FR-E08(a)): the legitimate children of a plugin's `skills/` dir are
+# skill directories, each holding a SKILL.md. A child named `agentii` is the retired
+# nested namespace (U1 — not discovered by Claude Code 2.1.x), and anything else
+# without a SKILL.md is an orphan that the installers enumerate as a skill.
+_NS_ROOT_LIST = sorted(PLUGINS.glob("vertical-plugins/*/skills")) + \
+                sorted(PLUGINS.glob("agent-plugins/*/skills")) + \
+                [PLUGINS / "agentii-plugin" / "skills"]
 _orphans: list[Path] = []
-for _base, _suffix in _NS_ROOTS:
-    for _root in sorted(_base.glob(f"*/{_suffix}")):
-        checked += 1
-        for _child in sorted(p for p in _root.iterdir() if p.is_dir()):
-            if _suffix == "skills":
-                # At the `skills/` level the ONE legitimate entry is the agentii
-                # namespace. Anything else is the pre-Phase-23 layout or a stub.
-                if _child.name == "agentii":
-                    continue
-            if not (_child / "SKILL.md").is_file():
-                _orphans.append(_child)
+for _root in _NS_ROOT_LIST:
+    checked += 1
+    if not _root.is_dir():
+        err(f"skill-namespace: {rel(_root)}: skills/ directory missing (FR-E08(a))")
+        continue
+    for _child in sorted(p for p in _root.iterdir() if p.is_dir()):
+        if _child.name == "agentii":
+            err(
+                f"skill-namespace: {rel(_child)}: nested skills/agentii/ namespace is "
+                f"forbidden — Claude Code 2.1.x discovers only flat skills/<name>/SKILL.md "
+                f"(FR-E08(a), U1)"
+            )
+            continue
+        if not (_child / "SKILL.md").is_file():
+            _orphans.append(_child)
 if _orphans:
     for _o in _orphans:
         err(
@@ -1329,7 +1341,7 @@ if _orphans:
 # The question this half answers is narrow and decidable: **can two files race for one
 # name at the flat destination?** Only the verticals can.
 _SEEN_NAMES: dict[str, Path] = {}
-for _sk in sorted(PLUGINS.glob("vertical-plugins/*/skills/agentii/*/SKILL.md")):
+for _sk in sorted(PLUGINS.glob("vertical-plugins/*/skills/*/SKILL.md")):
     checked += 1
     _name = _sk.parent.name
     _real = _sk.resolve()
@@ -1368,35 +1380,20 @@ for _sk in sorted(PLUGINS.glob("vertical-plugins/*/skills/agentii/*/SKILL.md")):
 # The reverse direction IS universal, because an orphan command is unambiguous: it
 # resolves to a skill that does not exist. Measured 2026-09-19: zero such commands, so
 # this half currently guards rather than repairs.
-_mark('Check 51: Command coverage — kit skill ⇒ command file (spec 046)')
+_mark('Check 51: Command wrappers — 85 /agentii:<name> wrappers from skill-registry (FR-E08(b))')
 
-_VP = PLUGINS / "vertical-plugins"
-_KIT_SKILLS: dict[str, tuple[str, Path]] = {}
-for _sk in sorted(_VP.glob("*/skills/agentii/*/SKILL.md")):
-    checked += 1
-    if _meta_role(_sk):
-        _KIT_SKILLS[_sk.parent.name] = (_sk.relative_to(_VP).parts[0], _sk)
+# The local-copy channel is the SINGLE `/agentii:*` command surface (2026-12-29
+# Round 10): `commands/agentii/<name>.md` is generated from `skill-registry.yaml`
+# by `scripts/gen-agentii-commands.py` and copied to `<target>/.claude/commands/
+# agentii/` by `copy-skills-local.sh`. Plugins ship NO `commands/` — the
+# meta-plugin and vertical plugins carrying their own command sets is what made
+# `/agentii:*` register 3–4 times (U10).
+#
+# Asserts: every registry skill has exactly one wrapper that names the flattened
+# skill name (never a non-existent namespace or itself — U2); an extra wrapper is
+# legal only as a thin alias (`alias_of:`) whose target exists (`deck → report`,
+# spec 072 FR-050); no plugin directory carries a `commands/` tree.
 
-# Self-test, in the shape of MIN_EXPECTED_SKILLS above. This check reads a role and acts
-# on the result; if the role reader broke, it would find nothing and report clean while
-# examining nothing — Q105's defect at the level of the check itself.
-MIN_EXPECTED_KIT_SKILLS = 8
-if len(_KIT_SKILLS) < MIN_EXPECTED_KIT_SKILLS:
-    err(
-        f"check-config: the kit/orchestrator role scan matched {len(_KIT_SKILLS)} "
-        f"skill(s) (expected >= {MIN_EXPECTED_KIT_SKILLS}) — Check 51 would examine "
-        f"nothing. Verify that `role:` is still read from skill frontmatter."
-    )
-
-for _name, (_vertical, _sk) in sorted(_KIT_SKILLS.items()):
-    _cmd = _VP / _vertical / "commands" / f"{_name}.md"
-    if not _cmd.is_file():
-        err(
-            f"command-coverage: {rel(_sk)} declares role: kit|orchestrator but "
-            f"{rel(_cmd)} does not exist — `/agentii:{_name}` cannot resolve, so the "
-            f"skill has no by-name entry point. Write the 4-line wrapper the other kit "
-            f"skills carry (Check 51)."
-        )
 
 def _command_frontmatter(cmd: Path) -> dict:
     text = cmd.read_text(encoding="utf-8")
@@ -1409,22 +1406,63 @@ def _command_frontmatter(cmd: Path) -> dict:
         return {}
 
 
-for _cmd in sorted(_VP.glob("*/commands/*.md")):
+_WRAPPER_DIR = ROOT / "commands" / "agentii"
+_REGISTRY_SKILLS: set[str] = set()
+try:
+    _reg_doc = yaml.safe_load((ROOT / "skill-registry.yaml").read_text(encoding="utf-8")) or {}
+    _REGISTRY_SKILLS = {e.get("skill_name") for e in _reg_doc.get("skills", []) if e.get("skill_name")}
+except (OSError, yaml.YAMLError) as _e:
+    err(f"command-coverage: cannot read skill-registry.yaml: {_e}")
+
+if not _WRAPPER_DIR.is_dir():
+    err(f"command-coverage: {rel(_WRAPPER_DIR)} missing — run scripts/gen-agentii-commands.py "
+        f"(FR-E08(b): all 85 registry skills get an /agentii:<name> wrapper)")
+else:
+    _W = {p.stem: p for p in sorted(_WRAPPER_DIR.glob("*.md"))}
+    _aliases = 0
+    for _name, _path in sorted(_W.items()):
+        checked += 1
+        _text = _path.read_text(encoding="utf-8")
+        _meta = _command_frontmatter(_path)
+        _target = _meta.get("alias_of")
+        if _target:
+            _aliases += 1
+            if _target not in _REGISTRY_SKILLS:
+                err(f"command-coverage: {rel(_path)}: alias_of '{_target}' is not a registry skill")
+            elif _target == _name:
+                err(f"command-coverage: {rel(_path)}: alias_of points at itself")
+            else:
+                if f"`{_target}` skill" not in _text:
+                    err(f"command-coverage: {rel(_path)}: alias body must name the flattened "
+                        f"skill `{_target}` (FR-E08(b))")
+                if f"agentii:{_name}" in _text:
+                    err(f"command-coverage: {rel(_path)}: wrapper names `/agentii:{_name}` — the "
+                        f"wrapper itself (U2 self-reference loop)")
+        else:
+            if _name not in _REGISTRY_SKILLS:
+                err(f"command-coverage: {rel(_path)}: wrapper has no registry skill named "
+                    f"'{_name}' and no alias_of (FR-E08(b))")
+            if f"`{_name}` skill" not in _text:
+                err(f"command-coverage: {rel(_path)}: wrapper body must name the flattened skill "
+                    f"`{_name}` (U2: a wrapper naming a non-existent namespace cannot resolve)")
+            if f"agentii:{_name}" in _text:
+                err(f"command-coverage: {rel(_path)}: wrapper names `/agentii:{_name}` — the "
+                    f"wrapper itself (U2 self-reference loop)")
+    for _missing in sorted(_REGISTRY_SKILLS - set(_W)):
+        err(f"command-coverage: registry skill '{_missing}' has no /agentii:{_missing} "
+            f"wrapper in {rel(_WRAPPER_DIR)} (FR-E08(b))")
+    if _aliases:
+        print(f"  ({_aliases} thin alias wrapper(s) with alias_of — spec 072 FR-050)")
+
+# No plugin ships `commands/` — the local-copy channel is the single /agentii:* surface.
+for _cdir in (sorted(PLUGINS.glob("vertical-plugins/*/commands")) +
+              sorted(PLUGINS.glob("agent-plugins/*/commands")) +
+              [PLUGINS / "agentii-plugin" / "commands"]):
     checked += 1
-    _name = _cmd.stem
-    _vertical = _cmd.relative_to(_VP).parts[0]
-    _meta = _command_frontmatter(_cmd)
-    _target = _meta.get("alias_of") or _name
-    _skill = _VP / _vertical / "skills" / "agentii" / _target / "SKILL.md"
-    if not _skill.is_file():
-        err(
-            f"command-coverage: {rel(_cmd)} resolves to `/{_vertical}:{_name}` (and to "
-            f"`/agentii:{_name}` once namespaced), but no skill named '{_target}' "
-            f"exists in that vertical — the command points at nothing (Check 51)."
-        )
-    # A thin alias command (`alias_of:`) is legal when its target skill exists; the
-    # alias name is declared by the command itself (spec 072 FR-050 for
-    # `agentii.deck`), so the reverse rule's only job is to prove the target resolves.
+    if _cdir.exists():
+        err(f"command-coverage: {rel(_cdir)} must not exist — the meta-plugin and vertical "
+            f"plugins ship no commands/ (FR-E08(b)/(viii): the local-copy channel is the "
+            f"single /agentii:* command surface)")
 
 # --- spec 058 Check 52: artifact-frontmatter fields a gate reads must be declared ---
 _mark('Check 52: artifact-frontmatter fields a gate reads must be declared (FR-037)')
@@ -1602,7 +1640,7 @@ for sk in SKILL_FILES:
 # Lock in the optimization end-state so drift cannot reappear.
 import re as _re
 
-COMMAND_FILES = sorted(PLUGINS.glob("vertical-plugins/*/commands/*.md"))
+COMMAND_FILES = sorted((ROOT / "commands" / "agentii").glob("*.md"))
 
 _mark('Phase 28: Context-Optimization CI gates 1–12 (spec 023 T057–T084)')
 
@@ -1733,8 +1771,8 @@ for sk in SKILL_FILES:
 checked += len({*SKILL_FILES, *COMMAND_FILES})
 
 # --- Check 30: Registry Sync — bijection on-disk skills <-> skill-registry.yaml
-#     (spec 039 Part I, FR-011/FR-012). A skill = a skills/agentii/<name>/ dir that
-#     contains a SKILL.md (shared dirs like .../agentii/references/ are NOT skills).
+#     (spec 039 Part I, FR-011/FR-012). A skill = a skills/<name>/ dir that
+#     contains a SKILL.md (flat layout, FR-E08(a); shared dirs are NOT skills).
 REGISTRY_PATH = ROOT / "skill-registry.yaml"
 _mark('Check 30: Registry Sync — bijection on-disk skills <-> skill-registry.yaml')
 # self-test guard mirroring MIN_EXPECTED_SKILLS (baseline = 41 skills with SKILL.md)
@@ -1762,7 +1800,7 @@ if REGISTRY_PATH.exists():
 
         on_disk = {
             sk.parent.name
-            for sk in PLUGINS.glob("vertical-plugins/*/skills/agentii/*/SKILL.md")
+            for sk in PLUGINS.glob("vertical-plugins/*/skills/*/SKILL.md")
         }
         registered = {e.get("skill_name") for e in reg_entries}
 
@@ -1775,7 +1813,7 @@ if REGISTRY_PATH.exists():
         for name in sorted(on_disk - registered):
             err(f"registry-sync: on-disk skill '{name}' has no skill-registry.yaml entry (FR-012); run sync-registry.sh")
         for name in sorted(registered - on_disk):
-            err(f"registry-sync: registry entry '{name}' has no skills/agentii/{name}/ dir with SKILL.md (FR-011)")
+            err(f"registry-sync: registry entry '{name}' has no skills/{name}/ dir with SKILL.md (FR-011)")
 else:
     err("registry-sync: skill-registry.yaml missing — run scripts/sync-registry.sh (FR-008)")
 
@@ -2072,6 +2110,175 @@ for _schema in _073_SCHEMAS:
         err(f"073 contracts: missing kit copy {_schema}")
     elif _SPEC_073_CONTRACTS.is_dir() and _kit_copy.read_bytes() != (_SPEC_073_CONTRACTS / _schema).read_bytes():
         err(f"073 contracts: {_schema} differs from the spec contract (byte-identical required)")
+
+# --- Check 56: skills-package install contract (FR-E08, SC-033) ----------------
+#
+# The 2026-12-29 Rounds 8–11 install fixes (FR-E08) are a package-level contract,
+# and each clause is statically decidable:
+#   * kit on every channel (c): every published plugin carries <plugin>/kit/, the
+#     installer extracts <target>/.claude/agentii-kit/ with git archive, and the
+#     resolver-bearing skills prefer the workspace-local kit then $CLAUDE_PLUGIN_ROOT/kit;
+#   * metadata (e)/(f): marketplace total_skills == the real skill count, every
+#     plugin is on the package version (the eight 0.1.0 plugins were aligned to
+#     3.3.0), no plugin tree holds a symlink, and CI runs assemble --check;
+#   * docs drift (g): README states 85 skills + the flat layout and carries no
+#     "works on all versions" claim;
+#   * MCP-unreachable policy (d): contracts/error-handling-template.md states the
+#     stop rule, every tool-using skill states it in ## Preflight, the kit-role
+#     skills carry ## Preflight + ## Error Handling (tool/data) or state
+#     "data-free — must not research", and no README/methodology "web search
+#     LAST RESORT" wording survives.
+_mark('Check 56: skills-package install contract — kit, metadata, docs, MCP policy (FR-E08)')
+
+_V_SKILLS = sorted(PLUGINS.glob("vertical-plugins/*/skills/*/SKILL.md"))
+
+# Every published plugin carries the kit at <plugin>/kit/ (FR-E08(c)).
+_plugin_dirs = [PLUGINS / "agentii-plugin"] + sorted(
+    d for d in (PLUGINS / "vertical-plugins").glob("*")
+    if (d / ".claude-plugin" / "plugin.json").is_file())
+for _pdir in _plugin_dirs:
+    checked += 1
+    _kit = _pdir / "kit"
+    if not (_kit / "scripts" / "agentii_cmd.py").is_file():
+        err(f"install-kit: {rel(_pdir)}/kit/scripts/agentii_cmd.py missing — every plugin "
+            f"channel carries the kit at <plugin>/kit/ (FR-E08(c), SC-033(iii))")
+    else:
+        for _need in ("contracts/kit-root.md", "contracts/preflight.md", "style.md",
+                      "skill-registry.yaml", "data-tools",
+                      "plugins/vertical-plugins/scenarios/templates"):
+            if not (_kit / _need).exists():
+                err(f"install-kit: {rel(_pdir)}/kit/{_need} missing (FR-E08(c))")
+
+# The local copy extracts <target>/.claude/agentii-kit/ with git archive (FR-E08(c)).
+_csl = ROOT / "scripts" / "copy-skills-local.sh"
+checked += 1
+if _csl.is_file():
+    _csl_t = _csl.read_text(encoding="utf-8")
+    for _needle, _why in (
+        (".claude/agentii-kit", "the vendored kit destination"),
+        ("archive --format=tar HEAD", "the git archive extraction"),
+        ("/agentii:<name>", "the wrapper copy"),
+    ):
+        if _needle not in _csl_t:
+            err(f"install-kit: copy-skills-local.sh lacks {_why} ({_needle!r}) — FR-E08(c)")
+else:
+    err("install-kit: scripts/copy-skills-local.sh missing")
+
+# $KIT resolution: the resolver-bearing skills prefer the workspace-local kit and
+# the plugin-root kit (FR-E08(c)).
+_resolver_files = [s for s in _V_SKILLS if ".claude/agentii-kit" in s.read_text(encoding="utf-8")]
+if len(_resolver_files) < 19:
+    err(f"install-kit: only {len(_resolver_files)} skill(s) carry the workspace-local kit "
+        f"resolver — expected the 11 kit + 9 gate skills (>=19) (FR-E08(c))")
+for _sk in _resolver_files:
+    checked += 1
+    if "CLAUDE_PLUGIN_ROOT/kit" not in _sk.read_text(encoding="utf-8"):
+        err(f"install-kit: {rel(_sk)}: resolver does not try CLAUDE_PLUGIN_ROOT/kit (FR-E08(c))")
+_kit_root_doc = CONTRACTS / "kit-root.md"
+checked += 1
+if not _kit_root_doc.is_file() or "CLAUDE_PLUGIN_ROOT/kit" not in _kit_root_doc.read_text(encoding="utf-8"):
+    err("install-kit: contracts/kit-root.md does not state the CLAUDE_PLUGIN_ROOT/kit candidate")
+
+# Metadata (FR-E08(e)/(f)): total_skills == real count; one plugin version; no symlinks.
+_mp = ROOT / ".claude-plugin" / "marketplace.json"
+_mpd = {}
+if _mp.is_file():
+    checked += 1
+    try:
+        _mpd = json.loads(_mp.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as _e:
+        err(f"install-meta: marketplace.json invalid JSON: {_e}")
+    _real_skills = len({s.parent.name for s in _V_SKILLS})
+    _tot = (_mpd.get("metadata") or {}).get("total_skills")
+    if _tot != _real_skills:
+        err(f"install-meta: marketplace.json total_skills={_tot} != actual skill count "
+            f"{_real_skills} (FR-E08(e))")
+    _pkg_ver = (_mpd.get("metadata") or {}).get("version")
+    for _pj in sorted(PLUGINS.glob("**/.claude-plugin/plugin.json")):
+        if "kit" in _pj.parts:
+            continue
+        checked += 1
+        try:
+            _v = json.loads(_pj.read_text(encoding="utf-8")).get("version")
+        except json.JSONDecodeError:
+            _v = None
+        if _pkg_ver and _v != _pkg_ver:
+            err(f"install-meta: {rel(_pj)}: version {_v!r} != package version {_pkg_ver!r} "
+                f"(FR-E08(e): the eight 0.1.0 plugins move to 3.3.0)")
+else:
+    err("install-meta: .claude-plugin/marketplace.json missing")
+
+# No cross-plugin relative symlinks in published plugins (FR-E08(f)).
+_symlinks = [p for p in PLUGINS.rglob("*") if p.is_symlink()]
+checked += 1
+for _s in _symlinks[:20]:
+    err(f"install-meta: {rel(_s)} is a symlink — published plugins use real files (FR-E08(f))")
+
+# CI runs assemble --check (FR-E08(e)).
+_ci = ROOT / ".github" / "workflows" / "ci.yml"
+checked += 1
+if not (_ci.is_file() and "assemble-agentii-namespace.sh --check" in _ci.read_text(encoding="utf-8")):
+    err("install-meta: .github/workflows/ci.yml does not run assemble-agentii-namespace.sh --check (FR-E08(e))")
+
+# Docs drift (FR-E08(g)): README states 85 + flat layout; no old claim survives.
+_readme = (ROOT / "README.md").read_text(encoding="utf-8") if (ROOT / "README.md").is_file() else ""
+checked += 1
+for _needle, _why in (("85 skills", "the actual skill count"),
+                      ("skills/<name>/SKILL.md", "the flat layout")):
+    if _needle not in _readme:
+        err(f"install-docs: README.md does not state {_why} ({_needle!r}) (FR-E08(g))")
+for _bad in ("works reliably on all Claude Code versions", "works on all versions", "81 skills"):
+    if _bad.lower() in _readme.lower():
+        err(f"install-docs: README.md still carries {_bad!r} (FR-E08(g))")
+
+# MCP-unreachable policy (FR-E08(d), SC-033(v)).
+_eht = CONTRACTS / "error-handling-template.md"
+checked += 1
+if _eht.is_file():
+    _t = _eht.read_text(encoding="utf-8")
+    for _needle, _why in (
+        ("UNREACHABLE", "the MCP-unreachable trigger"),
+        ("stop and report", "the stop rule"),
+        ("never substitute WebSearch/WebFetch or model memory", "the no-substitution rule"),
+        ("coverage_gap", "the coverage_gap condition"),
+        ("wait once", "the wait-once-then-stop rule"),
+        ("web_search_used: true", "the user-request-only web search flag"),
+    ):
+        if _needle.lower() not in _t.lower():
+            err(f"mcp-policy: contracts/error-handling-template.md lacks {_why} "
+                f"({_needle!r}) (FR-E08(d))")
+else:
+    err("mcp-policy: contracts/error-handling-template.md missing")
+
+_core_policy = "MCP probe `UNREACHABLE` → stop and report"
+for _sk in _V_SKILLS:
+    checked += 1
+    _t = _sk.read_text(encoding="utf-8")
+    _fm = _t.split("---", 2)[1] if _t.startswith("---") else ""
+    _is_meta = bool(re.search(r"^role:\s*(kit|orchestrator)\s*$", _fm, re.M))
+    if not _is_meta:
+        if _core_policy not in _t:
+            err(f"mcp-policy: {rel(_sk)}: ## Preflight does not state the MCP-unreachable "
+                f"stop rule (FR-E08(d))")
+    else:
+        _has_pf = "## Preflight" in _t and "## Error Handling" in _t
+        _has_df = "data-free — must not research" in _t
+        if not (_has_pf or _has_df):
+            err(f"mcp-policy: {rel(_sk)}: kit-role skill must carry ## Preflight + ## Error "
+                f"Handling (tool/data-using) or state 'data-free — must not research' (FR-E08(d))")
+
+# No README/methodology "web search LAST RESORT" wording survives (FR-E08(d)).
+_ws_last = re.compile(r"web search[^\n]{0,30}last resort|last resort[^\n]{0,30}web search", re.I)
+_scan_docs = [ROOT / "README.md", ROOT / "QUICKSTART.md",
+              *sorted(CONTRACTS.glob("*.md")),
+              *sorted(PLUGINS.glob("vertical-plugins/*/skills/*/references/*.md")),
+              *sorted(PLUGINS.glob("vertical-plugins/*/skills/*/SKILL.md"))]
+for _f in _scan_docs:
+    if not _f.is_file():
+        continue
+    checked += 1
+    if _ws_last.search(_f.read_text(encoding="utf-8", errors="ignore")):
+        err(f"mcp-policy: {rel(_f)} still carries 'web search LAST RESORT' wording (FR-E08(d))")
 
 # --- report ----------------------------------------------------------------
 # T128: the surface table. Delta between consecutive marks = that section's
