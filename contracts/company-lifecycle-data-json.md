@@ -63,7 +63,13 @@ release date and per quarter; optional `releaseTime` (`HH:MM`), `session` (`盘�
 `timingSource`, `secTime`, `form`, `filing`, `filingTime`, `statement`, `sec8k`, `secForm`, `eps`,
 `epsEst`, `epsDelta`, `epsMark`, `epsSource`, `rev`, `revEst`, `revDelta`, `revMark`, `revProvider`,
 `revSource`, `altRevEst`, `altRevSource`, `sensitive`, `comment`, `summary`, `schedule`,
-`scheduleSource`, `call`, `callSource`.
+`scheduleSource`, `call`, `callSource`, `analystCount`, `earningsTime`, `calendarStatus`.
+
+Platform fields (2026-12-29): `analystCount` (`number_analysts`), `earningsTime` (`earnings_time`) and
+`calendarStatus` (`event_status`) are optional fields sourced from platform `pipeline.earnings_calendar`
+(null / blank when absent); the actual-vs-consensus source for the ⑥ block is `pipeline.earnings_calendar`
+(loaded: 137,932 rows · 2,159 tickers — eps_actual 129,040 · eps_estimated 95,807 · revenue_actual 111,945 ·
+revenue_estimated 81,038).
 
 Comparison rule: EPS to $0.01, revenue to $M 3 dp; `delta = round(actual, p) − round(estimate, p)`;
 `mark` = `+` (actual above), `-` (below), `*` (equal), `NA` when either side is null; negative EPS is

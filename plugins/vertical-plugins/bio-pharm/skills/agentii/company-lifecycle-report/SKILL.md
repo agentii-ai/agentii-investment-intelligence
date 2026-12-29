@@ -93,7 +93,7 @@ Run canonical pre-flight per `contracts/preflight.md`. Include the `X-Agentii-Tr
 1. `search_documents` / `search_sec_filings` / `read_source_outline` / `read_source_pages` — filings, transcripts, 8-K tags.
 2. `search_clinical_trials` / `get_clinical_trial` — pipeline and stage bands.
 3. `search_fda_approvals` / `get_fda_approval` / `get_upcoming_pdufa` / `get_pdufa_decision` / `search_catalyst_calendar` / `search_adcom_meetings` — FDA decisions, targets, catalyst and AdCom events.
-5. `search_earnings_calendar` / `list_upcoming_earnings` / `search_xbrl_facts` / `get_company_financials` — quarterly actuals; consensus estimates have no surface yet → `coverage_gap` (FR-K05 demand row).
+5. `search_earnings_calendar` / `list_upcoming_earnings` / `search_xbrl_facts` / `get_company_financials` — quarterly EPS/revenue actual vs consensus estimates (`search_earnings_calendar`); missing → `coverage_gap`.
 6. `get_price_history` — daily OHLCV (⑤); the only `market_data_stage: early` bio-pharm skill; missing → `coverage_gap` (FR-K05 demand row).
 7. `search_commercial_track` · `search_companies` / `get_company_profile` · `search_knowledge_entries` — commercial observations, identity, methodology grounding.
 

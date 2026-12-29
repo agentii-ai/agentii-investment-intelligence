@@ -98,3 +98,32 @@ The Biotech Stock Review 1.0 data JSON is validated by `prepare.js` (normative) 
 vocabulary; OHLCV invariants; earnings date/quarter uniqueness + marks + session derivation +
 reaction + `sensitive`; `dates` markers; `highlights` reference an existing announcement; B `kind`
 defaulting; `netM` vs `periodAmount` exclusivity; window bounds.
+
+## 8. Review capabilities (2026-12-29 — 077 report additions)
+
+The upgraded 077 five-company report is the validation-MVP reference for these six-dimension
+`review.html` capabilities (adopted as FR-B09 requirements, 2026-12-29 Round 5):
+
+- **Quarterly earnings disclosure block** — per-quarter EPS / revenue actual vs consensus
+  (`pipeline.earnings_calendar` via `search_earnings_calendar`; `eps` / `epsEst` / `rev` / `revEst`),
+  quarter coverage check (`covered / expected`) + missing-quarter flags, transcript count,
+  `Export earnings CSV`, and the earnings surprise chart (diverging EPS Δ / revenue Δ bars per
+  quarter).
+- **Clinical trial inventory table** — NCT · acronym · title · phase · status · enrollment ·
+  first posted / start / primary completion / completion · results · why stopped · version count ·
+  drugs · conditions; clicking an NCT filters the events table to that trial.
+- **Chart series selector** — All / A / E · Quarterly earnings / Q · Filings & calendar / B / C / D
+  (+ prev/next) focusing the timeline, density and events table.
+- **Filters** — program filter (`All programs / P{n} · drug — indication`), pending-linked filter
+  (events named by a pending-verification item), group chip counts, reset filters.
+- **Selected-event detail card** — full event fields + evidence quote/locator + view links;
+  Previous/Next steps through the currently visible events.
+- **Hero stats line and key-date cards** — window · events · trials · programs · pending; eight
+  tone-coloured key dates (IPO / Day 1 · NDA/BLA submission · first FDA approval · acquisition
+  announced · last trade · merger close · delisting · observation cut-off).
+
+The updated 077 earnings table also carries three platform-only fields now adopted as optional
+`earnings[]` item fields (`contracts/company-lifecycle-data-json.md`): `analystCount`
+(`number_analysts`), `earningsTime` (`earnings_time`), `calendarStatus` (`event_status`) —
+`search_earnings_calendar` serves `event_status` today; `number_analysts` / `earnings_time` remain
+a small FR-K05 enhancement request (owner 058; null until then).
