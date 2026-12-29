@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://agentii.ai/contracts/skill-registry.schema.json",
   "title": "Skill Registry",
-  "description": "Schema for skill-registry.yaml — one entry per on-disk skill (spec 039 Part I, data-model.md §1). Bijection with skills/agentii/<name>/ enforced by check.py Check 30.",
+  "description": "Schema for skill-registry.yaml — one entry per on-disk skill (spec 039 Part I, data-model.md §1). Bijection with skills/<name>/ (flat, FR-E08(a)) enforced by check.py Check 30.",
   "type": "object",
   "required": [
     "version",
@@ -40,7 +40,7 @@
         "skill_name": {
           "type": "string",
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "description": "matches on-disk skills/agentii/<name>/ dir; unique"
+          "description": "matches on-disk skills/<name>/ dir (flat); unique"
         },
         "aliases": {
           "type": "array",

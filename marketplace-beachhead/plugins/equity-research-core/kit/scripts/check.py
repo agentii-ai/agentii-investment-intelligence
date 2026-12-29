@@ -2111,6 +2111,175 @@ for _schema in _073_SCHEMAS:
     elif _SPEC_073_CONTRACTS.is_dir() and _kit_copy.read_bytes() != (_SPEC_073_CONTRACTS / _schema).read_bytes():
         err(f"073 contracts: {_schema} differs from the spec contract (byte-identical required)")
 
+# --- Check 56: skills-package install contract (FR-E08, SC-033) ----------------
+#
+# The 2026-12-29 Rounds 8–11 install fixes (FR-E08) are a package-level contract,
+# and each clause is statically decidable:
+#   * kit on every channel (c): every published plugin carries <plugin>/kit/, the
+#     installer extracts <target>/.claude/agentii-kit/ with git archive, and the
+#     resolver-bearing skills prefer the workspace-local kit then $CLAUDE_PLUGIN_ROOT/kit;
+#   * metadata (e)/(f): marketplace total_skills == the real skill count, every
+#     plugin is on the package version (the eight 0.1.0 plugins were aligned to
+#     3.3.0), no plugin tree holds a symlink, and CI runs assemble --check;
+#   * docs drift (g): README states 85 skills + the flat layout and carries no
+#     "works on all versions" claim;
+#   * MCP-unreachable policy (d): contracts/error-handling-template.md states the
+#     stop rule, every tool-using skill states it in ## Preflight, the kit-role
+#     skills carry ## Preflight + ## Error Handling (tool/data) or state
+#     "data-free — must not research", and no README/methodology "web search
+#     LAST RESORT" wording survives.
+_mark('Check 56: skills-package install contract — kit, metadata, docs, MCP policy (FR-E08)')
+
+_V_SKILLS = sorted(PLUGINS.glob("vertical-plugins/*/skills/*/SKILL.md"))
+
+# Every published plugin carries the kit at <plugin>/kit/ (FR-E08(c)).
+_plugin_dirs = [PLUGINS / "agentii-plugin"] + sorted(
+    d for d in (PLUGINS / "vertical-plugins").glob("*")
+    if (d / ".claude-plugin" / "plugin.json").is_file())
+for _pdir in _plugin_dirs:
+    checked += 1
+    _kit = _pdir / "kit"
+    if not (_kit / "scripts" / "agentii_cmd.py").is_file():
+        err(f"install-kit: {rel(_pdir)}/kit/scripts/agentii_cmd.py missing — every plugin "
+            f"channel carries the kit at <plugin>/kit/ (FR-E08(c), SC-033(iii))")
+    else:
+        for _need in ("contracts/kit-root.md", "contracts/preflight.md", "style.md",
+                      "skill-registry.yaml", "data-tools",
+                      "plugins/vertical-plugins/scenarios/templates"):
+            if not (_kit / _need).exists():
+                err(f"install-kit: {rel(_pdir)}/kit/{_need} missing (FR-E08(c))")
+
+# The local copy extracts <target>/.claude/agentii-kit/ with git archive (FR-E08(c)).
+_csl = ROOT / "scripts" / "copy-skills-local.sh"
+checked += 1
+if _csl.is_file():
+    _csl_t = _csl.read_text(encoding="utf-8")
+    for _needle, _why in (
+        (".claude/agentii-kit", "the vendored kit destination"),
+        ("archive --format=tar HEAD", "the git archive extraction"),
+        ("/agentii:<name>", "the wrapper copy"),
+    ):
+        if _needle not in _csl_t:
+            err(f"install-kit: copy-skills-local.sh lacks {_why} ({_needle!r}) — FR-E08(c)")
+else:
+    err("install-kit: scripts/copy-skills-local.sh missing")
+
+# $KIT resolution: the resolver-bearing skills prefer the workspace-local kit and
+# the plugin-root kit (FR-E08(c)).
+_resolver_files = [s for s in _V_SKILLS if ".claude/agentii-kit" in s.read_text(encoding="utf-8")]
+if len(_resolver_files) < 19:
+    err(f"install-kit: only {len(_resolver_files)} skill(s) carry the workspace-local kit "
+        f"resolver — expected the 11 kit + 9 gate skills (>=19) (FR-E08(c))")
+for _sk in _resolver_files:
+    checked += 1
+    if "CLAUDE_PLUGIN_ROOT/kit" not in _sk.read_text(encoding="utf-8"):
+        err(f"install-kit: {rel(_sk)}: resolver does not try CLAUDE_PLUGIN_ROOT/kit (FR-E08(c))")
+_kit_root_doc = CONTRACTS / "kit-root.md"
+checked += 1
+if not _kit_root_doc.is_file() or "CLAUDE_PLUGIN_ROOT/kit" not in _kit_root_doc.read_text(encoding="utf-8"):
+    err("install-kit: contracts/kit-root.md does not state the CLAUDE_PLUGIN_ROOT/kit candidate")
+
+# Metadata (FR-E08(e)/(f)): total_skills == real count; one plugin version; no symlinks.
+_mp = ROOT / ".claude-plugin" / "marketplace.json"
+_mpd = {}
+if _mp.is_file():
+    checked += 1
+    try:
+        _mpd = json.loads(_mp.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as _e:
+        err(f"install-meta: marketplace.json invalid JSON: {_e}")
+    _real_skills = len({s.parent.name for s in _V_SKILLS})
+    _tot = (_mpd.get("metadata") or {}).get("total_skills")
+    if _tot != _real_skills:
+        err(f"install-meta: marketplace.json total_skills={_tot} != actual skill count "
+            f"{_real_skills} (FR-E08(e))")
+    _pkg_ver = (_mpd.get("metadata") or {}).get("version")
+    for _pj in sorted(PLUGINS.glob("**/.claude-plugin/plugin.json")):
+        if "kit" in _pj.parts:
+            continue
+        checked += 1
+        try:
+            _v = json.loads(_pj.read_text(encoding="utf-8")).get("version")
+        except json.JSONDecodeError:
+            _v = None
+        if _pkg_ver and _v != _pkg_ver:
+            err(f"install-meta: {rel(_pj)}: version {_v!r} != package version {_pkg_ver!r} "
+                f"(FR-E08(e): the eight 0.1.0 plugins move to 3.3.0)")
+else:
+    err("install-meta: .claude-plugin/marketplace.json missing")
+
+# No cross-plugin relative symlinks in published plugins (FR-E08(f)).
+_symlinks = [p for p in PLUGINS.rglob("*") if p.is_symlink()]
+checked += 1
+for _s in _symlinks[:20]:
+    err(f"install-meta: {rel(_s)} is a symlink — published plugins use real files (FR-E08(f))")
+
+# CI runs assemble --check (FR-E08(e)).
+_ci = ROOT / ".github" / "workflows" / "ci.yml"
+checked += 1
+if not (_ci.is_file() and "assemble-agentii-namespace.sh --check" in _ci.read_text(encoding="utf-8")):
+    err("install-meta: .github/workflows/ci.yml does not run assemble-agentii-namespace.sh --check (FR-E08(e))")
+
+# Docs drift (FR-E08(g)): README states 85 + flat layout; no old claim survives.
+_readme = (ROOT / "README.md").read_text(encoding="utf-8") if (ROOT / "README.md").is_file() else ""
+checked += 1
+for _needle, _why in (("85 skills", "the actual skill count"),
+                      ("skills/<name>/SKILL.md", "the flat layout")):
+    if _needle not in _readme:
+        err(f"install-docs: README.md does not state {_why} ({_needle!r}) (FR-E08(g))")
+for _bad in ("works reliably on all Claude Code versions", "works on all versions", "81 skills"):
+    if _bad.lower() in _readme.lower():
+        err(f"install-docs: README.md still carries {_bad!r} (FR-E08(g))")
+
+# MCP-unreachable policy (FR-E08(d), SC-033(v)).
+_eht = CONTRACTS / "error-handling-template.md"
+checked += 1
+if _eht.is_file():
+    _t = _eht.read_text(encoding="utf-8")
+    for _needle, _why in (
+        ("UNREACHABLE", "the MCP-unreachable trigger"),
+        ("stop and report", "the stop rule"),
+        ("never substitute WebSearch/WebFetch or model memory", "the no-substitution rule"),
+        ("coverage_gap", "the coverage_gap condition"),
+        ("wait once", "the wait-once-then-stop rule"),
+        ("web_search_used: true", "the user-request-only web search flag"),
+    ):
+        if _needle.lower() not in _t.lower():
+            err(f"mcp-policy: contracts/error-handling-template.md lacks {_why} "
+                f"({_needle!r}) (FR-E08(d))")
+else:
+    err("mcp-policy: contracts/error-handling-template.md missing")
+
+_core_policy = "MCP probe `UNREACHABLE` → stop and report"
+for _sk in _V_SKILLS:
+    checked += 1
+    _t = _sk.read_text(encoding="utf-8")
+    _fm = _t.split("---", 2)[1] if _t.startswith("---") else ""
+    _is_meta = bool(re.search(r"^role:\s*(kit|orchestrator)\s*$", _fm, re.M))
+    if not _is_meta:
+        if _core_policy not in _t:
+            err(f"mcp-policy: {rel(_sk)}: ## Preflight does not state the MCP-unreachable "
+                f"stop rule (FR-E08(d))")
+    else:
+        _has_pf = "## Preflight" in _t and "## Error Handling" in _t
+        _has_df = "data-free — must not research" in _t
+        if not (_has_pf or _has_df):
+            err(f"mcp-policy: {rel(_sk)}: kit-role skill must carry ## Preflight + ## Error "
+                f"Handling (tool/data-using) or state 'data-free — must not research' (FR-E08(d))")
+
+# No README/methodology "web search LAST RESORT" wording survives (FR-E08(d)).
+_ws_last = re.compile(r"web search[^\n]{0,30}last resort|last resort[^\n]{0,30}web search", re.I)
+_scan_docs = [ROOT / "README.md", ROOT / "QUICKSTART.md",
+              *sorted(CONTRACTS.glob("*.md")),
+              *sorted(PLUGINS.glob("vertical-plugins/*/skills/*/references/*.md")),
+              *sorted(PLUGINS.glob("vertical-plugins/*/skills/*/SKILL.md"))]
+for _f in _scan_docs:
+    if not _f.is_file():
+        continue
+    checked += 1
+    if _ws_last.search(_f.read_text(encoding="utf-8", errors="ignore")):
+        err(f"mcp-policy: {rel(_f)} still carries 'web search LAST RESORT' wording (FR-E08(d))")
+
 # --- report ----------------------------------------------------------------
 # T128: the surface table. Delta between consecutive marks = that section's
 # examined count; the final section runs to the end of the file.

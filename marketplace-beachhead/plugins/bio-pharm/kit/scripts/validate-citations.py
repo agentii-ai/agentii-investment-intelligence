@@ -66,7 +66,11 @@ def main() -> int:
     # (e.g., `<TICKER> <filing_type> <filing_year>`) — exempt from validation.
     def is_exempt(path: Path) -> bool:
         rp = str(path.relative_to(ROOT))
-        return "/system-prompts/" in rp or "/agents/" in rp
+        if "/system-prompts/" in rp or "/agents/" in rp:
+            return True
+        # Plugin-root kit mirrors (FR-E08(c)) are verbatim copies of the canonical
+        # kit (style.md carries legacy citation examples for illustration).
+        return "/kit/" in rp
 
     targets = (
         list(ROOT.glob("plugins/**/*.md"))
