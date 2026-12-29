@@ -37,7 +37,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -75,7 +75,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -115,7 +115,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: early
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -155,7 +155,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -207,7 +207,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -247,7 +247,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -289,7 +289,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -331,7 +331,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -371,7 +371,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -421,7 +421,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -471,7 +471,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -521,7 +521,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -573,7 +573,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -613,7 +613,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -653,7 +653,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -693,7 +693,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -745,7 +745,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -797,7 +797,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -849,7 +849,7 @@ skills:
   - med.medical_devices
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 6.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -1455,7 +1455,7 @@ skills:
   freshness_window: 7
   market_data_stage: none
   quality_score: 6.0
-  quality_score_prev: null
+  quality_score_prev: 6.0
   last_enriched: null
   enrichment_workflows_applied: []
 - skill_name: qualitative-filtering
@@ -1497,7 +1497,7 @@ skills:
   freshness_window: 7
   market_data_stage: none
   quality_score: 6.0
-  quality_score_prev: null
+  quality_score_prev: 6.0
   last_enriched: null
   enrichment_workflows_applied: []
 - skill_name: quantitative-screening
@@ -1538,7 +1538,7 @@ skills:
   freshness_window: 7
   market_data_stage: none
   quality_score: 6.0
-  quality_score_prev: null
+  quality_score_prev: 6.0
   last_enriched: null
   enrichment_workflows_applied: []
 - skill_name: trade-idea-generation
@@ -1622,7 +1622,7 @@ skills:
   freshness_window: 7
   market_data_stage: none
   quality_score: 6.0
-  quality_score_prev: null
+  quality_score_prev: 6.0
   last_enriched: null
   enrichment_workflows_applied: []
 - skill_name: competitive-positioning
@@ -2952,7 +2952,7 @@ skills:
   sectors: []
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 0.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -2990,7 +2990,7 @@ skills:
   sectors: []
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 0.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -3028,7 +3028,7 @@ skills:
   sectors: []
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 0.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -3068,7 +3068,7 @@ skills:
   sectors: []
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 0.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -3100,7 +3100,7 @@ skills:
   sectors: []
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 0.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -3136,7 +3136,7 @@ skills:
   sectors: []
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 0.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -3174,7 +3174,7 @@ skills:
   sectors: []
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 0.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -3217,7 +3217,7 @@ skills:
   sectors: []
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 0.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -3253,7 +3253,7 @@ skills:
   sectors: []
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 0.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -3291,7 +3291,7 @@ skills:
   sectors: []
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 0.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -3327,7 +3327,7 @@ skills:
   sectors: []
   freshness_window: 7
   market_data_stage: none
-  quality_score: null
+  quality_score: 0.0
   quality_score_prev: null
   last_enriched: null
   enrichment_workflows_applied: []
@@ -3368,7 +3368,7 @@ skills:
   freshness_window: 1
   market_data_stage: early
   quality_score: 8.0
-  quality_score_prev: null
+  quality_score_prev: 8.0
   last_enriched: null
   enrichment_workflows_applied: []
 - skill_name: options-execution
@@ -3408,7 +3408,7 @@ skills:
   freshness_window: 1
   market_data_stage: early
   quality_score: 8.0
-  quality_score_prev: null
+  quality_score_prev: 8.0
   last_enriched: null
   enrichment_workflows_applied: []
 - skill_name: price-action
@@ -3448,7 +3448,7 @@ skills:
   freshness_window: 1
   market_data_stage: early
   quality_score: 8.0
-  quality_score_prev: 6.0
+  quality_score_prev: 8.0
   last_enriched: null
   enrichment_workflows_applied: []
 - skill_name: trade-execution
@@ -3488,7 +3488,7 @@ skills:
   freshness_window: 1
   market_data_stage: early
   quality_score: 8.0
-  quality_score_prev: null
+  quality_score_prev: 8.0
   last_enriched: null
   enrichment_workflows_applied: []
 - skill_name: trading-as-business
