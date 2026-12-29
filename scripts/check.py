@@ -573,9 +573,11 @@ for sk in SKILL_FILES:
                 f"(need ≥10 per FR-014a)"
             )
 
-# --- Check 13: vertical .mcp.json agentii entry == mcp-canonical.json --------
+# --- Check 13: single MCP declaration — meta-plugin .mcp.json == mcp-canonical.json
+#     and NO vertical plugin carries one (FR-E08(i), 2026-12-29 Round 10 / U9) -----
 
-_mark('Check 13: vertical .mcp.json agentii entry == mcp-canonical.json')
+_mark('Check 13: single MCP declaration — meta-plugin .mcp.json == mcp-canonical.json, '
+      'no vertical .mcp.json (FR-E08(i))')
 MCP_CANONICAL = CONTRACTS / "mcp-canonical.json"
 if MCP_CANONICAL.exists():
     try:
@@ -585,26 +587,38 @@ if MCP_CANONICAL.exists():
         err(f"mcp-canonical: {rel(MCP_CANONICAL)}: invalid JSON: {e}")
         canonical_agentii = None
     if canonical_agentii:
-        for vertical_dir in (PLUGINS / "vertical-plugins").glob("*/"):
-            mcp_path = vertical_dir / ".mcp.json"
-            if not mcp_path.exists():
-                err(
-                    f"mcp-replication: {rel(vertical_dir)}: missing .mcp.json "
-                    f"(FR-010 / Round 4 Q15 — every vertical must replicate canonical agentii entry)"
-                )
-                continue
+        meta_mcp_path = PLUGINS / "agentii-plugin" / ".mcp.json"
+        if not meta_mcp_path.exists():
+            err(
+                "mcp-replication: plugins/agentii-plugin/.mcp.json missing "
+                "(FR-E08(i) — the meta-plugin declares the single `agentii` server)"
+            )
+        else:
             checked += 1
             try:
-                vertical_mcp = json.loads(mcp_path.read_text())
+                meta_mcp = json.loads(meta_mcp_path.read_text())
             except json.JSONDecodeError as e:
-                err(f"mcp-replication: {rel(mcp_path)}: invalid JSON: {e}")
-                continue
-            servers = vertical_mcp.get("mcpServers", vertical_mcp)
-            vertical_agentii = servers.get("agentii")
-            if vertical_agentii != canonical_agentii:
+                err(f"mcp-replication: {rel(meta_mcp_path)}: invalid JSON: {e}")
+                meta_mcp = None
+            if isinstance(meta_mcp, dict):
+                servers = meta_mcp.get("mcpServers", meta_mcp)
+                if servers.get("agentii") != canonical_agentii:
+                    err(
+                        f"mcp-replication: {rel(meta_mcp_path)}: 'agentii' entry differs "
+                        f"from contracts/mcp-canonical.json (FR-E08(i) byte-equality)"
+                    )
+                if "agentii-office" in servers:
+                    err(
+                        f"mcp-replication: {rel(meta_mcp_path)}: 'agentii-office' must be "
+                        f"removed (FR-E08(i) — the 404 office server; one agentii server only)"
+                    )
+        # FR-E08(i): the 15 vertical plugins carry NO .mcp.json — the single
+        # declaration lives in the meta-plugin.
+        for vertical_dir in (PLUGINS / "vertical-plugins").glob("*/"):
+            if (vertical_dir / ".mcp.json").exists():
                 err(
-                    f"mcp-replication: {rel(mcp_path)}: 'agentii' entry differs from "
-                    f"contracts/mcp-canonical.json (FR-010 / Round 4 Q15 byte-equality)"
+                    f"mcp-replication: {rel(vertical_dir)}: vertical .mcp.json must not "
+                    f"exist (FR-E08(i) — the single MCP declaration is the meta-plugin's)"
                 )
 else:
     err("mcp-canonical: contracts/mcp-canonical.json missing (FR-010 / Round 4 Q15)")

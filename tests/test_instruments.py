@@ -278,15 +278,19 @@ def test_live_workspace_drift_coverage_is_reported(name):
 # ── T108: the scaffold gates (Q108/Q112/Q120/Q123) ──────────────────────────
 
 def test_fresh_scaffold_is_correctly_unratifiable():
-    """Q108: `[WORKSPACE_NAME]` gone is not authorship. A fresh scaffold has 26
-    unfilled placeholders and must not ratify — the previous check tested ONE
-    ALL-CAPS token, so `[sector focus]` survived ratification."""
+    """FR-E08(n): a fresh scaffold is unratified because the CORE gate (five risk
+    caps + three budgets + regime) is unfilled — and the non-core fields are
+    documented defaults, not placeholders."""
     import tempfile
     with tempfile.TemporaryDirectory() as td:
         ws = Path(td)
         agentii_cmd.constitution_scaffold(ws)
         assert agentii_cmd.constitution_ratified(ws) is False
-        assert len(agentii_cmd.scaffold_problems(ws)) > 10
+        # the core gate reports exactly 5 risk caps + 3 budgets + the regime
+        core = agentii_cmd.core_gate_problems(ws)
+        assert len(core) == 9, core
+        # non-core prose placeholders are gone (documented defaults instead)
+        assert agentii_cmd.scaffold_problems(ws) == []
 
 
 def test_lowercase_placeholder_blocks_ratification(tmp_path):

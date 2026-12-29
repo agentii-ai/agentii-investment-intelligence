@@ -397,6 +397,10 @@ See [`adapters/`](./adapters/) for per-host configuration files, and [`docs/inst
 | `.xlsx` not produced | `openpyxl` not installed | `pip install openpyxl` — skill produces `.md` fallback with exact command |
 | `.pptx` not produced | `python-pptx` not installed | `pip install python-pptx` — skill produces `.md` slide spec with exact command |
 | Old `dim-*` or `/equity-research-core:` commands missing | Legacy commands deleted (Phase 23) | All skills now at `/agentii:skill-name` — single entrance |
+| `claude mcp list` shows `agentii` timing out (30000ms) | The Claude Code MCP client does not honor `HTTP(S)_PROXY`; direct egress blocked | Use TUN/global routing or a localhost forwarder — [Installation Troubleshooting](./docs/install/troubleshooting.md#mcp-unreachable-network-case) |
+| Skill waits on MCP / tries to WebSearch | MCP probe `UNREACHABLE` | Stop and report (wait once then stop; no web-search substitute) — see [troubleshooting](./docs/install/troubleshooting.md#mcp-unreachable-network-case) |
+| Workspace is not on `main` / no git repo | The base workspace has no `git init` | `git init -b main` + `.gitignore` — see [troubleshooting](./docs/install/troubleshooting.md#workspace-git-bootstrap-u13) |
+| `Skill listing over budget … descriptions will be truncated` log line | Claude Code caps the skill listing | Informational — see [troubleshooting](./docs/install/troubleshooting.md#claude-code-skill-listing-budget-p) |
 
 ---
 

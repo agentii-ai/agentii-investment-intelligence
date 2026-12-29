@@ -1,26 +1,35 @@
 # constitution.yaml — executable L1 constraints (spec 046 Q16/Q58/Q67).
 # Workspace copy scaffolded by agentii.constitution; ratified by a human.
-# Placeholders ([ALL_CAPS]) make aggregate checks HARD-FAIL until replaced (Q83).
+#
+# FR-E08(n) — the ratification gate is the CORE gate, only:
+#   * the five hard risk caps (constraints below):
+#       max_single_position_pct · max_binary_catalyst_pct · max_stop_loss_pct ·
+#       max_sector_concentration_pct · max_macro_exposure_pct
+#   * the three budgets: max_concurrent_subagents · max_tasks_per_day · max_active_theses
+#   * the regime declaration: regime.declared
+# Everything else is a documented default and is NOT part of ratification.
+# An unfilled core placeholder ([ALL_CAPS]) makes the gate refuse (and the
+# aggregate checks hard-fail) until a human fills it in.
 version: 0
 constraints:
-  - id: POS_SINGLE
+  - id: max_single_position_pct
     arity: scalar
     field: position_pct
     max: [MAX_SINGLE_POSITION_PCT]
-  - id: POS_BINARY
+  - id: max_binary_catalyst_pct
     arity: scalar
     field: position_pct
     max: [MAX_BINARY_CATALYST_PCT]
     when: catalyst_type == binary
-  - id: STOP_THESIS
+  - id: max_stop_loss_pct
     arity: scalar
     field: stop_loss_pct
     max: [MAX_STOP_LOSS_PCT]
-  - id: CONC_SECTOR
+  - id: max_sector_concentration_pct
     arity: aggregate
     group_by: sector
     max: [MAX_SECTOR_CONCENTRATION_PCT]
-  - id: EXPO_MACRO
+  - id: max_macro_exposure_pct
     arity: aggregate
     group_by: macro_driven
     max: [MAX_MACRO_EXPOSURE_PCT]
@@ -29,50 +38,26 @@ constraints:
 budgets:
   max_concurrent_subagents: [MAX_CONCURRENT_SUBAGENTS]
   max_tasks_per_day: [MAX_TASKS_PER_DAY]
-  max_theses_active: [MAX_ACTIVE_THESES]
+  max_active_theses: [MAX_ACTIVE_THESES]
 
 # Q67 drift thresholds: regime declarations paired with deterministic leading-indicator
 # triggers. The dispatcher daily sweep compares these mechanically; drift findings
 # go to converge + the IC agenda — detection is deterministic, correction is human.
 regime:
   declared: [EXPANSION_OR_CONTRACTION_OR_STAGFLATION_OR_RECOVERY]
-  # ── drift triggers (T108b, Q67/Q21) ──────────────────────────────────────
-  #
-  # THE SET IS WORKSPACE-DECLARED, with these four as the scaffold default.
-  # Q67 names the canonical declaration→detector pairs; the scaffold shipped only
-  # ONE of them and no `basis`, and the two live workspaces then invented two
-  # different subsets — SPCX declared 3 (adding an ISM prices-paid trigger) and
-  # physical-ai declared 2, and NEITHER covered the yield-curve or credit-spread
-  # pairs. That is the same "closed set vs per-use judgement" problem Q139 solved
-  # for disclaimers, and the cause is traceable: the scaffold under-specified, so
-  # every workspace improvised.
-  #
-  # Why workspace-declared rather than closed: the canonical pairs are
-  # regime-specific. A workspace whose constitution declares a different regime
-  # needs different triggers, and a closed set would force irrelevant ones — which
-  # is how a gate becomes noise. But a fully open set produced two workspaces with
-  # no coverage relationship to Q67 and no way to notice a gap.
-  #
-  # `basis` IS REQUIRED, and it is the field that makes this a decision rather
-  # than a default: it records the reading at ratification and why the threshold
-  # sits there. SPCX wrote it ("Aug 2026 print 54.6 — 8th consecutive month…");
-  # physical-ai omitted it, so its thresholds are unargued. A trigger without a
-  # basis cannot be re-examined later, because nothing says what it was calibrated
-  # against.
-  #
-  # `covers` names WHICH declaration the pair watches (Q67's pairing). Without it
-  # a trigger is a free-floating threshold, and coverage cannot be computed — so a
-  # missing pair is invisible, which is exactly what happened.
+  # `drift_triggers` and their `basis` are DOCUMENTED DEFAULTS at scaffold time
+  # (FR-E08(n): not part of the ratification gate). Recalibrate them with
+  # `agentii.constitution amend` when a reading changes the threshold.
   drift_triggers:
     - indicator: ISM Manufacturing PMI
       covers: regime
       condition: ISM < 50 for 2 consecutive months
-      basis: "[FILL: the reading at ratification and why the threshold sits there]"
+      basis: "default at scaffold — replace with the reading at ratification"
     - indicator: US 10Y-2Y Treasury curve
       covers: net_long
       condition: 10Y-2Y < 0 for 10 consecutive trading days
-      basis: "[FILL: the spread at ratification]"
+      basis: "default at scaffold — replace with the spread at ratification"
     - indicator: US HY credit spread (OAS)
       covers: sector_bias overweight
       condition: HY OAS > 500bp for 10 consecutive trading days
-      basis: "[FILL: the OAS at ratification]" 
+      basis: "default at scaffold — replace with the OAS at ratification"

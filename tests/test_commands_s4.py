@@ -38,17 +38,16 @@ def test_scaffold_refuses_to_clobber_ratified_constitution(tmp_path):
     refuse to overwrite it silently (the dogfooding session clobbered a ratified
     v1.0.0 with placeholders). --force is the deliberate reset."""
     ws = tmp_path / "workspace"
-    agentii_cmd.constitution_scaffold(ws)
-    (ws / "constitution.md").write_text(
-        (ws / "constitution.md").read_text().replace("[WORKSPACE_NAME]", "Test Fund"))
+    _ratify(ws)
+    assert agentii_cmd.constitution_ratified(ws) is True
     with pytest.raises(SystemExit) as exc:
         agentii_cmd.constitution_scaffold(ws)
     assert "already ratified" in str(exc.value)
     # the ratified doctrine survived the refused scaffold
-    assert "Test Fund" in (ws / "constitution.md").read_text()
+    assert "[MAX_SINGLE_POSITION_PCT]" not in (ws / "constitution.yaml").read_text()
     # --force is the deliberate reset path
     agentii_cmd.constitution_scaffold(ws, force=True)
-    assert "[WORKSPACE_NAME]" in (ws / "constitution.md").read_text()
+    assert "[MAX_SINGLE_POSITION_PCT]" in (ws / "constitution.yaml").read_text()
 
 
 def test_specify_creates_thesis_after_ratification(tmp_path):
@@ -408,4 +407,44 @@ def _ratify(ws, name="Test Fund"):
     for i, seg in enumerate(parts):
         out.append(seg if i % 2 else fill(seg))
     p.write_text("".join(out), encoding="utf-8")
+    # FR-E08(n): the ratification gate is the CORE gate — fill the five risk caps,
+    # the three budgets and the regime declaration in constitution.yaml.
+    y = ws / "constitution.yaml"
+    yt = y.read_text(encoding="utf-8")
+    for tok, val in {
+        "[MAX_SINGLE_POSITION_PCT]": "5", "[MAX_BINARY_CATALYST_PCT]": "3",
+        "[MAX_STOP_LOSS_PCT]": "25", "[MAX_SECTOR_CONCENTRATION_PCT]": "30",
+        "[MAX_MACRO_EXPOSURE_PCT]": "50", "[MAX_CONCURRENT_SUBAGENTS]": "4",
+        "[MAX_TASKS_PER_DAY]": "20", "[MAX_ACTIVE_THESES]": "5",
+        "[EXPANSION_OR_CONTRACTION_OR_STAGFLATION_OR_RECOVERY]": "EXPANSION",
+    }.items():
+        yt = yt.replace(tok, val)
+    y.write_text(yt, encoding="utf-8")
     return ws
+
+
+# ── FR-E08(j)/(k)/(n): draft path, slug normalization, core gate ────────────
+
+def test_specify_draft_creates_unratified_thesis(tmp_path):
+    """FR-E08(j) / U11: `specify --draft` creates a draft thesis with
+    constitution_pin: unratified while the constitution is still unratified."""
+    ws = tmp_path / "workspace"
+    agentii_cmd.constitution_scaffold(ws)
+    with pytest.raises(SystemExit):
+        agentii_cmd.specify(ws, "mvp")           # refused — core gate unfilled
+    thesis = agentii_cmd.specify(ws, "mvp", draft=True)
+    assert thesis.name == "001-mvp"
+    text = (thesis / "thesis.md").read_text(encoding="utf-8")
+    assert "constitution_pin: unratified" in text
+
+
+def test_specify_slug_normalization(tmp_path):
+    """FR-E08(k) / U12: a leading nnn- is stripped (the allocator owns the
+    number) and invalid slugs are rejected."""
+    ws = tmp_path / "workspace"
+    _ratify(ws)
+    thesis = agentii_cmd.specify(ws, "001-business-model")
+    assert thesis.name == "001-business-model"  # not 001-001-business-model
+    with pytest.raises(SystemExit) as exc:
+        agentii_cmd.specify(ws, "Bad Slug!")
+    assert "invalid --slug" in str(exc.value)

@@ -2,19 +2,23 @@
 # Versioned; pinned by artifacts via assumption_pin. Agents NEVER write this file —
 # changes go through agentii.constitution (single-threaded approval).
 # Deviating from a value without an explicit declared justification is silent drift.
+#
+# FR-E08(n): every value below is a DOCUMENTED DEFAULT written by the scaffold
+# (not an [ALL_CAPS] placeholder) — the assumptions ledger is not part of the
+# ratification gate. Edit via agentii.constitution amend.
 version: 1
-effective: [YYYY-MM-DD]
-approved_by: [APPROVER]
-rationale: "[RATIONALE_FOR_THIS_VERSION]"
+effective: {{SCAFFOLD_DATE}}
+approved_by: "scaffold default — set the approver via agentii.constitution amend"
+rationale: "scaffold defaults — replace with the workspace's own rationale via amend"
 
 macro:
-  risk_free_rate:   { value: [VALUE], source: "[SOURCE]", tolerance: [TOL] }
-  erp:              { value: [VALUE], source: "[SOURCE]" }
-  terminal_growth:  { value: [VALUE], tolerance: [TOL] }
-  us_real_gdp_next_year: { value: [VALUE] }
+  risk_free_rate:   { value: 0.04, source: "default: approximate US 10Y yield", tolerance: 0.01 }
+  erp:              { value: 0.05, source: "default: long-run US equity risk premium" }
+  terminal_growth:  { value: 0.025, tolerance: 0.005 }
+  us_real_gdp_next_year: { value: 0.02 }
 
 sector_wacc:            # skills computing WACC must land inside the band or explain
-  [SECTOR]: { value: [VALUE], band: [LOW, HIGH] }
+  broad_market: { value: 0.09, band: [0.08, 0.10] }
 
 commodities:
-  [COMMODITY]: { value: [VALUE], unit: [UNIT] }
+  crude_oil: { value: 75.0, unit: "USD/bbl" }

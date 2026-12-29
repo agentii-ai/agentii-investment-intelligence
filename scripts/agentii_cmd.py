@@ -83,7 +83,8 @@ def _write(path: Path, text: str, *, kind: str = "scaffold",
         print(f"  note: {reason}", file=sys.stderr)
 
 
-def _render_thesis_template(workspace: Path, thesis: Path, slug: str) -> str:
+def _render_thesis_template(workspace: Path, thesis: Path, slug: str,
+                            *, draft: bool = False) -> str:
     """Emit thesis.md from `thesis-template.md`, substituting what specify() knows.
 
     The scaffold used to be a hand-built string in this file, and the template was a
@@ -113,6 +114,11 @@ def _render_thesis_template(workspace: Path, thesis: Path, slug: str) -> str:
                        cons.read_text(encoding="utf-8"), _re.M)
         if m:
             cp = m.group(1)
+    if draft and cp.endswith("-unratified"):
+        # FR-E08(j): a draft thesis pins the literal `unratified`, which is the
+        # value the downstream gates compare against (g1_gate / reduce_journals /
+        # staged_orders) — they keep refusing until the constitution is ratified.
+        cp = "unratified"
     if cp.endswith("-unratified"):
         # Not fatal — `specify` already refuses an unratified constitution — but the
         # pin is carried into every artifact and `reduce_journals.check_aggregate`
@@ -364,17 +370,83 @@ def scaffold_problems(workspace: Path) -> list[tuple[str, str]]:
     return problems
 
 
-def constitution_ratified(workspace: Path) -> bool:
-    """Q83, made instrument-aware (T161).
+# ── FR-E08(n): the CORE ratification gate ───────────────────────────────────
+#
+# Round 11 simplified the ratification gate to the CORE only: the five hard risk
+# caps + the three budgets of `constitution.yaml` + its `regime.declared`. Every
+# other field is a documented default written by the scaffold (not an [ALL_CAPS]
+# placeholder) and is NOT part of ratification. `scaffold_problems()` remains the
+# full authoring audit, but `constitution_ratified()` reads the core gate only.
 
-    Ratification is the same test either way — an unreplaced `[WORKSPACE_NAME]`
-    placeholder means the human has not filled in the real values — but which
-    FILE carries it depends on which instrument governs."""
+CORE_CAP_IDS = ("max_single_position_pct", "max_binary_catalyst_pct",
+                "max_stop_loss_pct", "max_sector_concentration_pct",
+                "max_macro_exposure_pct")
+CORE_BUDGET_KEYS = ("max_concurrent_subagents", "max_tasks_per_day",
+                    "max_active_theses")
+CORE_REGIMES = ("EXPANSION", "CONTRACTION", "STAGFLATION", "RECOVERY")
+
+
+def core_gate_problems(workspace: Path) -> list[tuple[str, str]]:
+    """The core ratification gate (FR-E08(n), 2026-12-29 Round 11).
+
+    Only the five risk caps, the three budgets and the regime declaration of
+    `constitution.yaml` are gated. Anything unfilled / non-numeric returns a
+    problem — the gate is empty only when the core is real."""
+    import yaml as _yaml
+
+    yaml_file = workspace / "constitution.yaml"
+    if not yaml_file.is_file():
+        return [("DEP_MISSING", "constitution.yaml missing — the core gate cannot read "
+                                "the five risk caps, three budgets or regime")]
+    try:
+        doc = _yaml.safe_load(yaml_file.read_text(encoding="utf-8")) or {}
+    except _yaml.YAMLError as e:
+        return [("SCHEMA_MISMATCH", f"constitution.yaml: {e}")]
+
+    problems: list[tuple[str, str]] = []
+    cons = {c.get("id"): c for c in (doc.get("constraints") or [])
+            if isinstance(c, dict)}
+    for cid in CORE_CAP_IDS:
+        c = cons.get(cid)
+        if c is None:
+            problems.append(("DEP_MISSING",
+                             f"constitution.yaml: core risk cap '{cid}' missing"))
+            continue
+        v = c.get("max")
+        if not isinstance(v, (int, float)):
+            problems.append(("ASSUMPTION_UNPINNED",
+                             f"constitution.yaml: core risk cap '{cid}' is unfilled "
+                             f"({v!r}) — the core gate needs the five risk caps, the "
+                             f"three budgets and the regime declared"))
+    budgets = doc.get("budgets")
+    budgets = budgets if isinstance(budgets, dict) else {}
+    for k in CORE_BUDGET_KEYS:
+        v = budgets.get(k)
+        if not isinstance(v, (int, float)):
+            problems.append(("ASSUMPTION_UNPINNED",
+                             f"constitution.yaml: core budget '{k}' is unfilled ({v!r})"))
+    regime = (doc.get("regime") or {}).get("declared") if isinstance(
+        doc.get("regime"), dict) else None
+    if not (isinstance(regime, str) and regime.strip() in CORE_REGIMES):
+        problems.append(("ASSUMPTION_UNPINNED",
+                         f"constitution.yaml: core regime declaration unfilled "
+                         f"({regime!r}) — one of {list(CORE_REGIMES)}"))
+    return problems
+
+
+def constitution_ratified(workspace: Path) -> bool:
+    """Q83, made instrument-aware (T161) — then narrowed to the CORE gate (FR-E08(n)).
+
+    With `constitution.md`: the gate is `core_gate_problems` — the five risk caps,
+    three budgets and the regime declaration in `constitution.yaml`.
+    With `agentii.md` (single-skill mode, no yaml core): the authored-prose test
+    stands — an unreplaced `[WORKSPACE_NAME]` placeholder means not ratified."""
     kind, _ = detect_instrument(workspace)
     if kind == INSTRUMENT_NONE:
         return False
-    path = workspace / ("constitution.md" if kind == INSTRUMENT_CONSTITUTION
-                        else "agentii.md")
+    if kind == INSTRUMENT_CONSTITUTION:
+        return not core_gate_problems(workspace)
+    path = workspace / "agentii.md"
     text = path.read_text(encoding="utf-8")
     if "[WORKSPACE_NAME]" in text:
         return False
@@ -433,7 +505,29 @@ def drift_trigger_coverage(workspace: Path) -> dict:
     return out
 
 
-def specify(workspace: Path, slug: str) -> Path:
+# ── FR-E08(k): slug normalization (U12) ─────────────────────────────────────
+
+_SLUG_NUM_PREFIX_RX = re.compile(r"^\d{3}-")
+_SLUG_VALID_RX = re.compile(r"^[a-z0-9-]+$")
+
+
+def normalize_slug(slug: str) -> str:
+    """Normalize a `specify --slug` value: strip a leading `nnn-` and require
+    `[a-z0-9-]+` (FR-E08(k), 2026-12-29 Round 10 / U12).
+
+    The allocator owns the number — passing `001-business-model` must not produce
+    `001-001-business-model`. Invalid slugs are rejected with a clear message."""
+    s = (slug or "").strip()
+    s = _SLUG_NUM_PREFIX_RX.sub("", s)
+    if not s or not _SLUG_VALID_RX.match(s):
+        raise SystemExit(
+            f"specify: invalid --slug {slug!r} — use lowercase letters, digits and "
+            f"hyphens only ([a-z0-9-]+); the leading nnn- number is allocated by the "
+            f"tool (pass e.g. `--slug business-model`, not `001-business-model`)")
+    return s
+
+
+def specify(workspace: Path, slug: str, *, draft: bool = False) -> Path:
     # T161: narrowed to the NEITHER-instrument case, and the refusal names which
     # instrument is missing. Q83's "no `constitution.md` ⇒ no constitutional
     # governance" was a false binary — it refused a workspace whose `agentii.md`
@@ -447,12 +541,15 @@ def specify(workspace: Path, slug: str) -> Path:
             "  A workspace needs EITHER `constitution.md` (thesis mode) OR "
             "`agentii.md` (which IS the constitution where there is none).\n"
             "  Run `agentii.constitution` to scaffold, or add `agentii.md`.")
-    if not constitution_ratified(workspace):
+    if not constitution_ratified(workspace) and not draft:
         name = ("constitution.md" if kind == INSTRUMENT_CONSTITUTION else "agentii.md")
         raise SystemExit(
-            f"SPECIFY REFUSED: `{name}` is UNRATIFIED (Q83 A+) — it still contains "
-            f"`[WORKSPACE_NAME]`, so the human has not filled in the real values "
-            f"(detected instrument: {kind}). Run `agentii.constitution`.")
+            f"SPECIFY REFUSED: `{name}` is UNRATIFIED (Q83 A+) — the core gate (five "
+            f"risk caps + three budgets + regime, FR-E08(n)) is not satisfied "
+            f"(detected instrument: {kind}). Run `agentii.constitution`, or pass "
+            f"`--draft` / `--allow-unratified` to create a draft thesis "
+            f"(constitution_pin: unratified).")
+    slug = normalize_slug(slug)
     thesis = alloc_thesis_id.allocate(workspace / "theses", slug)
     _write(thesis / "spec.md", "# Research Thesis: " + slug + "\n\n"
            + "## 1. Research Question\n[TBD]\n\n## 1b. Pillars\n"
@@ -462,7 +559,8 @@ def specify(workspace: Path, slug: str) -> Path:
            + "|---|---|---|:---:|---|\n\n"
            + "## 3. Skill Deployment Matrix\n| Skill | Vertical | Depth | Tickers | Market Data Stage | Purpose |\n"
            + "|---|---|:---:|---|---|---|\n")
-    _write(thesis / "thesis.md", _render_thesis_template(workspace, thesis, slug),
+    _write(thesis / "thesis.md",
+           _render_thesis_template(workspace, thesis, slug, draft=draft),
            writer="agentii.specify")
     checklist = (TEMPLATES / "checklist-template.md")
     _write(thesis / "checklists" / "thesis-quality.md",
@@ -820,18 +918,25 @@ def constitution_scaffold(workspace: Path, *, force: bool = False) -> list[Path]
     silently overwritten: the doctrine in it is the single source of truth for
     every thesis. Amend it instead; --force overrides (deliberate reset)."""
     existing = workspace / "constitution.md"
-    if existing.is_file() and "[WORKSPACE_NAME]" not in existing.read_text(encoding="utf-8"):
-        if not force:
+    if existing.is_file() and not force:
+        # FR-E08(n): the guard follows the CORE gate. A legacy hand-written
+        # constitution.md (no yaml core) keeps the old placeholder test.
+        legacy_ratified = ("[WORKSPACE_NAME]" not in existing.read_text(encoding="utf-8")
+                           and not (workspace / "constitution.yaml").is_file())
+        if constitution_ratified(workspace) or legacy_ratified:
             raise SystemExit(
                 "SCAFFOLD REFUSED: constitution.md is already ratified — use "
                 "`agentii.constitution amend` (or pass --force to deliberately "
                 "reset the workspace's doctrine)")
+    import datetime as _dt
+    today = _dt.date.today().isoformat()
     written = []
     for out_name, template_name in L1_FILES.items():
         template = TEMPLATES / template_name
         if not template.is_file():
             continue
-        _write(workspace / out_name, template.read_text(encoding="utf-8"))
+        text = template.read_text(encoding="utf-8").replace("{{SCAFFOLD_DATE}}", today)
+        _write(workspace / out_name, text, gate=not force)
         written.append(workspace / out_name)
     # Q77/Q82: the two rebuildable cache layers never enter git; evidence does.
     _write(workspace / ".gitignore",
@@ -1056,6 +1161,11 @@ def main(argv: list[str] | None = None) -> int:
     sp = sub.add_parser("specify")
     sp.add_argument("--workspace", required=True)
     sp.add_argument("--slug", required=True)
+    sp.add_argument("--draft", "--allow-unratified", dest="draft",
+                    action="store_true",
+                    help="create a draft thesis with constitution_pin: unratified "
+                         "while the constitution is still unratified (FR-E08(j)); "
+                         "downstream gates keep refusing until ratified")
 
     cl = sub.add_parser("clarify")
     cl.add_argument("--thesis", required=True)
@@ -1112,7 +1222,7 @@ def main(argv: list[str] | None = None) -> int:
         # non-delegating commands is the failure this codebase keeps finding.
         p.error("unrecognized arguments: " + " ".join(extra))
     if args.cmd == "specify":
-        print(specify(Path(args.workspace), args.slug))
+        print(specify(Path(args.workspace), args.slug, draft=args.draft))
     elif args.cmd == "clarify":
         thesis = Path(args.thesis)
         spec_path = thesis / "spec.md"

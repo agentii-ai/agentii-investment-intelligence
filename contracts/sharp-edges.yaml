@@ -60,14 +60,16 @@ entries:
 
   - id: cross-vertical-tool-drift
     summary: >-
-      A skill in one vertical invokes an MCP tool declared in another vertical's
-      .mcp.json, causing dependency-resolution failures when users install only
-      the first vertical.
+      A skill invokes an MCP tool the single agentii MCP server does not
+      declare, causing dependency-resolution failures when users install only
+      one vertical.
     severity: medium
     solution: >-
-      Each vertical's .mcp.json MUST declare every MCP tool the vertical's
-      skills invoke. Agent plugins MAY bundle skills from multiple verticals;
-      the bundle MUST re-declare MCP servers at the agent-plugin level.
+      FR-E08(i) (2026-12-29 Round 10): the ONE MCP declaration lives in
+      plugins/agentii-plugin/.mcp.json (the single `agentii` server); vertical
+      plugins carry NO .mcp.json and the agentii-office server is removed. The
+      canonical entry is contracts/mcp-canonical.json and check.py Check 13
+      enforces byte-equality plus the absence of vertical .mcp.json files.
     detection_pattern: >-
-      Skill body references tool name X, but X is not declared in the same
-      vertical's .mcp.json tool list.
+      Skill body references tool name X, but X is not declared in the
+      meta-plugin .mcp.json tool list.

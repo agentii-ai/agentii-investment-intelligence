@@ -16,48 +16,51 @@ Sync Impact Report (spec 046 Q33 — executable input, not decoration):
   Re-examination scope: only pillars depending on the amended principles need review.
 -->
 
-# Investment Constitution — [WORKSPACE_NAME]
+# Investment Constitution
 
 **CONSTITUTION_VERSION**: 0.1.0-unratified
-**RATIFICATION_DATE**: [YYYY-MM-DD]
-**LAST_AMENDED_DATE**: [YYYY-MM-DD]
+**RATIFICATION_DATE**: {{SCAFFOLD_DATE}}
+**LAST_AMENDED_DATE**: {{SCAFFOLD_DATE}}
 
-> `constitution_pin: unratified` is legal until ratification (spec 046 Q83). Thesis
-> creation is refused while unratified; aggregate constitution checks and staged
-> orders hard-fail on placeholder values. Ratify by replacing every `[ALL_CAPS]`
-> placeholder with real values and bumping to a real SemVer.
+> `constitution_pin: unratified` is legal until ratification (spec 046 Q83).
+> **The ratification gate is the CORE gate (FR-E08(n))**: the five risk caps, the
+> three budgets and the regime declaration in `constitution.yaml`. Everything else
+> in this workspace is a **documented default** written by the scaffold — edit it
+> with `agentii.constitution amend` (or before ratification; it is not gated).
 
 ## Macro Regime (updated monthly)
 
-- **Regime**: [EXPANSION_OR_CONTRACTION_OR_STAGFLATION_OR_RECOVERY]
-- **Portfolio Bias**: [NET_LONG_OR_NET_SHORT_OR_NEUTRAL]
-- **Key Leading Indicators**: ISM [VALUE], Yield Curve [SHAPE], Credit Spreads [LEVEL]
+- **Regime**: EXPANSION — the executable declaration is `regime.declared` in `constitution.yaml` (core gate)
+- **Portfolio Bias**: NET_LONG (default)
+- **Key Leading Indicators**: ISM Manufacturing PMI, US 10Y-2Y Treasury curve, US HY credit spread (OAS) (default)
 
 ## Sector Preferences
 
 | Sector | Bias | Conviction | Rationale |
 |--------|------|:---:|------|
-| [SECTOR] | [OVERWEIGHT_OR_UNDERWEIGHT] | [HIGH_MEDIUM_LOW] | [RATIONALE] |
+| all sectors | NEUTRAL | MEDIUM | Default — no sector tilt declared at scaffold |
 
 ## Research Scope Constraints
 
-- **Market Cap**: [MIN]–[MAX]
-- **Regions**: [REGIONS]
-- **Sectors Out of Scope**: [SECTORS]
-- **Max Concurrent Positions**: [COUNT]
+- **Market Cap**: $100M–$500B (default)
+- **Regions**: US (default)
+- **Sectors Out of Scope**: none (default)
+- **Max Concurrent Positions**: 10 (default)
 
 ## Risk Framework
 
-- **Single Position**: [DEFAULT_PCT] default, [BINARY_PCT] binary catalyst, [MAX_PCT] max
-- **Sector Concentration**: ≤ [PCT] any single sector
-- **Macro-Driven Exposure**: ≤ [PCT] total
-- **Stop-Loss**: [PCT] thesis-driven; [PCT] technical invalidation
+The executable caps are the five core risk caps of `constitution.yaml`:
+
+- **Single Position**: `max_single_position_pct` default, `max_binary_catalyst_pct` binary catalyst, `max_stop_loss_pct` max
+- **Sector Concentration**: ≤ `max_sector_concentration_pct` any single sector
+- **Macro-Driven Exposure**: ≤ `max_macro_exposure_pct` total
+- **Stop-Loss**: `max_stop_loss_pct` thesis-driven; technical invalidation default 15%
 
 ## Methodology Foundation
 
-- **Equity Research**: [WORKFLOW]
-- **Valuation**: [PRIMARY_METHOD]
-- **Catalyst Requirement**: Dateable catalyst within [DAYS] days for any trade idea
+- **Equity Research**: standard equity research workflow (default)
+- **Valuation**: DCF + comparable companies (default)
+- **Catalyst Requirement**: Dateable catalyst within 90 days for any trade idea (default)
 
 ---
 

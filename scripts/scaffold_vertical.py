@@ -127,13 +127,9 @@ def ensure_vertical(vertical: str, description: str) -> Path:
     vdir = PLUGINS / vertical
     (vdir / "skills" / "agentii").mkdir(parents=True, exist_ok=True)
     (vdir / "commands").mkdir(parents=True, exist_ok=True)
-    # .mcp.json byte-identical to canonical (Check 13)
-    mcp = vdir / ".mcp.json"
-    if not mcp.exists():
-        canonical = json.loads(MCP_CANONICAL.read_text())
-        # mcp-canonical.json wraps the entry under a top key; replicate the agentii entry
-        entry = canonical.get("agentii") or canonical
-        mcp.write_text(json.dumps({"agentii": entry}, separators=(",", ":")), encoding="utf-8")
+    # FR-E08(i): vertical plugins carry NO .mcp.json — the single MCP declaration
+    # lives in the meta-plugin (plugins/agentii-plugin/.mcp.json). A vertical
+    # .mcp.json here would fail Check 13.
     # plugin.json
     pj = vdir / ".claude-plugin" / "plugin.json"
     if not pj.exists():

@@ -47,6 +47,19 @@ def _ratify(ws, name="Test Fund"):
     for i, seg in enumerate(parts):
         out.append(seg if i % 2 else fill(seg))
     p.write_text("".join(out), encoding="utf-8")
+    # FR-E08(n): the ratification gate is the CORE gate — fill constitution.yaml's
+    # five risk caps, three budgets and regime declaration.
+    y = ws / "constitution.yaml"
+    yt = y.read_text(encoding="utf-8")
+    for tok, val in {
+        "[MAX_SINGLE_POSITION_PCT]": "5", "[MAX_BINARY_CATALYST_PCT]": "3",
+        "[MAX_STOP_LOSS_PCT]": "25", "[MAX_SECTOR_CONCENTRATION_PCT]": "30",
+        "[MAX_MACRO_EXPOSURE_PCT]": "50", "[MAX_CONCURRENT_SUBAGENTS]": "4",
+        "[MAX_TASKS_PER_DAY]": "20", "[MAX_ACTIVE_THESES]": "5",
+        "[EXPANSION_OR_CONTRACTION_OR_STAGFLATION_OR_RECOVERY]": "EXPANSION",
+    }.items():
+        yt = yt.replace(tok, val)
+    y.write_text(yt, encoding="utf-8")
     return ws
 
 

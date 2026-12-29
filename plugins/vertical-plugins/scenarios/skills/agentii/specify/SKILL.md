@@ -1,6 +1,6 @@
 ---
 name: specify
-description: Create a research thesis — theses/{nnn}-{slug}/ via mkdir-as-CAS, pillar-prioritized spec.md, initialized thesis.md, and the thesis-quality checklist. Refuses creation while the workspace constitution is unratified (spec 046 Q83 A+).
+description: Create a research thesis — theses/{nnn}-{slug}/ via mkdir-as-CAS, pillar-prioritized spec.md, initialized thesis.md, and the thesis-quality checklist. Refuses creation while the workspace constitution is unratified (spec 046 Q83 A+) unless `--draft` / `--allow-unratified` is passed (FR-E08(j)).
 role: kit
 market_data_stage: none
 ---
@@ -15,6 +15,15 @@ Creates a research thesis directory and its specification.
   be produced under placeholder governance. Aggregate checks and staged orders
   hard-fail on `unratified` — a thesis created early could never be re-reviewed
   properly (no old constitution to diff against).
+- **`--draft` / `--allow-unratified` (FR-E08(j), 2026-12-29 Round 10)**: creates a
+  draft thesis with `constitution_pin: unratified`. Downstream gates keep refusing
+  until the constitution is ratified — the draft is a path to start, not a bypass.
+- **Ratification gate is the CORE gate (FR-E08(n), Round 11)**: the five risk caps
+  + the three budgets in `constitution.yaml` + its `regime.declared`. Everything
+  else is a documented default written by the scaffold.
+- **Slug normalization (FR-E08(k), U12)**: a leading `nnn-` is stripped (the
+  allocator owns the number) and slugs must be `[a-z0-9-]+`; invalid slugs are
+  rejected with a clear message. Pass `--slug business-model`, not `001-business-model`.
 - ID allocation is **mkdir-as-CAS** (Q27): `os.mkdir()`; `FileExistsError` →
   increment and retry. Never `exist_ok=True`.
 - Pillars are priority-ordered and **independently falsifiable** (Q30): P1 = the
@@ -46,6 +55,7 @@ if [ -z "$KIT" ]; then d="$PWD"; while [ "$d" != "/" ]; do
 [ -n "$KIT" ] || { echo "agentii kit not found — see contracts/kit-root.md" >&2; exit 1; }
 
 python3 "$KIT/scripts/agentii_cmd.py" specify --workspace /path/to/workspace --slug ai-semiconductors
+python3 "$KIT/scripts/agentii_cmd.py" specify --workspace /path/to/workspace --slug ai-semiconductors --draft
 ```
 
 Gate 1 (after specify, informational) shows pillar/`wrong_if` decidability.

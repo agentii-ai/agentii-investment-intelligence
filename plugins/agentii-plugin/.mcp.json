@@ -1,0 +1,12 @@
+{
+  "_doc": "The single MCP declaration (FR-E08(i), 2026-12-29 Round 10 / U9): the `agentii` data plane only \u2014 the 404 `agentii-office` server is removed; vertical plugins carry no .mcp.json.",
+  "mcpServers": {
+    "agentii": {
+      "type": "http",
+      "url": "https://mcp.agentii.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${AGENTII_API_KEY}"
+      }
+    }
+  }
+}
