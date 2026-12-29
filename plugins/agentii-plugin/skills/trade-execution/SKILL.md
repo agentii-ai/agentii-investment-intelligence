@@ -96,7 +96,7 @@ search_technical_setups(
 Build a complete trade plan by merging methodology with the matched setup's parameters.
 
 **Entry specification**:
-- Exact entry trigger: e.g., "Buy stop at $X (1 tick above signal bar high)"
+- Exact entry trigger: e.g., "Buy stop at the trigger price (1 tick above signal bar high)"
 - Alternative entry: e.g., "Or buy market if next bar confirms with strong close"
 - MTR failure special case: "Enter market immediately on break back through trend line"
 

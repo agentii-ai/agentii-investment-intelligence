@@ -3,12 +3,14 @@
 WHAT COVERING THEM FOUND, which is the point of the task. Six `validate-*.py` scripts and
 one shell script were run by CI and referenced by no test. Running them:
 
-  * `validate-multi-ticker-syntax.py` **FAILS with 34 violations** — 20 of them the 10
-    kit/orchestrator skills × 2 trees, whose `multi_ticker_semantics` is absent, which
-    `check.py`'s Check 10 EXEMPTS them from by role filter; and 14 the bio-pharm skills
-    whose value is `basket_v1_1`, "forbidden at v1.0 (FR-054b)";
-  * `validate-prose-safety.py` **FAILS with 1** — a shell-variable form in
-    `technical-analysis/skills/trade-execution/SKILL.md`;
+  * `validate-multi-ticker-syntax.py` **FAILS with 20 violations** — 11 kit/orchestrator
+    skills with no `multi_ticker_semantics`, which `check.py`'s Check 10 EXEMPTS them from
+    by role filter; and 9 bio-pharm skills whose value is `basket_v1_1`, "forbidden at
+    v1.0 (FR-054b)";
+  * `validate-prose-safety.py` **now passes** — it FAILED with shell-variable forms; on
+    2026-12-30 the two wordings were fixed (`$X` in
+    `technical-analysis/skills/trade-execution/SKILL.md`, `$M` in
+    `bio-pharm/skills/company-lifecycle-report/SKILL.md`) and the xfail marker removed;
   * `validate-telemetry-redaction.py` **passes having scanned 0 files** — "OK — 0 emission
     file(s) scanned". A check that examines nothing reports exactly what a satisfied check
     reports, which is the defect this specification exists to name.
@@ -16,10 +18,10 @@ one shell script were run by CI and referenced by no test. Running them:
 So the kit's local gate is green while its CI is red. That is not a coincidence of
 sequencing: `check.py` does not invoke these scripts, and nothing said so (T043).
 
-The three live defects are pinned with `xfail(strict=True)` — the repository's own idiom for
-a real, known failure. `strict=True` means the moment one is FIXED this file fails and the
-marker must be removed, which is FR-005's discipline and T045's subject. The docstrings name
-the defect and who owns the decision, so nobody has to rediscover it.
+The two remaining live defects are pinned with `xfail(strict=True)` — the repository's own
+idiom for a real, known failure. `strict=True` means the moment one is FIXED this file fails
+and the marker must be removed, which is FR-005's discipline and T045's subject. The
+docstrings name the defect and who owns the decision, so nobody has to rediscover it.
 
 One decision deliberately NOT taken here: the kit-skill disagreement (`check.py:402` exempts
 by role; the validator does not) is a **rule question**, not a bug to patch quietly — one of
@@ -143,21 +145,17 @@ def test_validate_telemetry_redaction_scans_a_real_surface():
 
 
 @pytest.mark.xfail(strict=True, reason=(
-    "LIVE CI FAILURE: 34 multi-ticker violations, in two groups. (1) 20 = the 10 "
-    "kit/orchestrator skills x 2 trees have no `multi_ticker_semantics`; check.py's Check "
-    "10 exempts them by ROLE FILTER (check.py:402) while this validator does not — the two "
+    "LIVE CI FAILURE: 20 multi-ticker violations, in two groups. (1) 11 = the "
+    "kit/orchestrator skills have no `multi_ticker_semantics`; check.py's Check "
+    "10 exempts them by ROLE FILTER while this validator does not — the two "
     "disagree about one rule, and which is right is the methodology owner's decision, not a "
-    "patch. (2) 14 = the 7 bio-pharm skills x 2 trees carry `basket_v1_1`, 'forbidden at "
+    "patch. (2) 9 = the bio-pharm skills carry `basket_v1_1`, 'forbidden at "
     "v1.0 (FR-054b)' — spec 055's content. Remove this marker when both are resolved."))
 def test_validate_multi_ticker_syntax_passes():
     res = _run("validate-multi-ticker-syntax.py")
     assert res.returncode == 0, (res.stdout + res.stderr)[-2000:]
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "LIVE CI FAILURE: one prose-safety violation — a shell-variable form `$X` in "
-    "plugins/vertical-plugins/technical-analysis/skills/trade-execution/SKILL.md. "
-    "Remove this marker when the line is fixed."))
 def test_validate_prose_safety_passes():
     res = _run("validate-prose-safety.py")
     assert res.returncode == 0, (res.stdout + res.stderr)[-2000:]

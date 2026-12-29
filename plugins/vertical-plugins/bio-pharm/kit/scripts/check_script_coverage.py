@@ -26,10 +26,10 @@ rule is not a name-grep:
     positive of exactly the kind T043's text warns about.
 
 The limit is stated rather than implied: this gate proves a script is exercised, NOT that
-its behaviour is asserted. The per-script tests are what make the coverage real, and three
-of them currently carry `xfail(strict=True)` — because running these scripts is how the kit
-found out its CI is red (34 violations in `validate-multi-ticker-syntax.py`, 1 in
-`validate-prose-safety.py`) while its local gate stayed green.
+its behaviour is asserted. The per-script tests are what make the coverage real, and two of
+them currently carry `xfail(strict=True)` — because running these scripts is how the kit
+found out its CI is red (20 violations in `validate-multi-ticker-syntax.py`; the
+`validate-prose-safety.py` failure was fixed 2026-12-30) while its local gate stayed green.
 """
 from __future__ import annotations
 
