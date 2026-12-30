@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0",
+  "source": "spec 041 FR-055 / FR-063 — contracts/citation-url.md, contracts/medical-viewer.md; platform registry pipeline.owner_key_registry (migrations 060/094/095/096/120)",
+  "note": "Versioned offline copy of the platform owner-family table + citation-id classes. The report gate never calls the platform (FR-062); a drift test compares this copy with the spec 041 contract. A new citation family/class requires a new version of this file.",
+  "owner_families": [
+    {"owner_type": "case", "pattern": "^cases$", "canonical_form": "bare", "priority": 10, "reserved": true},
+    {"owner_type": "knowledge", "pattern": "^knowledge$", "canonical_form": "bare", "priority": 10, "reserved": true},
+    {"owner_type": "strategy", "pattern": "^strategies$", "canonical_form": "bare", "priority": 10, "reserved": true},
+    {"owner_type": "universe", "pattern": "^universe$", "canonical_form": "bare", "priority": 10, "reserved": true},
+    {"owner_type": "adcom_meeting", "pattern": "^[0-9]{8}_[A-Za-z0-9_-]+$", "canonical_form": "bare", "priority": 20},
+    {"owner_type": "chembl", "pattern": "^CHEMBL[0-9]+$", "canonical_form": "bare", "priority": 20},
+    {"owner_type": "drug_application", "pattern": "^(appl:)?[A-Z]{3,4}[0-9]{5,6}$", "canonical_form": "prefixed", "priority": 20},
+    {"owner_type": "drug_ingredient", "pattern": "^ing:(UNII-)?[A-Z0-9]{10}$", "canonical_form": "prefixed", "priority": 20},
+    {"owner_type": "device", "pattern": "^(dev:)?[A-Z][0-9]{6}$", "canonical_form": "prefixed", "priority": 20},
+    {"owner_type": "company", "pattern": "^[A-Z]{1,5}$", "canonical_form": "bare", "priority": 99}
+  ],
+  "citation_classes": [
+    {"class": "document", "pattern": "^(sec|ect|fda|ref)[0-9]+$", "label": "Document citations"},
+    {"class": "drug_knowledge_card", "pattern": "^med[0-9]+$", "label": "Drug-knowledge cards"},
+    {"class": "universe_snapshot", "pattern": "^(drugs|devices)[0-9]+$", "label": "Universe snapshots"}
+  ],
+  "surface_by_class": {
+    "document": "sec_filings",
+    "drug_knowledge_card": "drug_knowledge",
+    "universe_snapshot": "universe_snapshot"
+  }
+}

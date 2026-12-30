@@ -1,6 +1,6 @@
 # Contract — Landscape deck HTML (072)
 
-**Status**: normative · **Spec**: FR-070–FR-087 · **Template**: `plugins/vertical-plugins/scenarios/templates/deck-report.html`
+**Status**: normative · **Spec**: FR-070–FR-087, FR-090–FR-095 · **Template**: `plugins/vertical-plugins/scenarios/templates/deck-report.html`
 
 The author writes `deck/body.html` against `deck/slide-plan.yaml`; the assembler injects the title slide, navigation band, disclaimer and speaker-notes reference. The deck is a **print/present PDF**, not a browser app and not PPTX.
 
@@ -19,7 +19,7 @@ The author writes `deck/body.html` against `deck/slide-plan.yaml`; the assembler
 | `executive_summary` | Governing thought + 3–4 pillars, each traceable to a section | May be text/tiles; no exhibit required |
 | `divider` | Section conclusion (one sentence), section number/name | No exhibit |
 | `content` | One-sentence action title, one exhibit, source line, optional 1–2 line takeaway | Must have an exhibit |
-| `appendix` | Supporting material, definitions, method notes | No exhibit required |
+| `appendix` | Supporting material, definitions, method notes; the assembler-owned **sources appendix slide** (`view-page-citations.md`; not emitted when the body cites no view-page link) sits immediately before the disclaimer slide and is not a content section | No exhibit required |
 | `disclaimer` | Full legal disclaimer | No exhibit; final slide |
 
 ## 3. Content slide structure
@@ -41,7 +41,7 @@ The author writes `deck/body.html` against `deck/slide-plan.yaml`; the assembler
 </section>
 ```
 
-**Rules (`deck-content`):** exactly one message; the title is a one-sentence claim ≤20 words; one exhibit per content slide; the exhibit carries the plan's `exhibit_ref` in `data-exhibit-ref` and a source line; layout reads title → takeaway → exhibit → source, left-to-right and top-to-bottom; the navigation band names the deck, the current section and the slide number.
+**Rules (`deck-content`):** exactly one message; the title is a one-sentence claim ≤20 words; one exhibit per content slide; the exhibit carries the plan's `exhibit_ref` in `data-exhibit-ref` and a source line carrying the view-page link for its data surface (FR-092, FR-095; `view-page-citations.md`); layout reads title → takeaway → exhibit → source, left-to-right and top-to-bottom; the navigation band names the deck, the current section and the slide number.
 
 ## 4. Navigation and footer
 
@@ -94,6 +94,7 @@ Every content slide has a note; a note with no slide fails; notes never print in
 | `deck-budget` | slide count within the type's declared budget | yes |
 | `deck-traceability` | every slide traces to a slide-plan message; exec summary traces to sections | yes |
 | `deck-disclaimer` | full disclaimer final slide; cover notice present | yes |
+| `deck-citations` | exhibit slide source lines carry view-page links; assembler-owned sources appendix slide immediately before the disclaimer slide; anti-fabrication + coverage gates | yes |
 
 ## 9. Explicit non-goals
 

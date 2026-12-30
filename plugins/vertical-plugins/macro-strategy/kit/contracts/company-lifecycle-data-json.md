@@ -15,7 +15,7 @@ normative validation/normalisation implementation (the Python port is
 | `ticker` · `company` | string | required; `ticker` upper-cased by the generator |
 | `cik` · `exchange` · `listingType` | string | identity block; `listingType` enum in `contracts/company-event-codes.md` |
 | `window` | object | see below |
-| `programs[]` | array | `{id, drug, indication, modality, route, application, short}` — `modality` may be blank + `coverage_gap`; `short` defaults to `drug · indication` |
+| `programs[]` | array | `{id, drug, indication, modality, route, application, short, drugCard?}` — `modality` may be blank + `coverage_gap`; `short` defaults to `drug · indication`; optional `drugCard` = the verbatim agentii.ai view drug-knowledge card URL `https://agentii.ai/v/CHEMBL<id>/med1/page1` (072 `drug_knowledge_card` view-page class) for the program's drug — absent/blank when the drug matches no `pipeline.drug_knowledge` row (`coverage_gap`); the generator renders a `card ↗` link beside the drug name in the pipeline-matrix row and a "Drug cards" list block under the matrix |
 | `trials[]` | array of 10-column rows | positional: `[project id, trial name, registry id, first posted, start, primary completion, study end, results posted, last version in window, note]` |
 | `events[]` | array | see `contracts/company-event-codes.md` (group `A` · `Q` · `B` · `C` · `D` · `E`; 1.0 code vocabulary) |
 | `daily` | object | see below (⑤ daily OHLCV) |
@@ -98,7 +98,7 @@ A `E`-group event without a matching earnings record fails validation.
 ## Validation
 
 `validate_company_json_1_0(doc)` (the Python port of `prepare.js`) returns the list of problems:
-groups `A`–`E`; 1.0 code vocabulary; OHLCV invariants; earnings date/quarter uniqueness and mark
+groups `A`–`E`; a present `programs[].drugCard` must be a well-formed drug-knowledge-card view URL (`https://agentii.ai/v/CHEMBL<digits>/med1/page1`); 1.0 code vocabulary; OHLCV invariants; earnings date/quarter uniqueness and mark
 rules; session / reaction / `sensitive`; `highlights` reference an existing announcement; B `kind`
 defaulting; `netM` / `periodAmount` exclusivity; window bounds. `prepare.js` remains the normative
 implementation and the generator runs it on every `generate.cjs` invocation.
