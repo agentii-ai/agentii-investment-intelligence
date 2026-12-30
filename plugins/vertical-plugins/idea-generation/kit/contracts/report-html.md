@@ -90,7 +90,7 @@ The template renders two columns and the assembler fills the values from `report
 
 - Every page after page 1 carries a running head/foot with short title, chapter/type, and `page N of M`.
 - The final page is the template-owned `.disclaimer`, sourced from `templates/disclaimer.md`; it is not a chapter and not in the contents.
-- The assembler injects the **View pages / Sources** tail page immediately before the disclaimer (see `view-page-citations.md`): generated mechanically from the body's distinct view-page links, grouped by class; not a chapter, not in the contents, exempt from FR-030/FR-038; excluded from the body-page fill band.
+- The assembler injects the **View pages / Sources** tail page immediately before the disclaimer (see `view-page-citations.md`; not injected when the body cites no view-page link): generated mechanically from the body's distinct view-page links, grouped by class; not a chapter, not in the contents, exempt from FR-030/FR-038; excluded from the body-page fill band.
 - The assembler injects reserved classes (`sheet-head`, `sheet-foot`, `reg`, `page-mark`, `cover`, `disclaimer`, `view-pages`); the author must not emit them.
 
 ## 6. Fragment rules

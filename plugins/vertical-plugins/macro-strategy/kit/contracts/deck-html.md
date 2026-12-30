@@ -19,7 +19,7 @@ The author writes `deck/body.html` against `deck/slide-plan.yaml`; the assembler
 | `executive_summary` | Governing thought + 3–4 pillars, each traceable to a section | May be text/tiles; no exhibit required |
 | `divider` | Section conclusion (one sentence), section number/name | No exhibit |
 | `content` | One-sentence action title, one exhibit, source line, optional 1–2 line takeaway | Must have an exhibit |
-| `appendix` | Supporting material, definitions, method notes; the assembler-owned **sources appendix slide** (`view-page-citations.md`) sits immediately before the disclaimer slide and is not a content section | No exhibit required |
+| `appendix` | Supporting material, definitions, method notes; the assembler-owned **sources appendix slide** (`view-page-citations.md`; not emitted when the body cites no view-page link) sits immediately before the disclaimer slide and is not a content section | No exhibit required |
 | `disclaimer` | Full legal disclaimer | No exhibit; final slide |
 
 ## 3. Content slide structure

@@ -37,7 +37,7 @@ A surface not in `used_surfaces[]` creates no coverage requirement.
 
 | Gate | Rule | Blocking? |
 |---|---|---|
-| `citation-antifabrication` | every `agentii.ai/v/…` href in `body.html` is an exact member of the pack's `view_pages[]` **and** resolves against the family table (owner family + citation-id class). Unregistered family, malformed class, unbacked URL, ticker-rewritten link, `/view?t=…` short form → fail. | yes |
+| `citation-antifabrication` | every `agentii.ai/v/…` href in `body.html` is an exact member of the pack's `view_pages[]` **and** resolves against the family table (owner family + citation-id class). Unregistered family, malformed class, unbacked URL, ticker-rewritten link, legacy `/view?t=…` short form → fail. | yes |
 | `citation-coverage` | for each `used_surfaces[]` entry with a non-null `view_page_class`, ≥1 pack-backed body link of that class; report-level per class (not per claim, not per chapter); failure names the class and the surface | yes |
 | `view-pages` | the assembler-owned **View pages / Sources** appendix exists, is generated from body links only (no URL absent from the body, no hand-authored URL), grouped by class; sits immediately before the disclaimer; not a chapter, not in contents (exempt FR-030/FR-038); when the body cites no view-page link there is no appendix and the gate passes trivially | yes |
 | `deck-citations` | every exhibit slide's source line carries a view-page link for its data surface; the sources appendix slide is an assembler-owned slide immediately before the disclaimer slide (FR-086), not a content section; the same anti-fabrication and coverage gates apply | yes |
