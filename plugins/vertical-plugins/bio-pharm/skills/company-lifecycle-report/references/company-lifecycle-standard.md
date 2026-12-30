@@ -126,3 +126,25 @@ The updated earnings table also carries three platform-only fields adopted as op
 (`number_analysts`), `earningsTime` (`earnings_time`), `calendarStatus` (`event_status`) —
 `search_earnings_calendar` serves `event_status` today; `number_analysts` / `earnings_time` remain
 pending platform support (null until then).
+
+## 9. Drug-knowledge cards (agentii.ai view)
+
+The 1.0 `review.html` links every pipeline program to its agentii.ai view drug-knowledge card
+(2026-12-30 Round 2; FR-B09):
+
+- **URL form** — `https://agentii.ai/v/{CHEMBL}/med1/page1` (spec 041 `medical-viewer.md` route; the
+  072 `drug_knowledge_card` view-page class). Owner = the ChEMBL id family, `citation_id` = `med1`,
+  single page `page1`.
+- **Data field** — optional `programs[].drugCard` in the 1.0 data JSON (the verbatim URL;
+  `contracts/company-lifecycle-data-json.md`); `prepare.js` / `validate_company_json_1_0` require the
+  URL form `https://agentii.ai/v/CHEMBL<digits>/med1/page1` when present — absent/blank when the drug
+  matches no `pipeline.drug_knowledge` row (`coverage_gap`).
+- **Resolution** — `search_drug_knowledge` / `get_drug_knowledge` (FR-D01): strip the parenthetical
+  alias from the program's `drug` (`Paltusotine (PALSONIFY)` → `PALTUSOTINE`; synonyms may be
+  empty), take the returned `chEMBL_id`, set `drugCard` =
+  `https://agentii.ai/v/{chEMBL_id}/med1/page1`. A typed tool `coverage_gap` (deployed: no 054
+  silver `silver/drugs` release) → no link + stated gap; never a fabricated card or ChEMBL id.
+- **Render** — `review.html`: a `card ↗` link beside the drug name in the pipeline-comparison
+  (`关键时点的管线对照`) matrix row, plus a "Drug cards" list block under the matrix (ChEMBL id ·
+  drug name · linked path count). `review.html` only — the PPTX primary, the 072 report body and the
+  CSV exports are unchanged.

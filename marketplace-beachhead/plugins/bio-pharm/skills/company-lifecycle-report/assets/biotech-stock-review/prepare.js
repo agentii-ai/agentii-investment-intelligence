@@ -29,7 +29,8 @@ function prepare(input){
  D.programs=list(D.programs||[],'programs');
  for(let p of D.programs){
   check(id(p.id)&&!ps.has(p.id)&&p.drug&&p.indication,'管线需唯一编号、药物和适应症 '+p.id);ps.add(p.id);
-  p.modality??='';p.route??='';p.application??='';p.short||=p.drug+' · '+p.indication
+  p.modality??='';p.route??='';p.application??='';p.short||=p.drug+' · '+p.indication;
+  if(p.drugCard)check(typeof p.drugCard==='string'&&/^https:\/\/agentii\.ai\/v\/CHEMBL\d+\/med1\/page1$/.test(p.drugCard),p.id+' drugCard 需为 https://agentii.ai/v/CHEMBL…/med1/page1')
  }
  D.trials=list(D.trials||[],'trials');
  for(let t of D.trials){

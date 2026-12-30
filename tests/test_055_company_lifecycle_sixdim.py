@@ -182,11 +182,16 @@ def test_dates_markers_derived():
 def test_assets_biotech_stock_review_copied():
     for name in ("review.html", "generate.cjs", "prepare.js", "entry.html", "新公司空白数据.json"):
         assert (ASSETS / name).is_file(), name
-    # byte-identical to the frozen 1.0 reference
-    assert (ASSETS / "review.html").read_bytes() == (REFERENCE / "工具" / "review.html").read_bytes()
-    assert (ASSETS / "prepare.js").read_bytes() == (REFERENCE / "工具" / "prepare.js").read_bytes()
+    # the untouched 1.0 files stay byte-identical to the frozen reference
     assert (ASSETS / "generate.cjs").read_bytes() == (REFERENCE / "工具" / "generate.cjs").read_bytes()
+    assert (ASSETS / "entry.html").read_bytes() == (REFERENCE / "工具" / "entry.html").read_bytes()
     assert (ASSETS / "新公司空白数据.json").read_bytes() == (REFERENCE / "新公司空白数据.json").read_bytes()
+    # 055 Phase 18 extension (T194): review.html + prepare.js carry the drugCard extension in place
+    for name in ("review.html", "prepare.js"):
+        cur = (ASSETS / name).read_text(encoding="utf-8")
+        ref = (REFERENCE / "工具" / name).read_text(encoding="utf-8")
+        assert len(cur) > len(ref) and cur != ref, name
+        assert "drugCard" in cur, name
 
 
 def test_generate_cjs_roundtrip(tmp_path):
@@ -229,6 +234,90 @@ def test_sixdim_compare_detects_difference(tmp_path):
     assert res["events"]["matched"] == 451
     assert res["events"]["match_rate"] < 1.0
     assert res["totals"]["all_ok"] is False
+
+
+# --------------------------------------------------------------------------- T194 drugCard (Phase 21)
+
+
+def _doc_with_cards() -> dict:
+    doc = _doc()
+    for p in doc["programs"]:
+        if p["drug"].startswith("paltusotine"):
+            p["drugCard"] = "https://agentii.ai/v/CHEMBL5267842/med1/page1"
+        elif p["drug"].startswith("atumelnant"):
+            p["drugCard"] = "https://agentii.ai/v/CHEMBL5414447/med1/page1"
+    return doc
+
+
+def test_drug_card_validation_python():
+    assert clv.validate_company_json_1_0(_doc_with_cards()) == []
+    for bad_value in ("https://agentii.ai/v/CHEMBL5267842/med1/page2",
+                      "https://agentii.ai/v/CHEMBL5267842/med1",
+                      "https://example.com/x", 42):
+        bad = _doc_with_cards()
+        bad["programs"][0]["drugCard"] = bad_value
+        probs = clv.validate_company_json_1_0(bad)
+        assert any("drugCard" in p for p in probs), (bad_value, probs)
+
+
+def test_drug_card_validation_prepare_js(tmp_path):
+    if shutil.which("node") is None:
+        pytest.skip("node not available")
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps(_doc_with_cards()), encoding="utf-8")
+    r = subprocess.run(["node", str(ASSETS / "generate.cjs"), str(good), str(tmp_path / "g.html")],
+                       capture_output=True, text=True, timeout=120, cwd=str(ASSETS))
+    assert r.returncode == 0, r.stderr
+    bad = _doc_with_cards()
+    bad["programs"][0]["drugCard"] = "https://agentii.ai/v/CHEMBL5267842/med1/page2"
+    bf = tmp_path / "bad.json"
+    bf.write_text(json.dumps(bad), encoding="utf-8")
+    r = subprocess.run(["node", str(ASSETS / "generate.cjs"), str(bf), str(tmp_path / "b.html")],
+                       capture_output=True, text=True, timeout=120, cwd=str(ASSETS))
+    assert r.returncode != 0 and "drugCard" in r.stderr
+
+
+def test_review_html_renders_drug_cards(tmp_path):
+    if shutil.which("node") is None:
+        pytest.skip("node not available")
+    doc = _doc_with_cards()
+    src = tmp_path / "doc.json"
+    src.write_text(json.dumps(doc), encoding="utf-8")
+    out = tmp_path / "review.html"
+    r = subprocess.run(["node", str(ASSETS / "generate.cjs"), str(src), str(out)],
+                       capture_output=True, text=True, timeout=120, cwd=str(ASSETS))
+    assert r.returncode == 0, r.stderr
+    html = out.read_text(encoding="utf-8")
+    assert "dcard(p.drugCard)" in html
+    assert "const dcards=" in html and "Drug cards" in html
+
+    lines = html.split("\n")
+
+    def _line(prefix: str) -> str:
+        return next(l for l in lines if l.startswith(prefix))
+
+    def _block(pg: list[dict]) -> str:
+        js = ("const pg=" + json.dumps(pg, ensure_ascii=False) + ";\n"
+              "let OUT='';\n"
+              "const $=id=>({set innerHTML(v){OUT=v}});\n"
+              + _line("const h=") + "\n" + _line("const tb=") + "\n" + _line("const aurl=") + "\n"
+              + _line("const dcards=") + "\n"
+              "console.log(OUT);")
+        jf = tmp_path / "render.js"
+        jf.write_text(js, encoding="utf-8")
+        res = subprocess.run(["node", str(jf)], capture_output=True, text=True, timeout=60)
+        assert res.returncode == 0, res.stderr
+        return res.stdout
+
+    block = _block([{"drug": p["drug"], "drugCard": p.get("drugCard", "")} for p in doc["programs"]])
+    assert "Drug cards" in block
+    assert "https://agentii.ai/v/CHEMBL5267842/med1/page1" in block
+    assert "https://agentii.ai/v/CHEMBL5414447/med1/page1" in block
+    assert "paltusotine · CRN00808" in block
+    assert "<td>3</td>" in block
+    # no drugCard -> no block rendered (coverage_gap path)
+    empty = _block([{"drug": p["drug"]} for p in doc["programs"]])
+    assert empty.strip() == ""
 
 
 # --------------------------------------------------------------------------- T163 market_data_stage

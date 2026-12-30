@@ -364,6 +364,9 @@ def validate_company_json_1_0(doc: object) -> list[str]:
             errors.append(f"program {pid!r}: needs a unique id, drug and indication")
             continue
         ps.add(pid)
+        dcard = prog.get("drugCard")
+        if dcard and not (isinstance(dcard, str) and re.fullmatch(r"https://agentii\.ai/v/CHEMBL\d+/med1/page1", dcard)):
+            errors.append(f"program {pid!r}: drugCard must be https://agentii.ai/v/CHEMBL<digits>/med1/page1")
 
     trials = doc.get("trials") or []
     if not isinstance(trials, list):

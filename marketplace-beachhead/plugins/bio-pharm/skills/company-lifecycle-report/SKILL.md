@@ -33,6 +33,8 @@ allowed_tools:
   - get_company_financials
   - get_statement
   - search_commercial_track
+  - search_drug_knowledge
+  - get_drug_knowledge
   - search_knowledge_entries
   - resolve_period
   - get_price_history
@@ -55,7 +57,7 @@ parameter_free: false
 
 ## Preflight
 
-Run canonical pre-flight per `contracts/preflight.md`. MCP probe `UNREACHABLE` → stop and report (one wait; no WebSearch/WebFetch or model-memory substitute; `coverage_gap` only when MCP is up). Include the `X-Agentii-Trace` header on every tool call per `contracts/x-agentii-trace-header.md` — carry the `_run_id` from your first tool result and name yourself (and your parent, if you were spawned). Confirm the company identity and report type before authoring.
+Run canonical pre-flight per `contracts/preflight.md`. MCP probe `UNREACHABLE` → stop and report (one wait; no WebSearch/WebFetch or model-memory substitute; `coverage_gap` only when MCP is up). Include the `X-Agentii-Trace` header on every tool call per `contracts/x-agentii-trace-header.md` — carry the `_run_id` from your first tool result and name yourself. Confirm the company identity and report type before authoring.
 
 ## Triggers
 
@@ -93,6 +95,7 @@ Run canonical pre-flight per `contracts/preflight.md`. MCP probe `UNREACHABLE` �
 1. `search_documents` / `search_sec_filings` / `read_source_outline` / `read_source_pages` — filings, transcripts, 8-K tags.
 2. `search_clinical_trials` / `get_clinical_trial` — pipeline and stage bands.
 3. `search_fda_approvals` / `get_fda_approval` / `get_upcoming_pdufa` / `get_pdufa_decision` / `search_catalyst_calendar` / `search_adcom_meetings` — FDA decisions, targets, catalyst and AdCom events.
+4. `search_drug_knowledge` / `get_drug_knowledge` — resolve `programs[].drug` (parenthetical alias stripped) to its `chEMBL_id` and set `drugCard` = `https://agentii.ai/v/{chEMBL_id}/med1/page1`; no match or a tool `coverage_gap` → no link + `coverage_gap`. `review.html` adds `card ↗` in the matrix row and a "Drug cards" block (ChEMBL id · drug name · linked paths).
 5. `search_earnings_calendar` / `list_upcoming_earnings` / `search_xbrl_facts` / `get_company_financials` — quarterly EPS/revenue actual vs consensus estimates (`search_earnings_calendar`); missing → `coverage_gap`.
 6. `get_price_history` — daily OHLCV (⑤); the only `market_data_stage: early` bio-pharm skill; missing → `coverage_gap`.
 7. `search_commercial_track` · `search_companies` / `get_company_profile` · `search_knowledge_entries` — commercial observations, identity, methodology grounding.
@@ -112,13 +115,13 @@ unstructured_document_search
 7. Close with the four-block variant-perception contract (`contracts/variant-perception.md`).
 
 ### Temporal Scope
-See frontmatter temporal_scope block. The observation date selects visible facts (by `announcement`); default = report as_of.
+See frontmatter temporal_scope block; observation date selects facts by `announcement`, default as_of.
 
 ### Tool Allowlist
 See frontmatter allowed_tools.
 
 ### Protocol
-1. Boundary + window → 2. programs + trials → 3. six-dimension events (1.0 codes) → 4. daily OHLCV + earnings → 5. measures + matrix + coverage check → 6. artifacts (data JSON · review.html · CSV · PPTX) → 7. variant-perception close
+Same order as the Retrieval Strategy steps (1–7).
 
 ## Modes
 
@@ -150,7 +153,7 @@ See frontmatter allowed_tools.
 
 ## Variant Perception
 
-See `contracts/variant-perception.md` — the four-block contract: consensus baseline · variant view · delta and driver · falsifier.
+See `contracts/variant-perception.md` (consensus baseline · variant view · delta and driver · falsifier).
 
 ## Error Handling
 

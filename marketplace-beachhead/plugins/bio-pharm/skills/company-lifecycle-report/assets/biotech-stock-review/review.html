@@ -120,7 +120,7 @@ header{padding:17px 0 15px}header .box{gap:4px}#chartPanel{padding-top:14px}.cfg
 <div id="tabs" class="fl tab"></div>
 <div id="filters" class="fl"><select id="mode" aria-label="时间口径"><option value="research">事后复原 · 发生日排序</option><option value="market">公开视角 · 公告日排序</option><option value="gap">首次公开日待核</option><option value="interval">发生日未精确到日</option></select><select id="program" aria-label="路径"></select><input id="query" placeholder="查事件、药名、试验号…" aria-label="检索"><label class="fl"><input type="checkbox" id="keep" checked>保留公司事件</label><label class="fl"><input type="checkbox" id="pre" checked>含上市前背景</label></div>
 <div id="info" class="rule"></div><div id="grid" class="scroll"></div></section>
-<section class="panel" id="compare"><h2>关键时点的管线对照</h2><p class="small">按公开资料回看各日最后可核实阶段。没有后续披露的路径保留最后状态，尤其是临床前项目。表格展示全程，独立于观察日。方向披露、共用药物的不同适应症和更换分子分别建档，路径数不能视为独立药物数。</p><div class="scroll" id="matrix"></div></section>
+<section class="panel" id="compare"><h2>关键时点的管线对照</h2><p class="small">按公开资料回看各日最后可核实阶段。没有后续披露的路径保留最后状态，尤其是临床前项目。表格展示全程，独立于观察日。方向披露、共用药物的不同适应症和更换分子分别建档，路径数不能视为独立药物数。</p><div class="scroll" id="matrix"></div><div id="dcards" style="margin-top:8px"></div></section>
 <section class="panel" id="explain"><h2>复盘结论与核对方法</h2><div class="tw top"><div><h3>上市及退出边界</h3><p id="boundaries"></p></div><div><h3>证据覆盖</h3><p id="limits"></p></div><div><h3>融资与 BD</h3><p id="fundingPolicy"></p></div><div><h3>研发审批</h3><p>同一分子的适应症分别建档。登记上网、实际入组、首剂、读出、申请递交、受理和 FDA 决定分别记录。临床阶段色带只随已披露的进展更新。</p></div></div></section>
 
 
@@ -169,7 +169,8 @@ $('limits').textContent='共 '+events.length+' 条分项记录，含 '+events.fi
 const tb=(heads,body,cls='')=>'<table class="'+cls+'"><thead><tr>'+heads.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 const proj=id=>'<button class="link" data-p="'+id+'">'+id+'　'+h(byid[id].drug)+'</button>',phaseColor=t=>!t?'#778791':/暂停|终止|评估|待核/.test(t)?'#78838e':/商业化|已获批/.test(t)?'#064560':/审评|申报|准备/.test(t)?'#497893':/III 期/.test(t)?'#0c786d':/II 期|Ib|读出/.test(t)?'#2a8490':'#597886';
 const snapshots=[[start,'首日'],[w.maAnnouncement,'并购公告'],[w.close,'交割'],[end,w.delist?'摘牌':'截至日']].filter(r=>r[0]);
-$('matrix').innerHTML=tb(['路径与资产','适应症',...snapshots.map(r=>r[1]),'最后可查的非登记公告'],pg.map(p=>{let tail=last(p.id,end);return [proj(p.id)+'<span class="sub">'+h(p.modality)+'</span>',h(p.indication),...snapshots.map(([d])=>{let e=last(p.id,d);return e?tag(e.phase,phaseColor(e.phase)):'<span class="dim">未见披露</span>'}),tail?tail.announcement+' · '+h(tail.label):'未见披露']}),'compact');
+const dcard=u=>u?'<a target="_blank" rel="noopener" href="'+h(u)+'">card ↗</a>':'';
+$('matrix').innerHTML=tb(['路径与资产','适应症',...snapshots.map(r=>r[1]),'最后可查的非登记公告'],pg.map(p=>{let tail=last(p.id,end);return [proj(p.id)+dcard(p.drugCard)+'<span class="sub">'+h(p.modality)+'</span>',h(p.indication),...snapshots.map(([d])=>{let e=last(p.id,d);return e?tag(e.phase,phaseColor(e.phase)):'<span class="dim">未见披露</span>'}),tail?tail.announcement+' · '+h(tail.label):'未见披露']}),'compact');
 function chart(){
 market();
 let rows=pg.filter(p=>last(p.id,day)),H=rows.length*32+202,x=X,s='';
@@ -200,6 +201,7 @@ $('as').textContent='截至 '+day+'　·　'+rows.length+' 条已披露路径　
 }
 const aurl=(u,t)=>u?'<a target="_blank" rel="noopener" href="'+h(u)+'">'+h(t||(/clinicaltrials\.gov/.test(u)?u.split('/').pop():u.includes('sec.gov')?'SEC 原文':u.includes('fda.gov')?'FDA 文件':u.includes('nasdaq')?'Nasdaq':'出处'))+' ↗</a>':'';
 const source=e=>'<div class="refs">'+aurl(e.source)+aurl(e.source2,'补证')+'</div>';
+const dcards=()=>{const m={};pg.forEach(p=>{if(!p.drugCard)return;const c=m[p.drugCard]=m[p.drugCard]||{n:0,names:[]};c.n++;if(!c.names.includes(p.drug))c.names.push(p.drug)});const ks=Object.keys(m).sort();if(!ks.length)return;$('dcards').innerHTML='<h3>Drug cards</h3>'+tb(['ChEMBL ID','Drug','Paths'],ks.map(k=>{const c=m[k],id=(k.match(/\/v\/(CHEMBL\d+)\/med1\//)||[])[1]||k;return [aurl(k,id),h(c.names.join(' · ')),String(c.n)]}),'compact')};dcards();
 function dtcell(d,t){return d?(d>=start&&d<=end?'<button data-jump="'+d+'" class="jumper" title="查看附近行情">'+d+'</button>':'<span class="w">'+d+'</span>'):'<span class="warn">'+h(t||'待核')+'</span>'}
 function ledger(){
  let id=$('program').value,md=$('mode').value,kw=$('query').value.trim().toLowerCase(),keep=$('keep').checked,pre=$('pre').checked;
