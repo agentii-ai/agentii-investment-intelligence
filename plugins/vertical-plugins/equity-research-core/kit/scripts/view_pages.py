@@ -69,8 +69,8 @@ def _as_families(families) -> dict:
 def parse_view_url(url: str):
     """`(owner, citation_id, page)` for a full view-page URL, else None.
 
-    Only the occupied three-segment shape is accepted; the ticker-less
-    `/view?t=…` form is NOT a view-page URL (callers reject it separately)."""
+    Only the occupied three-segment shape is accepted; the legacy `/view?t=…`
+    short form is NOT a view-page URL (callers reject it separately)."""
     m = _VIEW_URL_RE.fullmatch((url or "").strip())
     if not m:
         return None
@@ -268,13 +268,13 @@ def gate_antifabrication(content: str, sources: dict,
 
     Every `agentii.ai/v/…` href in the body must be an exact member of the
     pack's `view_pages[]` AND resolve against the family table (owner family +
-    citation-id class). The ticker-less `/view?t=…` short form is rejected."""
+    citation-id class). The legacy `/view?t=…` short form is rejected."""
     fams = _as_families(families)
     pack_urls = {str(v.get("url")) for v in (sources or {}).get("view_pages", [])}
     problems: list[str] = []
     for short in find_short_forms(content):
         problems.append(
-            f"citation link '{short}' is the ticker-less short form; emit the full "
+            f"citation link '{short}' is the legacy `/view?t=` short form; emit the full "
             f"agentii.ai/v/{{owner}}/{{citation_id}}/{{page}} URL (FR-090)")
     for url in find_urls(content):
         info = resolve(url, fams)

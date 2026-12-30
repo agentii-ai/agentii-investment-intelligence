@@ -66,6 +66,22 @@ def test_resolves_drug_knowledge_card_and_universe_snapshot():
     assert uni["owner_family"] == "universe"
 
 
+def test_resolves_drug_application_and_device_owner_families():
+    nda = vp.resolve("https://agentii.ai/v/NDA125514/fda245/2")
+    assert nda and nda["owner_family"] == "drug_application"
+    assert nda["class"] == "document" and nda["citation_id"] == "fda245"
+    dev = vp.resolve("https://agentii.ai/v/K123456/fda77/page1")
+    assert dev and dev["owner_family"] == "device" and dev["class"] == "document"
+
+
+def test_malformed_citation_class_fails():
+    bad_url = NEGATIVE["malformed_citation_class"]["url"]
+    assert vp.resolve(bad_url) is None
+    bad = BODY.replace("https://agentii.ai/v/NVDA/sec101/4", bad_url, 1)
+    problems = vp.gate_antifabrication(bad, vp.sources_for(CITATIONS))
+    assert any("does not resolve" in p for p in problems)
+
+
 def test_family_table_drift_against_spec_041_contracts():
     spec041 = ROOT.parent / "specs" / "041-data-pipelines-fmp" / "contracts"
     if not spec041.is_dir():
@@ -116,7 +132,7 @@ def test_ticker_rewritten_link_fails():
     assert problems
 
 
-def test_ticker_less_short_form_fails():
+def test_legacy_short_form_fails():
     short = NEGATIVE["short_form"]["url"]
     bad = BODY.replace("https://agentii.ai/v/NVDA/sec101/4", short, 1)
     problems = vp.gate_antifabrication(bad, vp.sources_for(CITATIONS))

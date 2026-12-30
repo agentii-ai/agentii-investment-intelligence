@@ -94,6 +94,18 @@ python3 "$KIT/scripts/report_cli.py" pack --thesis <thesis-dir> --format <format
 #    is single-quoted, so write an apostrophe in a title as &#39;. Read order is
 #    title → takeaway → exhibit → source, and every content slide carries the nav
 #    band and "N of M" footer.
+#
+#    Citations (FR-090–FR-095): every citation hyperlink is the full view-page
+#    URL copied verbatim from the pack — https://agentii.ai/v/{owner}/{citation_id}/{page}
+#    (owner key may be a ticker, CHEMBL…, NDA…, universe, …). Never rebuild a URL
+#    from a ticker and citation id, and never use the legacy /view?t=… short
+#    form. Every exhibit source line and table citation column carries the
+#    view-page link for its data surface; a used view-page surface (filings,
+#    drug-knowledge card, universe snapshot, …) needs ≥1 link of that class
+#    (citation-coverage gate). The assembler injects the "View pages / Sources"
+#    appendix before the disclaimer — never author it. Deck: every exhibit slide
+#    figcaption carries a pack-backed view-page link; the assembler adds the
+#    sources appendix slide before the disclaimer slide.
 
 # 4. FRONT MATTER (LLM, LAST) — report/front-matter.json and/or deck/front-matter.json
 #    Lede ≤90 words; 3–5 Key Takeaways ≤30 words each, each anchored to a stable
@@ -153,6 +165,14 @@ single source of truth; this file does not restate its skeletons.
 7. The 058 blocking/scored readability tiers remain in force; the author records
    the score in `report/readability.json` and an unexplained regression is
    refused.
+8. Citations are full `agentii.ai/v/{owner}/{citation_id}/{page}` view-page URLs
+   copied verbatim from the pack — across every registered class (document
+   citations, drug-knowledge cards `CHEMBL…/med1`, universe snapshots
+   `universe/drugsN|devicesN`, and any later-registered class). Never rebuild a
+   URL, never use the `/view?t=…` short form, never substitute an external link.
+   Every exhibit source line carries one; a used surface's class needs ≥1 link;
+   the assembler injects the View pages / Sources appendix before the disclaimer
+   (and the sources appendix slide before the deck disclaimer slide).
 
 ## Regeneration discipline
 

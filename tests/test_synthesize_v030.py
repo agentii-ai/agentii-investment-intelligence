@@ -139,7 +139,7 @@ def test_quality_advisories_non_blocking(tmp_path, capsys):
     (thesis / "report" / "content.html").write_text("""
 <section class="page">
 <h2>Margin holds above the peer set despite the mix shift</h2>
-<p>The quarter's revenue mix implies gross margin holds above the peer set, which argues for keeping the position at its cap rather than stepping down into the print. The mix shift accounts for most of the delta, so the conclusion does not depend on the one-off timing effect.</p>
+<p>The quarter's revenue mix implies gross margin holds above the peer set, which argues for keeping the position at its cap rather than stepping down into the print. The mix shift accounts for most of the delta, so the conclusion does not depend on the one-off timing effect (<a href="https://agentii.ai/v/NVDA/sec169/37">10-Q p37</a>).</p>
 </section>
 """)
     path, _shash, degraded = synthesize_report.assemble(thesis)
@@ -156,7 +156,7 @@ def test_inject_page_chrome(tmp_path):
     (thesis / "report" / "content.html").write_text("""
 <section class="page">
 <h2>Margin holds above the peer set despite the mix shift</h2>
-<p>The quarter's revenue mix implies gross margin holds above the peer set, which argues for keeping the position at its cap rather than stepping down into the print. The mix shift accounts for most of the delta, so the conclusion does not depend on the one-off timing effect.</p>
+<p>The quarter's revenue mix implies gross margin holds above the peer set, which argues for keeping the position at its cap rather than stepping down into the print. The mix shift accounts for most of the delta, so the conclusion does not depend on the one-off timing effect (<a href="https://agentii.ai/v/NVDA/sec169/37">10-Q p37</a>).</p>
 <div class="stat-row">
 <div class="stat"><div class="num">24</div><div class="lbl">Artifacts</div><div class="sub">six names</div></div>
 </div>
@@ -222,14 +222,14 @@ def test_render_smoke(tmp_path):
     (thesis / "report" / "content.html").write_text("""
 <section class="page">
 <h2>Margin holds above the peer set despite the mix shift</h2>
-<p>The quarter's revenue mix implies gross margin holds above the peer set, which argues for keeping the position at its cap rather than stepping down into the print. The mix shift accounts for most of the delta, so the conclusion does not depend on the one-off timing effect.</p>
+<p>The quarter's revenue mix implies gross margin holds above the peer set, which argues for keeping the position at its cap rather than stepping down into the print. The mix shift accounts for most of the delta, so the conclusion does not depend on the one-off timing effect (<a href="https://agentii.ai/v/NVDA/sec169/37">10-Q p37</a>).</p>
 <div class="stat-row">
 <div class="stat"><div class="num">24</div><div class="lbl">Artifacts</div></div>
 </div>
 </section>
 <section class="page">
 <h2>Revenue mix moved 6 points toward the higher-margin line</h2>
-<p>The quarter's revenue mix implies gross margin holds above the peer set, which argues for keeping the position at its cap rather than stepping down into the print. The mix shift accounts for most of the delta, so the conclusion does not depend on the one-off timing effect.</p>
+<p>The quarter's revenue mix implies gross margin holds above the peer set, which argues for keeping the position at its cap rather than stepping down into the print. The mix shift accounts for most of the delta, so the conclusion does not depend on the one-off timing effect (<a href="https://agentii.ai/v/NVDA/sec169/37">10-Q p37</a>).</p>
 <table>
 <thead><tr><th>Ticker</th><th>Value</th></tr></thead>
 <tbody><tr><td>NVDA</td><td>$215.9B <a href="https://agentii.ai/v/NVDA/sec169/37">sec169/37</a></td></tr></tbody>
@@ -650,7 +650,7 @@ def test_the_template_carries_the_cover_anchor_the_assembler_fills(tmp_path):
 _CONTENT_OK = """
 <section class="page">
 <h2>Margin holds above the peer set despite the mix shift</h2>
-<p>The quarter's revenue mix implies gross margin holds above the peer set, which argues for keeping the position at its cap rather than stepping down into the print. The mix shift accounts for most of the delta, so the conclusion does not depend on the one-off timing effect.</p>
+<p>The quarter's revenue mix implies gross margin holds above the peer set, which argues for keeping the position at its cap rather than stepping down into the print. The mix shift accounts for most of the delta, so the conclusion does not depend on the one-off timing effect (<a href="https://agentii.ai/v/NVDA/sec169/37">10-Q p37</a>).</p>
 </section>
 """
 

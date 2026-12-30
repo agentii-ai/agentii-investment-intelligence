@@ -45,7 +45,9 @@ Never omit a category, and never fabricate a change to fill it.
 
 - `report/prior-period.json` — the baseline (required; no baseline = fail closed).
 - The platform's clinical-trial change capability (trial search + status diff).
-- Filing citations for the company/asset names.
+- Filing citations for the company/asset names — full view-page URLs copied
+  verbatim from the pack (`agentii.ai/v/{owner}/{citation_id}/{page}`), and a
+  view-page link of the trial class where the change feed exposes one.
 
 ## Failure modes to avoid
 

@@ -30,6 +30,7 @@ NAMES = (
     "deck-html.md",
     "report-cli.md",
     "report-provenance.md",
+    "view-page-citations.md",
 )
 
 

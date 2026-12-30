@@ -98,7 +98,7 @@ python3 "$KIT/scripts/report_cli.py" pack --thesis <thesis-dir> --format <format
 #    Citations (FR-090–FR-095): every citation hyperlink is the full view-page
 #    URL copied verbatim from the pack — https://agentii.ai/v/{owner}/{citation_id}/{page}
 #    (owner key may be a ticker, CHEMBL…, NDA…, universe, …). Never rebuild a URL
-#    from a ticker and citation id, and never use the ticker-less /view?t=… short
+#    from a ticker and citation id, and never use the legacy /view?t=… short
 #    form. Every exhibit source line and table citation column carries the
 #    view-page link for its data surface; a used view-page surface (filings,
 #    drug-knowledge card, universe snapshot, …) needs ≥1 link of that class

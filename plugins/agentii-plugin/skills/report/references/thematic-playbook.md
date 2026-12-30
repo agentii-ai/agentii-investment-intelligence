@@ -25,8 +25,11 @@ each, and what would change the view — from the report alone.
 - `_cross/*_synthesis.md` — the cross-stock synthesis (required).
 - `report/metrics.json` — per-ticker key metrics and conclusions.
 - `artifacts/{TICKER}/*.md` — the underlying analysis artifacts.
-- The pack's citation links (`agentii.ai/v/{ticker}/{citation_id}/{page}`) are
-  the only valid citation form.
+- The pack's view-page links (`agentii.ai/v/{owner}/{citation_id}/{page}`) are
+  the only valid citation form — copied verbatim, across every registered class
+  (document citations, drug-knowledge cards `CHEMBL…/med1`, universe snapshots
+  `universe/drugsN|devicesN`); the assembler builds the View pages / Sources
+  appendix.
 
 ## Chapter skeleton
 

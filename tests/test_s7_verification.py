@@ -212,7 +212,7 @@ def test_chart_token_rendered(tmp_path):
     _write_minimal_content(thesis, """
 <section class="page">
 <h2>Margin holds above the peer set despite the mix shift</h2>
-<p>The peer comparison implies NVDA's premium is justified by the mix rather than by sentiment, which argues for holding the position at its cap.</p>
+<p>The peer comparison implies NVDA's premium is justified by the mix rather than by sentiment (<a href="https://agentii.ai/v/NVDA/sec169/37">10-Q p37</a>), which argues for holding the position at its cap.</p>
 <div data-chart="peer_bars" data-spec='{"labels":["NVDA","AMD","INTC"],"values":[215.9,120.0,90.0]}' data-height="200"></div>
 </section>
 """)
@@ -232,7 +232,7 @@ def test_overflow_tier_fallback_and_degrade(tmp_path):
     # ±5% estimator, which reported "fits" at tier 2 for a page that in fact never
     # fits; the test then failed for the right reason once the engine replaced it
     # (Q99). Do not re-tune this by reading — re-measure.
-    mid = "<section class=\"page\"><h2>Margin holds above the peer set despite the mix shift</h2>" + "".join(f"<p>{word}</p>" for _ in range(27)) + "<p>This implies the mix shift is structural, which argues for holding the position at its cap.</p>" + "</section>"
+    mid = "<section class=\"page\"><h2>Margin holds above the peer set despite the mix shift</h2>" + "".join(f"<p>{word}</p>" for _ in range(27)) + "<p>This implies the mix shift is structural, which argues for holding the position at its cap.<a href='https://agentii.ai/v/NVDA/sec169/37'></a></p>" + "</section>"
     _write_minimal_content(thesis, mid)
     path, _shash, degraded = synthesize_report.assemble(thesis)
     assert not degraded
@@ -240,7 +240,7 @@ def test_overflow_tier_fallback_and_degrade(tmp_path):
     assert 'data-font-tier="2"' in html and "font-size:9.0pt" in html
 
     # unresolvable → markdown fallback (the full pack) + HTML draft banner
-    huge = "<section class=\"page\"><h2>Margin holds above the peer set despite the mix shift</h2>" + "".join(f"<p>{word}</p>" for _ in range(59)) + "<p>This implies the mix shift is structural, which argues for holding the position at its cap.</p>" + "</section>"
+    huge = "<section class=\"page\"><h2>Margin holds above the peer set despite the mix shift</h2>" + "".join(f"<p>{word}</p>" for _ in range(59)) + "<p>This implies the mix shift is structural, which argues for holding the position at its cap.<a href='https://agentii.ai/v/NVDA/sec169/37'></a></p>" + "</section>"
     _write_minimal_content(thesis, huge)
     path, _shash, degraded = synthesize_report.assemble(thesis)
     assert degraded

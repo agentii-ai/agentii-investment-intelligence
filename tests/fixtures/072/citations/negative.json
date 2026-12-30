@@ -4,6 +4,11 @@
     "gate": "citation-antifabrication",
     "reason": "the owner key 12345 matches no family pattern (not a ticker, not a structured id)"
   },
+  "malformed_citation_class": {
+    "url": "https://agentii.ai/v/NVDA/zz1/4",
+    "gate": "citation-antifabrication",
+    "reason": "the citation id zz1 matches no registered citation class pattern (FR-091)"
+  },
   "unbacked_non_ticker_url": {
     "url": "https://agentii.ai/v/CHEMBL1234/med1/page1",
     "gate": "citation-antifabrication",
@@ -17,7 +22,7 @@
   "short_form": {
     "url": "https://agentii.ai/view?t=NVDA&c=sec101&p=4",
     "gate": "citation-antifabrication",
-    "reason": "the ticker-less /view?t= short form is rejected (FR-090)"
+    "reason": "the legacy /view?t= short form is rejected (FR-090)"
   },
   "used_surface_zero_links": {
     "surface": "drug_knowledge",
